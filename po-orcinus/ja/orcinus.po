@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: orcinus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-21 12:14+0100\n"
+"POT-Creation-Date: 2026-11-28 14:14+0100\n"
 "PO-Revision-Date: 2026-10-26 00:00+0100\n"
 "Last-Translator: Orcinus contributors\n"
 "Language: ja\n"
@@ -17,205 +17,141 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: admin/workerintegration.cpp:54
+#: admin/workerintegration.cpp:55
 #, kde-kuit-format
 msgctxt "@info:shell"
-msgid ""
-"<application>Orcinus</application> requires <application>%1</application> to "
-"manage system-controlled files, but it is not installed.<nl/>Press %2 to "
-"install <application>%1</application> or %3 to cancel."
-msgstr ""
-"<application>Orcinus</application> がシステム管理下のファイルを扱うには "
-"<application>%1</application> が必要ですが、インストールされていません。<nl/"
-"><application>%1</application> をインストールするには %2 を、キャンセルするに"
-"は %3 を押してください。"
+msgid "<application>Orcinus</application> requires <application>%1</application> to manage system-controlled files, but it is not installed.<nl/>Press %2 to install <application>%1</application> or %3 to cancel."
+msgstr "<application>Orcinus</application> がシステム管理下のファイルを扱うには <application>%1</application> が必要ですが、インストールされていません。<nl/><application>%1</application> をインストールするには %2 を、キャンセルするには %3 を押してください。"
 
-#: admin/workerintegration.cpp:82
+#: admin/workerintegration.cpp:83
 #, kde-kuit-format
 msgctxt "@info"
-msgid ""
-"<para>Make use of your administrator rights in Orcinus:"
-"<numberedlist><numbereditem>Navigate to the file or folder you want to "
-"change.</numbereditem><numbereditem>Activate the \"%1\" action either under "
-"<interface>Open Menu|More|View</interface> or <interface>Menu Bar|View</"
-"interface>.<nl/>Default shortcut: <shortcut>%2</shortcut></"
-"numbereditem><numbereditem>After authorization you can manage files as an "
-"administrator.</numbereditem></numberedlist></para>"
-msgstr ""
-"<para>Orcinus で管理者権限を使うには:<numberedlist><numbereditem>変更したい"
-"ファイルまたはフォルダに移動します。</numbereditem><numbereditem><interface>"
-"メニューを開く|その他|表示</interface> または <interface>メニューバー|表示</"
-"interface> で「%1」アクションを有効にします。<nl/>デフォルトのショートカッ"
-"ト: <shortcut>%2</shortcut></numbereditem><numbereditem>認証後、管理者として"
-"ファイルを管理できます。</numbereditem></numberedlist></para>"
+msgid "<para>Make use of your administrator rights in Orcinus:<numberedlist><numbereditem>Navigate to the file or folder you want to change.</numbereditem><numbereditem>Activate the \"%1\" action either under <interface>Open Menu|More|View</interface> or <interface>Menu Bar|View</interface>.<nl/>Default shortcut: <shortcut>%2</shortcut></numbereditem><numbereditem>After authorization you can manage files as an administrator.</numbereditem></numberedlist></para>"
+msgstr "<para>Orcinus で管理者権限を使うには:<numberedlist><numbereditem>変更したいファイルまたはフォルダに移動します。</numbereditem><numbereditem><interface>メニューを開く|その他|表示</interface> または <interface>メニューバー|表示</interface> で「%1」アクションを有効にします。<nl/>デフォルトのショートカット: <shortcut>%2</shortcut></numbereditem><numbereditem>認証後、管理者としてファイルを管理できます。</numbereditem></numberedlist></para>"
 
-#: dolphinmainwindow.cpp:1974
+#: dolphinmainwindow.cpp:2004
 #, kde-format
 msgctxt "@info"
 msgid "Open a new Orcinus window"
 msgstr "新しい Orcinus ウィンドウを開く"
 
-#: dolphinmainwindow.cpp:2676
+#: dolphinmainwindow.cpp:2534
+#, kde-format
+msgctxt "@action:inmenu File"
+msgid "Recent Folders"
+msgstr "最近のフォルダ"
+
+#: dolphinmainwindow.cpp:2535
+#, kde-kuit-format
+msgctxt "@info:whatsthis"
+msgid "This lists the folders visited last. Choose one to go back to it."
+msgstr "最近訪れたフォルダの一覧です。選ぶとそのフォルダに戻ります。"
+
+#: dolphinmainwindow.cpp:2730
 #, kde-format
 msgctxt "@title:window"
 msgid "AI Canvas"
-msgstr ""
+msgstr "AI キャンバス"
 
-#: dolphinmainwindow.cpp:2688
+#: dolphinmainwindow.cpp:2742
 #, kde-format
 msgctxt "@title:window"
 msgid "AI Assistant"
-msgstr ""
+msgstr "AI アシスタント"
 
-#: dolphinmainwindow.cpp:2823
+#: dolphinmainwindow.cpp:2881
 #, kde-format
 msgctxt "@info %1 is a folder name"
 msgid "the view of “%1”"
-msgstr ""
+msgstr "「%1」のビュー"
 
-#: dolphinmainwindow.cpp:2948
+#: dolphinmainwindow.cpp:3019
 #, kde-kuit-format
 msgctxt "@info:whatsthis"
-msgid ""
-"<para>This toggles the <emphasis>AI Canvas</emphasis> panel.</"
-"para><para>There the AI agent of the <emphasis>AI Assistant</emphasis> panel "
-"shows its work: images, videos, sounds, texts and files.</para>"
-msgstr ""
+msgid "<para>This toggles the <emphasis>AI Canvas</emphasis> panel.</para><para>There the AI agent of the <emphasis>AI Assistant</emphasis> panel shows its work: images, videos, sounds, texts and files.</para>"
+msgstr "<para><emphasis>AI キャンバス</emphasis>パネルの表示を切り替えます。</para><para>そこには <emphasis>AI アシスタント</emphasis>パネルの AI エージェントが作業の成果 (画像、動画、音声、テキスト、ファイル) を表示します。</para>"
 
-#: dolphinmainwindow.cpp:2952
+#: dolphinmainwindow.cpp:3023
 #, kde-kuit-format
 msgctxt "@info:whatsthis"
-msgid ""
-"<para>This is the <emphasis>AI Canvas</emphasis> panel. The AI agent shows "
-"its work here; click a file to show it in the view. A new conversation "
-"clears it.</para>"
-msgstr ""
+msgid "<para>This is the <emphasis>AI Canvas</emphasis> panel. The AI agent shows its work here; click a file to show it in the view. A new conversation clears it.</para>"
+msgstr "<para>これは <emphasis>AI キャンバス</emphasis>パネルです。AI エージェントがここに作業の成果を表示します。ファイルをクリックするとビューに表示します。新しい会話を始めると消去されます。</para>"
 
-#: dolphinmainwindow.cpp:2959
+#: dolphinmainwindow.cpp:3030
 #, kde-kuit-format
 msgctxt "@info:whatsthis"
-msgid ""
-"<para>This toggles the <emphasis>AI Assistant</emphasis> panel.</"
-"para><para>It talks to an AI agent installed on this computer, such as "
-"Claude Code, Codex or OpenCode, set up in <interface>Configure Orcinus… > AI "
-"Support</interface>.</para>"
-msgstr ""
+msgid "<para>This toggles the <emphasis>AI Assistant</emphasis> panel.</para><para>It talks to an AI agent installed on this computer, such as Claude Code, Codex or OpenCode, set up in <interface>Configure Orcinus… > AI Support</interface>.</para>"
+msgstr "<para><emphasis>AI アシスタント</emphasis>パネルの表示を切り替えます。</para><para>このコンピュータにインストールされた Claude Code、Codex、OpenCode などの AI エージェントと対話します。設定は <interface>Orcinus を設定… > AI サポート</interface>で行います。</para>"
 
-#: dolphinmainwindow.cpp:2963
+#: dolphinmainwindow.cpp:3034
 #, kde-kuit-format
 msgctxt "@info:whatsthis"
-msgid ""
-"<para>This is the <emphasis>AI Assistant</emphasis> panel. Write to the AI "
-"agent chosen at the top; it works in the folder shown when the conversation "
-"started.</para>"
-msgstr ""
+msgid "<para>This is the <emphasis>AI Assistant</emphasis> panel. Write to the AI agent chosen at the top; it works in the folder shown when the conversation started.</para>"
+msgstr "<para>これは <emphasis>AI アシスタント</emphasis>パネルです。上部で選んだ AI エージェントにメッセージを書きます。エージェントは会話の開始時に表示されていたフォルダで作業します。</para>"
 
-#: dolphinmainwindow.cpp:3481
+#: dolphinmainwindow.cpp:3559
 #, kde-format
 msgctxt "@info:credit %1 is the name of a license"
 msgid "License: %1"
 msgstr "ライセンス: %1"
 
-#: dolphinmainwindow.cpp:3489
+#: dolphinmainwindow.cpp:3567
 #, kde-format
-msgctxt ""
-"@info:credit %1 is the version of Dolphin's code that Orcinus is based on"
+msgctxt "@info:credit %1 is the version of Dolphin's code that Orcinus is based on"
 msgid "Based on Dolphin %1"
 msgstr "Dolphin %1 ベース"
 
-#: dolphinmainwindow.cpp:3494
+#: dolphinmainwindow.cpp:3572
 #, kde-format
 msgctxt "@info:credit"
 msgid "Orcinus: %1"
 msgstr "Orcinus: %1"
 
-#: dolphinmainwindow.cpp:3498
+#: dolphinmainwindow.cpp:3576
 #, kde-format
 msgctxt "@info:credit"
-msgid ""
-"Orcinus is an unofficial fork of Dolphin, not affiliated with or endorsed by "
-"KDE."
-msgstr ""
-"Orcinus は Dolphin の非公式フォークであり、KDE とは無関係で、KDE の承認も受け"
-"ていません。"
+msgid "Orcinus is an unofficial fork of Dolphin, not affiliated with or endorsed by KDE."
+msgstr "Orcinus は Dolphin の非公式フォークであり、KDE とは無関係で、KDE の承認も受けていません。"
 
-#: dolphinmainwindow.cpp:3567
+#: dolphinmainwindow.cpp:3646
 #, kde-kuit-format
 msgctxt "@info:whatsthis"
-msgid ""
-"This opens a window where you can change a multitude of settings for this "
-"application. For an explanation of the various settings, consult the "
-"<emphasis>Configuring Dolphin</emphasis> chapter in the upstream "
-"<interface>Dolphin Handbook</interface>."
-msgstr ""
-"このアプリケーションのさまざまな設定を変更できるウィンドウを開きます。各設定"
-"の説明は、オリジナルの <interface>Dolphin ハンドブック</interface>の"
-"<emphasis>Dolphin の設定</emphasis>の章を参照してください。"
+msgid "This opens a window where you can change a multitude of settings for this application. For an explanation of the various settings, consult the <emphasis>Configuring Dolphin</emphasis> chapter in the <interface>Orcinus Handbook</interface>."
+msgstr "このアプリケーションのさまざまな設定を変更するためのウィンドウを開きます。各設定の説明は <interface>Orcinus ハンドブック</interface>の<emphasis>Dolphin の設定</emphasis>の章を参照してください。"
 
 #. i18n: If the external link isn't available in your language it might make
 #. sense to state the external link's language in brackets to not
 #. frustrate the user. If there are multiple languages that the user might
 #. know with a reasonable chance you might want to have 2 external links.
 #. The same might be true for any external link you translate.
-#: dolphinmainwindow.cpp:3587
+#: dolphinmainwindow.cpp:3666
 #, kde-kuit-format
 msgctxt "@info:whatsthis handbook"
-msgid ""
-"<para>This opens the upstream Dolphin Handbook on which Orcinus is based. It "
-"provides explanations for the file manager's features.</para><para>For more "
-"elaborate introductions to these features, <link url='https://"
-"userbase.kde.org/Dolphin/File_Management'>click here</link>. This opens the "
-"dedicated Dolphin page in the KDE UserBase Wiki.</para>"
-msgstr ""
-"<para>Orcinus のもとになっている Dolphin のハンドブックを開きます。ファイルマ"
-"ネージャの機能が説明されています。</para><para>これらの機能のより詳しい紹介は"
-"<link url='https://userbase.kde.org/Dolphin/File_Management'>こちら</link>を"
-"クリックしてください。KDE UserBase Wiki の Dolphin のページが開きます。</"
-"para>"
+msgid "<para>This opens the Orcinus Handbook. It describes Orcinus' own features and contains the Handbook of Dolphin, on which Orcinus is based.</para><para>For more elaborate introductions to these features, <link url='https://userbase.kde.org/Dolphin/File_Management'>click here</link>. This opens the dedicated Dolphin page in the KDE UserBase Wiki.</para>"
+msgstr "<para>Orcinus ハンドブックを開きます。Orcinus 独自の機能を説明し、Orcinus の基になっている Dolphin のハンドブックも含んでいます。</para><para>これらの機能のより詳しい紹介は<link url='https://userbase.kde.org/Dolphin/File_Management'>ここをクリック</link>してください。KDE UserBase Wiki の Dolphin のページが開きます。</para>"
 
-#: dolphinmainwindow.cpp:3592
+#: dolphinmainwindow.cpp:3671
 #, kde-kuit-format
 msgctxt "@info:whatsthis whatsthis button"
-msgid ""
-"<para>This is the button that invokes the help feature you are using right "
-"now! Click it, then click any component of this application to ask \"What's "
-"this?\" about it. The mouse cursor will change appearance if no help is "
-"available for a spot.</para><para>There are two other ways to get help: The "
-"upstream <link url='help:/dolphin/index.html'>Dolphin Handbook</link> and "
-"the <link url='https://userbase.kde.org/Dolphin/File_Management'>KDE "
-"UserBase Wiki</link>.</para><para>The \"What's this?\" help is missing in "
-"most other windows so don't get too used to this.</para>"
-msgstr ""
-"<para>これは今あなたが使っているヘルプ機能のボタンです！ これをクリックしてか"
-"ら、このアプリケーションの任意の部分をクリックすると「これは何？」と尋ねられ"
-"ます。ヘルプがない場所では、マウスポインタの形が変わります。</para><para>ヘル"
-"プを得る方法はほかに二つあります: オリジナルの <link url='help:/dolphin/"
-"index.html'>Dolphin ハンドブック</link>と <link url='https://"
-"userbase.kde.org/Dolphin/File_Management'>KDE UserBase Wiki</link> です。</"
-"para><para>「これは何？」ヘルプはほとんどのほかのウィンドウにはないので、あま"
-"り頼りすぎないでください。</para>"
+msgid "<para>This is the button that invokes the help feature you are using right now! Click it, then click any component of this application to ask \"What's this?\" about it. The mouse cursor will change appearance if no help is available for a spot.</para><para>There are two other ways to get help: The <link url='help:/dolphin/index.html'>Orcinus Handbook</link> and the <link url='https://userbase.kde.org/Dolphin/File_Management'>KDE UserBase Wiki</link>.</para><para>The \"What's this?\" help is missing in most other windows so don't get too used to this.</para>"
+msgstr "<para>これは、今まさに使っているヘルプ機能を呼び出すボタンです! これをクリックしてから、このアプリケーションの任意の部分をクリックすると、それについて「これは何?」と尋ねることができます。ヘルプがない場所では、マウスカーソルの形が変わります。</para><para>ヘルプを得る方法は他に二つあります: <link url='help:/dolphin/index.html'>Orcinus ハンドブック</link>と <link url='https://userbase.kde.org/Dolphin/File_Management'>KDE UserBase Wiki</link> です。</para><para>「これは何?」ヘルプは他のほとんどのウィンドウにはないので、あまり慣れすぎないでください。</para>"
 
-#: dolphinviewcontainer.cpp:131
+#: dolphinviewcontainer.cpp:138
 #, kde-format
 msgid "Running Orcinus as root can be dangerous. Please be careful."
-msgstr ""
-"root として Orcinus を実行するのは危険な場合があります。注意してください。"
+msgstr "root として Orcinus を実行するのは危険な場合があります。注意してください。"
 
-#: dolphinviewcontainer.cpp:1087
+#: dolphinviewcontainer.cpp:1249
 #, kde-format
 msgctxt "@info:status"
 msgid "Orcinus does not support web pages, the web browser has been launched"
-msgstr ""
-"Orcinus はウェブページに対応していないため、ウェブブラウザを起動しました"
+msgstr "Orcinus はウェブページに対応していないため、ウェブブラウザを起動しました"
 
-#: dolphinviewcontainer.cpp:1090
+#: dolphinviewcontainer.cpp:1252
 #, kde-format
 msgctxt "@info:status"
-msgid ""
-"Protocol not supported by Orcinus, default application has been launched"
-msgstr ""
-"Orcinus はこのプロトコルに対応していないため、デフォルトのアプリケーションを"
-"起動しました"
+msgid "Protocol not supported by Orcinus, default application has been launched"
+msgstr "Orcinus はこのプロトコルに対応していないため、デフォルトのアプリケーションを起動しました"
 
 #: filterbar/filterbar.cpp:47
 #, kde-format
@@ -235,58 +171,91 @@ msgctxt "@item:inmenu the filter applies to"
 msgid "Files and Folders"
 msgstr "ファイルとフォルダ"
 
-#: filterbar/filterbar.cpp:76
+#: filterbar/filterbar.cpp:77
 #, kde-format
 msgctxt "@info accessible name of the filter text field"
 msgid "Filter"
 msgstr "フィルタ"
 
-#: filterbar/filterbar.cpp:105
+#: filterbar/filterbar.cpp:106
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"* stands for any text and ? for one character. Several patterns separated by "
-"spaces, commas or semicolons show the items that match one of them, for "
-"example: *.jpg *.png"
-msgstr ""
-"* は任意の文字列、? は 1 文字を表します。スペース、カンマ、セミコロンで区切っ"
-"た複数のパターンは、そのいずれかに一致する項目を表示します。例: *.jpg *.png"
+msgid "* stands for any text and ? for one character. Several patterns separated by spaces, commas or semicolons show the items that match one of them, for example: *.jpg *.png"
+msgstr "* は任意の文字列、? は 1 文字を表します。スペース、カンマ、セミコロンで区切った複数のパターンは、そのいずれかに一致する項目を表示します。例: *.jpg *.png"
 
-#: filterbar/filterbar.cpp:268
+#: filterbar/filterbar.cpp:270
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Filter Applies To: %1"
 msgstr "フィルタの対象: %1"
 
-#: main.cpp:106
+#: main.cpp:107
 #, kde-kuit-format
 msgctxt "@info:shell %1 is a terminal command"
-msgid ""
-"Running <application>Orcinus</application> with <command>sudo</command> is "
-"discouraged. Please run <icode>%1</icode> instead."
-msgstr ""
-"<command>sudo</command> で <application>Orcinus</application> を実行すること"
-"はお勧めしません。代わりに <icode>%1</icode> を実行してください。"
+msgid "Running <application>Orcinus</application> with <command>sudo</command> is discouraged. Please run <icode>%1</icode> instead."
+msgstr "<command>sudo</command> で <application>Orcinus</application> を実行することはお勧めしません。代わりに <icode>%1</icode> を実行してください。"
 
-#: main.cpp:196
+#: main.cpp:162
+#, kde-format
+msgctxt "@info:credit %1 is a project name (Orcinus or Dolphin), %2 a task in it"
+msgid "%1: %2"
+msgstr "%1: %2"
+
+#: main.cpp:170
+#, kde-format
+msgctxt "@info:credit"
+msgid "Arkarit (Heiko Achilles)"
+msgstr "Arkarit (Heiko Achilles)"
+
+#: main.cpp:171
+#, kde-format
+msgctxt "@info:credit"
+msgid "Maintainer and developer"
+msgstr "メンテナ、開発者"
+
+#: main.cpp:173
+#, kde-format
+msgctxt "@info:credit"
+msgid "Claude Code"
+msgstr "Claude Code"
+
+#: main.cpp:173
+#, kde-format
+msgctxt "@info:credit"
+msgid "Developer (AI agent)"
+msgstr "開発者 (AI エージェント)"
+
+#: main.cpp:174
+#, kde-format
+msgctxt "@info:credit"
+msgid "Codex"
+msgstr "Codex"
+
+#: main.cpp:174
+#, kde-format
+msgctxt "@info:credit"
+msgid "Graphics (AI agent)"
+msgstr "グラフィック (AI エージェント)"
+
+#: main.cpp:216
 #, kde-format
 msgctxt "@info:shell"
 msgid "Orcinus will get started with a split view."
 msgstr "Orcinus を分割ビューで起動します。"
 
-#: main.cpp:197
+#: main.cpp:217
 #, kde-format
 msgctxt "@info:shell"
 msgid "Orcinus will explicitly open in a new window."
 msgstr "Orcinus を明示的に新しいウィンドウで開きます。"
 
-#: main.cpp:206
+#: main.cpp:226
 #, kde-format
 msgctxt "@info:shell"
 msgid "Set up Orcinus for administrative tasks."
 msgstr "管理作業のために Orcinus を設定します。"
 
-#: main.cpp:209
+#: main.cpp:229
 #, kde-format
 msgctxt "@info:shell"
 msgid "Start Orcinus Daemon (only required for DBus Interface)."
@@ -308,7 +277,7 @@ msgstr "ビューア"
 #, kde-format
 msgctxt "@title:group"
 msgid "AI Support"
-msgstr ""
+msgstr "AI サポート"
 
 #: settings/interface/confirmationssettingspage.cpp:70
 #, kde-format
@@ -350,29 +319,19 @@ msgstr "Enter キーを押すまでターミナルは開いたままです。"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "The terminal closes when the script ends, unless it failed."
-msgstr ""
-"スクリプトが終了するとターミナルは閉じます。ただしスクリプトが失敗した場合は"
-"閉じません。"
+msgstr "スクリプトが終了するとターミナルは閉じます。ただしスクリプトが失敗した場合は閉じません。"
 
 #: settings/interface/confirmationssettingspage.cpp:103
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"The terminal starts in the taskbar and stays open until you press Enter. If "
-"the script fails, it comes to the front."
-msgstr ""
-"ターミナルはタスクバーで起動し、Enter キーを押すまで開いたままです。スクリプ"
-"トが失敗すると前面に表示されます。"
+msgid "The terminal starts in the taskbar and stays open until you press Enter. If the script fails, it comes to the front."
+msgstr "ターミナルはタスクバーで起動し、Enter キーを押すまで開いたままです。スクリプトが失敗すると前面に表示されます。"
 
 #: settings/interface/confirmationssettingspage.cpp:108
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"The terminal starts in the taskbar and closes when the script ends. If the "
-"script fails, it comes to the front instead."
-msgstr ""
-"ターミナルはタスクバーで起動し、スクリプトが終了すると閉じます。スクリプトが"
-"失敗すると、代わりに前面に表示されます。"
+msgid "The terminal starts in the taskbar and closes when the script ends. If the script fails, it comes to the front instead."
+msgstr "ターミナルはタスクバーで起動し、スクリプトが終了すると閉じます。スクリプトが失敗すると、代わりに前面に表示されます。"
 
 #: settings/interface/folderstabssettingspage.cpp:111
 #, kde-format
@@ -389,12 +348,8 @@ msgstr "シンボリックリンクを常にリンク先までたどる"
 #: settings/interface/folderstabssettingspage.cpp:116
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"A folder opened through a symbolic link is shown at its real location, so "
-"the location bar shows the target path instead of the path of the link."
-msgstr ""
-"シンボリックリンク経由で開いたフォルダは実際の場所に表示されるため、場所バー"
-"にはリンクのパスではなくリンク先のパスが表示されます。"
+msgid "A folder opened through a symbolic link is shown at its real location, so the location bar shows the target path instead of the path of the link."
+msgstr "シンボリックリンク経由で開いたフォルダは実際の場所に表示されるため、場所バーにはリンクのパスではなくリンク先のパスが表示されます。"
 
 #: settings/interface/folderstabssettingspage.cpp:173
 #, kde-format
@@ -423,48 +378,38 @@ msgstr "新しいウィンドウとタブを分割する"
 #: settings/interface/previewssettingspage.cpp:100
 #, kde-kuit-format
 msgctxt "@info"
-msgid ""
-"<para>Creating <emphasis>previews</emphasis> for remote folders is very "
-"intensive in terms of network resource usage.</para><para>Disable this if "
-"navigating remote folders in Orcinus is slow or when accessing storage over "
-"metered connections.</para>"
-msgstr ""
-"<para>リモートフォルダの<emphasis>プレビュー</emphasis>を作成すると、ネット"
-"ワークの資源を大量に消費します。</para><para>Orcinus でリモートフォルダの移動"
-"が遅い場合や、従量制の接続でストレージにアクセスする場合は無効にしてくださ"
-"い。</para>"
+msgid "<para>Creating <emphasis>previews</emphasis> for remote folders is very intensive in terms of network resource usage.</para><para>Disable this if navigating remote folders in Orcinus is slow or when accessing storage over metered connections.</para>"
+msgstr "<para>リモートフォルダの<emphasis>プレビュー</emphasis>を作成すると、ネットワークの資源を大量に消費します。</para><para>Orcinus でリモートフォルダの移動が遅い場合や、従量制の接続でストレージにアクセスする場合は無効にしてください。</para>"
 
 #: settings/interface/statusandlocationbarssettingspage.cpp:50
 #, kde-format
 msgctxt "@item:inlistbox Density of the bars"
 msgid "Normal"
-msgstr ""
+msgstr "標準"
 
 #: settings/interface/statusandlocationbarssettingspage.cpp:51
 #, kde-format
 msgctxt "@item:inlistbox Density of the bars"
 msgid "Compact"
-msgstr ""
+msgstr "コンパクト"
 
 #: settings/interface/statusandlocationbarssettingspage.cpp:52
 #, kde-format
 msgctxt "@item:inlistbox Density of the bars"
 msgid "Very compact"
-msgstr ""
+msgstr "とてもコンパクト"
 
 #: settings/interface/statusandlocationbarssettingspage.cpp:54
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"How much room the toolbars, the location bars, the filter bar and the status "
-"bar take. Very compact draws text fields without a frame."
-msgstr ""
+msgid "How much room the toolbars, the location bars, the filter bar and the status bar take. Very compact draws text fields without a frame."
+msgstr "ツールバー、場所バー、フィルタバー、ステータスバーが占める広さです。「とてもコンパクト」ではテキストフィールドを枠なしで描画します。"
 
 #: settings/interface/statusandlocationbarssettingspage.cpp:56
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Bar density:"
-msgstr ""
+msgstr "バーの密度:"
 
 #: settings/viewmodes/expansiontintwidget.cpp:163
 #, kde-format
@@ -516,8 +461,7 @@ msgstr "オフ"
 
 #: settings/viewmodes/expansiontintwidget.cpp:388
 #, kde-format
-msgctxt ""
-"@item:inlistbox expanded folder colors, alternating like old printer paper"
+msgctxt "@item:inlistbox expanded folder colors, alternating like old printer paper"
 msgid "Printer paper"
 msgstr "プリンタ用紙"
 
@@ -572,12 +516,8 @@ msgstr "最後の色を削除"
 #: settings/viewmodes/expansiontintwidget.cpp:424
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Colors the contents of expanded folders by depth and shows the folder names "
-"next to them where there is room."
-msgstr ""
-"展開したフォルダの内容を深さに応じて色分けし、余白があればフォルダ名を横に表"
-"示します。"
+msgid "Colors the contents of expanded folders by depth and shows the folder names next to them where there is room."
+msgstr "展開したフォルダの内容を深さに応じて色分けし、余白があればフォルダ名を横に表示します。"
 
 #: settings/viewmodes/expansiontintwidget.cpp:428
 #, kde-format
@@ -588,13 +528,10 @@ msgstr "フォルダ名を内容の横に表示する"
 #: settings/viewmodes/expansiontintwidget.cpp:429
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"Where there is room, the names of the expanded folders are shown in the "
-"indentation."
+msgid "Where there is room, the names of the expanded folders are shown in the indentation."
 msgstr "余白があるときは、展開したフォルダの名前をインデント部分に表示します。"
 
-#: settings/viewmodes/expansiontintwidget.cpp:440
-#: settings/viewmodes/expansiontintwidget.cpp:635
+#: settings/viewmodes/expansiontintwidget.cpp:440 settings/viewmodes/expansiontintwidget.cpp:635
 #, kde-format
 msgctxt "@label opacity in percent"
 msgid "%1 %"
@@ -608,9 +545,7 @@ msgstr "名前の不透明度:"
 
 #: settings/viewmodes/expansiontintwidget.cpp:531
 #, kde-format
-msgctxt ""
-"@item:inlistbox expanded folder colors: none, but the lines of the tree as "
-"before"
+msgctxt "@item:inlistbox expanded folder colors: none, but the lines of the tree as before"
 msgid "Classic (tree lines)"
 msgstr "クラシック (ツリーの線)"
 
@@ -626,23 +561,19 @@ msgctxt "@title:window"
 msgid "File Name Highlighting Rule"
 msgstr "ファイル名の強調表示ルール"
 
-#: settings/viewmodes/filenamehighlightingruledialog.cpp:114
-#: whale/ai/whaleaiagentdialog.cpp:40
-#: whale/styles/whalestylessettingspage.cpp:79
+#: settings/viewmodes/filenamehighlightingruledialog.cpp:114 whale/ai/whaleaiagentdialog.cpp:40 whale/styles/whalestylessettingspage.cpp:90
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Name:"
 msgstr "名前:"
 
-#: settings/viewmodes/filenamehighlightingruledialog.cpp:117
-#: settings/viewmodes/filenamehighlightingruledialog.cpp:274
+#: settings/viewmodes/filenamehighlightingruledialog.cpp:117 settings/viewmodes/filenamehighlightingruledialog.cpp:274
 #, kde-format
 msgctxt "@item:inlistbox file name highlighting condition"
 msgid "Executable files"
 msgstr "実行可能ファイル"
 
-#: settings/viewmodes/filenamehighlightingruledialog.cpp:119
-#: settings/viewmodes/filenamehighlightingruledialog.cpp:276
+#: settings/viewmodes/filenamehighlightingruledialog.cpp:119 settings/viewmodes/filenamehighlightingruledialog.cpp:276
 #, kde-format
 msgctxt "@item:inlistbox file name highlighting condition"
 msgid "Symbolic links"
@@ -820,8 +751,7 @@ msgstr "MIME タイプを少なくとも一つ入力してください。"
 #, kde-format
 msgctxt "@info"
 msgid "Enter at least one pattern. Use * to match every name."
-msgstr ""
-"パターンを少なくとも一つ入力してください。* はすべての名前に一致します。"
+msgstr "パターンを少なくとも一つ入力してください。* はすべての名前に一致します。"
 
 #: settings/viewmodes/filenamehighlightingruledialog.cpp:413
 #, kde-format
@@ -833,8 +763,7 @@ msgstr "不明な MIME タイプ: %1"
 #, kde-format
 msgctxt "@info"
 msgid "File name patterns match names only and cannot contain \"/\"."
-msgstr ""
-"ファイル名のパターンは名前だけを照合し、「/」を含めることはできません。"
+msgstr "ファイル名のパターンは名前だけを照合し、「/」を含めることはできません。"
 
 #: settings/viewmodes/filenamehighlightingruledialog.cpp:455
 #, kde-format
@@ -872,34 +801,31 @@ msgctxt "@option:check"
 msgid "Highlight file names"
 msgstr "ファイル名を強調表示する"
 
-#: settings/viewmodes/filenamehighlightingtab.cpp:203
-#: whale/ai/whaleaimemorywidget.cpp:70 whale/ai/whaleaipanel.cpp:326
+#: settings/viewmodes/filenamehighlightingtab.cpp:203 whale/ai/whaleaimemorywidget.cpp:70 whale/ai/whaleaipanel.cpp:331
 #, kde-format
 msgctxt "@action:button"
 msgid "Add…"
 msgstr "追加..."
 
-#: settings/viewmodes/filenamehighlightingtab.cpp:204
-#: whale/ai/whaleaimemorywidget.cpp:72 whale/ai/whaleaisettingspage.cpp:72
+#: settings/viewmodes/filenamehighlightingtab.cpp:204 whale/ai/whaleaimemorywidget.cpp:72 whale/ai/whaleaisettingspage.cpp:79
 #, kde-format
 msgctxt "@action:button"
 msgid "Edit…"
 msgstr "編集..."
 
-#: settings/viewmodes/filenamehighlightingtab.cpp:205
-#: whale/ai/whaleaisettingspage.cpp:74
+#: settings/viewmodes/filenamehighlightingtab.cpp:205 whale/ai/whaleaisettingspage.cpp:81
 #, kde-format
 msgctxt "@action:button"
 msgid "Remove"
 msgstr "削除"
 
-#: settings/viewmodes/filenamehighlightingtab.cpp:206
+#: settings/viewmodes/filenamehighlightingtab.cpp:206 whale/ai/whaleaisettingspage.cpp:86
 #, kde-format
 msgctxt "@action:button"
 msgid "Move Up"
 msgstr "上へ"
 
-#: settings/viewmodes/filenamehighlightingtab.cpp:207
+#: settings/viewmodes/filenamehighlightingtab.cpp:207 whale/ai/whaleaisettingspage.cpp:88
 #, kde-format
 msgctxt "@action:button"
 msgid "Move Down"
@@ -920,13 +846,8 @@ msgstr "展開したフォルダ"
 #: settings/viewmodes/generalviewsettingspage.cpp:45
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Orcinus will add file system metadata to folders you change view properties "
-"for. If that is not possible, a hidden .directory file is created instead."
-msgstr ""
-"Orcinus は、表示プロパティを変更したフォルダにファイルシステムのメタデータを"
-"追加します。それができない場合は、代わりに隠しファイル .directory を作成しま"
-"す。"
+msgid "Orcinus will add file system metadata to folders you change view properties for. If that is not possible, a hidden .directory file is created instead."
+msgstr "Orcinus は、表示プロパティを変更したフォルダにファイルシステムのメタデータを追加します。それができない場合は、代わりに隠しファイル .directory を作成します。"
 
 #: settings/viewmodes/viewsettingspage.cpp:46
 #, kde-format
@@ -934,106 +855,97 @@ msgctxt "@title:tab how file names are highlighted"
 msgid "Highlighting"
 msgstr "強調表示"
 
-#: settings/viewmodes/viewsettingstab.cpp:74
+#: settings/viewmodes/viewsettingstab.cpp:76
 #, kde-format
 msgctxt "@info"
 msgid "Some font styles are reserved by Orcinus and may be overridden."
-msgstr ""
-"一部のフォントスタイルは Orcinus が予約しているため、上書きされることがありま"
-"す。"
-
-#: settings/viewmodes/viewsettingstab.cpp:84
-#, kde-format
-msgctxt "@item:inlistbox Information density"
-msgid "Normal"
-msgstr ""
-
-#: settings/viewmodes/viewsettingstab.cpp:85
-#, kde-format
-msgctxt "@item:inlistbox Information density"
-msgid "Compact"
-msgstr ""
+msgstr "一部のフォントスタイルは Orcinus が予約しているため、上書きされることがあります。"
 
 #: settings/viewmodes/viewsettingstab.cpp:86
 #, kde-format
 msgctxt "@item:inlistbox Information density"
-msgid "Very compact"
-msgstr ""
+msgid "Normal"
+msgstr "標準"
 
 #: settings/viewmodes/viewsettingstab.cpp:87
 #, kde-format
 msgctxt "@item:inlistbox Information density"
-msgid "Custom"
-msgstr ""
+msgid "Compact"
+msgstr "コンパクト"
 
 #: settings/viewmodes/viewsettingstab.cpp:88
 #, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"The space above and below each item. Less space shows more items at once."
-msgstr ""
+msgctxt "@item:inlistbox Information density"
+msgid "Very compact"
+msgstr "とてもコンパクト"
 
 #: settings/viewmodes/viewsettingstab.cpp:89
 #, kde-format
-msgctxt "@label:listbox"
-msgid "Density:"
-msgstr ""
+msgctxt "@item:inlistbox Information density"
+msgid "Custom"
+msgstr "カスタム"
 
-#: settings/viewmodes/viewsettingstab.cpp:94
-#, kde-format
-msgctxt "@item:valuesuffix pixels"
-msgid " px"
-msgstr ""
-
-#: settings/viewmodes/viewsettingstab.cpp:95
+#: settings/viewmodes/viewsettingstab.cpp:90
 #, kde-format
 msgctxt "@info:tooltip"
-msgid "The space above and below each item."
-msgstr ""
+msgid "The space above and below each item. Less space shows more items at once."
+msgstr "各項目の上下の余白です。余白が少ないほど一度に多くの項目が表示されます。"
+
+#: settings/viewmodes/viewsettingstab.cpp:91
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Density:"
+msgstr "密度:"
 
 #: settings/viewmodes/viewsettingstab.cpp:96
 #, kde-format
+msgctxt "@item:valuesuffix pixels"
+msgid " px"
+msgstr " px"
+
+#: settings/viewmodes/viewsettingstab.cpp:97
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "The space above and below each item."
+msgstr "各項目の上下の余白です。"
+
+#: settings/viewmodes/viewsettingstab.cpp:98
+#, kde-format
 msgctxt "@label:spinbox"
 msgid "Padding:"
-msgstr ""
-
-#: settings/viewmodes/viewsettingstab.cpp:104
-#, kde-format
-msgctxt "@item:valuesuffix percent"
-msgid " %"
-msgstr ""
+msgstr "余白:"
 
 #: settings/viewmodes/viewsettingstab.cpp:106
 #, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"The height of a text line in percent of the font's line height. Below 100 % "
-"letters may touch the next row."
-msgstr ""
+msgctxt "@item:valuesuffix percent"
+msgid " %"
+msgstr " %"
 
-#: settings/viewmodes/viewsettingstab.cpp:107
+#: settings/viewmodes/viewsettingstab.cpp:108
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "The height of a text line in percent of the font's line height. Below 100 % letters may touch the next row."
+msgstr "フォントの行の高さに対するテキスト行の高さ (パーセント) です。100 % 未満では文字が次の行に接することがあります。"
+
+#: settings/viewmodes/viewsettingstab.cpp:109
 #, kde-format
 msgctxt "@label:spinbox"
 msgid "Line height:"
-msgstr ""
+msgstr "行の高さ:"
 
-#: settings/viewmodes/viewsettingstab.cpp:163
+#: settings/viewmodes/viewsettingstab.cpp:165
 #, kde-format
 msgctxt "@option:check"
 msgid "Drag files and folders from anywhere on the row"
 msgstr "行のどこからでもファイルとフォルダをドラッグする"
 
-#: settings/viewmodes/viewsettingstab.cpp:165
+#: settings/viewmodes/viewsettingstab.cpp:167
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"Hold Shift while dragging from the empty part of a row to start a selection "
-"rectangle instead."
-msgstr ""
-"行の空いている部分から Shift キーを押しながらドラッグすると、代わりに範囲選択"
-"を始めます。"
+msgid "Hold Shift while dragging from the empty part of a row to start a selection rectangle instead."
+msgstr "行の空いている部分から Shift キーを押しながらドラッグすると、代わりに範囲選択を始めます。"
 
-#: settings/viewmodes/viewsettingstab.cpp:166
+#: settings/viewmodes/viewsettingstab.cpp:168
 #, kde-format
 msgctxt "@label:checkbox"
 msgid "Dragging:"
@@ -1045,28 +957,13 @@ msgctxt "description of kuserfeedback data source provided by Orcinus"
 msgid "A subset of Orcinus settings."
 msgstr "Orcinus の設定の一部。"
 
-#: views/dolphinviewactionhandler.cpp:386
+#: views/dolphinviewactionhandler.cpp:390
 #, kde-kuit-format
 msgctxt "@info:whatsthis"
-msgid ""
-"<para>When this is enabled, <emphasis>hidden</emphasis> files and folders "
-"are visible. They will be displayed semi-transparent.</para><para>Hidden "
-"items only differ from normal ones in that their name starts with a dot (\"."
-"\"). Typically, there is no need for users to access them, which is why they "
-"are hidden.</para><para>Items can also be hidden if their names are listed "
-"in a text file named \".hidden\". Files with the \"application/x-trash\" "
-"MIME type, such as backup files, can also be hidden by enabling that setting "
-"in Configure Orcinus > View > General.</para>"
-msgstr ""
-"<para>これを有効にすると、<emphasis>隠し</emphasis>ファイルと隠しフォルダが表"
-"示されます。半透明で表示されます。</para><para>隠し項目は、名前がドット "
-"(「.」) で始まる点だけが通常の項目と異なります。通常ユーザーがアクセスする必"
-"要がないため、隠されています。</para><para>名前が「.hidden」という名前のテキ"
-"ストファイルに書かれている項目も隠すことができます。バックアップファイルな"
-"ど、MIME タイプが「application/x-trash」のファイルも、Orcinus を設定 > 表示 "
-"> 全般 でその設定を有効にすると隠すことができます。</para>"
+msgid "<para>When this is enabled, <emphasis>hidden</emphasis> files and folders are visible. They will be displayed semi-transparent.</para><para>Hidden items only differ from normal ones in that their name starts with a dot (\".\"). Typically, there is no need for users to access them, which is why they are hidden.</para><para>Items can also be hidden if their names are listed in a text file named \".hidden\". Files with the \"application/x-trash\" MIME type, such as backup files, can also be hidden by enabling that setting in Configure Orcinus > View > General.</para>"
+msgstr "<para>これを有効にすると、<emphasis>隠し</emphasis>ファイルと隠しフォルダが表示されます。半透明で表示されます。</para><para>隠し項目は、名前がドット (「.」) で始まる点だけが通常の項目と異なります。通常ユーザーがアクセスする必要がないため、隠されています。</para><para>名前が「.hidden」という名前のテキストファイルに書かれている項目も隠すことができます。バックアップファイルなど、MIME タイプが「application/x-trash」のファイルも、Orcinus を設定 > 表示 > 全般 でその設定を有効にすると隠すことができます。</para>"
 
-#: views/dolphinview.cpp:264
+#: views/dolphinview.cpp:241
 #, kde-format
 msgctxt "@info"
 msgid "Stopped expanding the folders: there are more than %1 items."
@@ -1090,232 +987,226 @@ msgctxt "@item:inlistbox file name highlighting rule"
 msgid "Media files"
 msgstr "メディアファイル"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:91
-#, kde-format
-msgctxt "@info placeholder of the AI canvas"
-msgid ""
-"The AI agent shows its work here: images it made, files it found, sounds, "
-"videos, texts."
-msgstr ""
-
 #: whale/ai/canvas/whaleaicanvaspanel.cpp:92
 #, kde-format
-msgctxt "@label left side of a comparison"
-msgid "Before"
-msgstr ""
+msgctxt "@info placeholder of the AI canvas"
+msgid "The AI agent shows its work here: images it made, files it found, sounds, videos, texts."
+msgstr "AI エージェントがここに作業の成果を表示します: 作成した画像、見つけたファイル、音声、動画、テキスト。"
 
 #: whale/ai/canvas/whaleaicanvaspanel.cpp:93
 #, kde-format
-msgctxt "@label right side of a comparison"
-msgid "After"
-msgstr ""
+msgctxt "@label left side of a comparison"
+msgid "Before"
+msgstr "変更前"
 
 #: whale/ai/canvas/whaleaicanvaspanel.cpp:94
 #, kde-format
-msgctxt "@action:button open a file in another program"
-msgid "Open"
-msgstr ""
+msgctxt "@label right side of a comparison"
+msgid "After"
+msgstr "変更後"
 
 #: whale/ai/canvas/whaleaicanvaspanel.cpp:95
 #, kde-format
-msgctxt "@action:button"
-msgid "Play"
-msgstr ""
+msgctxt "@action:button open a file in another program"
+msgid "Open"
+msgstr "開く"
 
 #: whale/ai/canvas/whaleaicanvaspanel.cpp:96
 #, kde-format
 msgctxt "@action:button"
-msgid "Pause"
-msgstr ""
+msgid "Play"
+msgstr "再生"
 
 #: whale/ai/canvas/whaleaicanvaspanel.cpp:97
 #, kde-format
-msgctxt "@info"
-msgid "Orcinus was built without a player (libmpv)."
-msgstr ""
+msgctxt "@action:button"
+msgid "Pause"
+msgstr "一時停止"
 
 #: whale/ai/canvas/whaleaicanvaspanel.cpp:98
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Videos cannot be shown here when Qt Quick does not use OpenGL; the sound "
-"still plays."
-msgstr ""
+msgid "Orcinus was built without a player (libmpv)."
+msgstr "Orcinus はプレーヤー (libmpv) なしでビルドされています。"
 
 #: whale/ai/canvas/whaleaicanvaspanel.cpp:99
 #, kde-format
 msgctxt "@info"
-msgid "Could not be played."
-msgstr ""
+msgid "Videos cannot be shown here when Qt Quick does not use OpenGL; the sound still plays."
+msgstr "Qt Quick が OpenGL を使っていない場合、ここでは動画を表示できません。音声は再生されます。"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:101
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:100
 #, kde-format
-msgctxt "@info %1 is a folder"
-msgid "Newest in %1"
-msgstr ""
+msgctxt "@info"
+msgid "Could not be played."
+msgstr "再生できませんでした。"
 
 #: whale/ai/canvas/whaleaicanvaspanel.cpp:102
 #, kde-format
+msgctxt "@info %1 is a folder"
+msgid "Newest in %1"
+msgstr "%1 の最新"
+
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:103
+#, kde-format
 msgctxt "@info"
 msgid "No image or video in this folder yet."
-msgstr ""
+msgstr "このフォルダにはまだ画像も動画もありません。"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:113
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:114
 #, kde-format
 msgctxt "@title:tab the AI canvas"
 msgid "Canvas"
-msgstr ""
+msgstr "キャンバス"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:130
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:131
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Tools"
-msgstr ""
+msgstr "ツール"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:140
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:141
 #, kde-kuit-format
 msgctxt "@info"
-msgid ""
-"<para>Keep the tool <emphasis>%1</emphasis> on the canvas?</para><para>It "
-"then starts by itself with Orcinus, also without the AI agent. A tool works "
-"with your files through Orcinus, so its changes can be undone, but like any "
-"program it is not locked in: keep only tools you trust.</para>"
-msgstr ""
-
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:147
-#, kde-format
-msgctxt "@title:window"
-msgid "Keep Tool"
-msgstr ""
+msgid "<para>Keep the tool <emphasis>%1</emphasis> on the canvas?</para><para>It then starts by itself with Orcinus, also without the AI agent. A tool works with your files through Orcinus, so its changes can be undone, but like any program it is not locked in: keep only tools you trust.</para>"
+msgstr "<para>ツール <emphasis>%1</emphasis> をキャンバスに保持しますか?</para><para>保持すると、AI エージェントがなくても Orcinus と一緒に自動で起動します。ツールは Orcinus を通してファイルを扱うので変更は元に戻せますが、他のプログラムと同様に隔離されてはいません。信頼できるツールだけを保持してください。</para>"
 
 #: whale/ai/canvas/whaleaicanvaspanel.cpp:148
 #, kde-format
+msgctxt "@title:window"
+msgid "Keep Tool"
+msgstr "ツールを保持"
+
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:149
+#, kde-format
 msgctxt "@action:button"
 msgid "Keep Tool"
-msgstr ""
+msgstr "ツールを保持"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:303
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:309
 #, kde-format
 msgctxt "@info:tooltip %1 is a tool's description"
 msgid ""
 "%1\n"
 "Kept on the canvas"
 msgstr ""
+"%1\n"
+"キャンバスに保持中"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:315
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:321
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Kept on the canvas: starts with Orcinus. Click to no longer keep it."
-msgstr ""
+msgstr "キャンバスに保持中: Orcinus と一緒に起動します。クリックすると保持を解除します。"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:347
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:382
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:353 whale/ai/canvas/whaleaicanvaspanel.cpp:388
 #, kde-format
 msgctxt "@info %1 is the name of a tool"
-msgid ""
-"“%1” changed since you kept it. It does not run until you have looked at it "
-"and keep it again."
-msgstr ""
-
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:408
-#, kde-format
-msgctxt "@item %1 is a folder"
-msgid "Folder: %1"
-msgstr ""
-
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:410
-#, kde-format
-msgctxt "@item a file of a tool"
-msgid "File: %1"
-msgstr ""
+msgid "“%1” changed since you kept it. It does not run until you have looked at it and keep it again."
+msgstr "「%1」は保持した後に変更されました。内容を確認して再び保持するまで実行されません。"
 
 #: whale/ai/canvas/whaleaicanvaspanel.cpp:414
 #, kde-format
+msgctxt "@item %1 is a folder"
+msgid "Folder: %1"
+msgstr "フォルダ: %1"
+
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:416
+#, kde-format
+msgctxt "@item a file of a tool"
+msgid "File: %1"
+msgstr "ファイル: %1"
+
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:420
+#, kde-format
 msgctxt "@item %1 is a command"
 msgid "Runs: %1"
-msgstr ""
+msgstr "実行: %1"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:417
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:423
 #, kde-format
 msgctxt "@item %1 is where a tool writes, as the tool says"
 msgid "Writes to: %1"
-msgstr ""
+msgstr "書き込み先: %1"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:499
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:505
 #, kde-format
 msgctxt "@item:inmenu"
 msgid "No tools yet; ask the AI agent to make one"
-msgstr ""
+msgstr "まだツールはありません。AI エージェントに作成を依頼してください"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:502
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:511
+#, kde-format
+msgctxt "@action:inmenu"
+msgid "Add Example Tool"
+msgstr "サンプルツールを追加"
+
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:527
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Show Tools Folder"
-msgstr ""
+msgstr "ツールフォルダを表示"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:519
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:544
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Keep on Canvas"
-msgstr ""
+msgstr "キャンバスに保持"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:529
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:554
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Reload"
-msgstr ""
+msgstr "再読み込み"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:534
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:559
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Show Folder"
-msgstr ""
+msgstr "フォルダを表示"
 
-#: whale/ai/canvas/whaleaicanvaspanel.cpp:538
+#: whale/ai/canvas/whaleaicanvaspanel.cpp:563
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Close"
-msgstr ""
+msgstr "閉じる"
 
 #: whale/ai/canvas/whaleaicanvastools.cpp:120
 #, kde-format
 msgctxt "@info"
 msgid "The agent showed something on the canvas."
 msgid_plural "The agent showed %1 things on the canvas."
-msgstr[0] ""
+msgstr[0] "エージェントがキャンバスに %1 件表示しました。"
 
 #: whale/ai/canvas/whaleaicanvastools.cpp:136
 #, kde-format
 msgctxt "@info"
 msgid "The agent cleared the canvas."
-msgstr ""
+msgstr "エージェントがキャンバスを消去しました。"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:189
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Not kept yet: after a restart it waits until you start it. Keep it to have "
-"it start with Orcinus."
-msgstr ""
+msgid "Not kept yet: after a restart it waits until you start it. Keep it to have it start with Orcinus."
+msgstr "まだ保持されていません: 再起動後は起動されるまで待機します。保持すると Orcinus と一緒に起動します。"
 
-#: whale/ai/canvas/whaleaitooltab.cpp:190
-#: whale/ai/canvas/whaleaitooltab.cpp:487
+#: whale/ai/canvas/whaleaitooltab.cpp:190 whale/ai/canvas/whaleaitooltab.cpp:487
 #, kde-format
 msgctxt "@action:button"
 msgid "Keep…"
-msgstr ""
+msgstr "保持…"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:308
 #, kde-format
 msgctxt "@info %1 is an error message in English"
 msgid "The tool cannot be loaded: %1"
-msgstr ""
+msgstr "ツールを読み込めません: %1"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:350
 #, kde-format
 msgctxt "@action:button"
 msgid "Reload"
-msgstr ""
+msgstr "再読み込み"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:352
 #, kde-format
@@ -1324,6 +1215,8 @@ msgid ""
 "The tool has errors:\n"
 "%1"
 msgstr ""
+"ツールにエラーがあります:\n"
+"%1"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:437
 #, kde-format
@@ -1332,2630 +1225,2535 @@ msgid ""
 "This tool runs a program: %1\n"
 "It runs with your rights and can change files."
 msgstr ""
+"このツールはプログラムを実行します: %1\n"
+"あなたの権限で実行され、ファイルを変更できます。"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:441
 #, kde-format
 msgctxt "@info %1 is a list of places, as the tool describes them"
 msgid "It says it writes to: %1"
-msgstr ""
+msgstr "ツールによると書き込み先は: %1"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:443
 #, kde-format
 msgctxt "@action:button"
 msgid "Start"
-msgstr ""
+msgstr "開始"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:445
 #, kde-format
 msgctxt "@action:button"
 msgid "Not Now"
-msgstr ""
+msgstr "今はしない"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:451
 #, kde-format
 msgctxt "@info"
 msgid "The tool's program has ended."
-msgstr ""
+msgstr "ツールのプログラムが終了しました。"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:452
 #, kde-format
 msgctxt "@info %1 is a number"
 msgid "The tool's program has stopped (exit code %1)."
-msgstr ""
+msgstr "ツールのプログラムが停止しました (終了コード %1)。"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:457
 #, kde-format
 msgctxt "@action:button"
 msgid "Restart"
-msgstr ""
+msgstr "再起動"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:473
 #, kde-format
 msgctxt "@action:button"
 msgid "Keep Again…"
-msgstr ""
+msgstr "再び保持…"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:475
 #, kde-format
 msgctxt "@action:button"
 msgid "Remove from Canvas"
-msgstr ""
+msgstr "キャンバスから削除"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:484
 #, kde-format
 msgctxt "@action:button start a tool"
 msgid "Start"
-msgstr ""
+msgstr "開始"
 
 #: whale/ai/canvas/whaleaitooltab.cpp:494
 #, kde-kuit-format
 msgctxt "@info %1 is the name of a tool"
-msgid ""
-"<emphasis>%1</emphasis> is not kept, so it does not start by itself. Keep it "
-"to have it start with Orcinus."
-msgstr ""
+msgid "<emphasis>%1</emphasis> is not kept, so it does not start by itself. Keep it to have it start with Orcinus."
+msgstr "<emphasis>%1</emphasis> は保持されていないため、自動では起動しません。保持すると Orcinus と一緒に起動します。"
 
 #: whale/ai/canvas/whaleaitooltools.cpp:224
 #, kde-format
 msgctxt "@info %1 is a file name, %2 a tool's id"
 msgid "The agent wrote “%1” of the tool “%2”."
-msgstr ""
+msgstr "エージェントがツール「%2」の「%1」を書き込みました。"
 
 #: whale/ai/canvas/whaleaitooltools.cpp:248
 #, kde-format
 msgctxt "@info %1 is a file name, %2 a tool's id"
 msgid "The agent deleted “%1” of the tool “%2”."
-msgstr ""
+msgstr "エージェントがツール「%2」の「%1」を削除しました。"
 
 #: whale/ai/canvas/whaleaitooltools.cpp:275
 #, kde-format
 msgctxt "@info %1 is a tool's name"
 msgid "The agent opened the tool “%1”."
-msgstr ""
+msgstr "エージェントがツール「%1」を開きました。"
 
 #: whale/ai/canvas/whaleaitooltools.cpp:354
 #, kde-format
 msgctxt "@info %1 is a button, key or function, %2 a tool's name"
 msgid "The agent used “%1” in the tool “%2”."
-msgstr ""
+msgstr "エージェントがツール「%2」で「%1」を使いました。"
 
 #: whale/ai/whaleaiagentdialog.cpp:34
 #, kde-format
 msgctxt "@title:window"
 msgid "Add AI Agent"
-msgstr ""
+msgstr "AI エージェントを追加"
 
 #: whale/ai/whaleaiagentdialog.cpp:34
 #, kde-format
 msgctxt "@title:window"
 msgid "Edit AI Agent"
-msgstr ""
+msgstr "AI エージェントを編集"
 
 #: whale/ai/whaleaiagentdialog.cpp:44
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "e.g. opencode acp"
-msgstr ""
+msgstr "例: opencode acp"
 
 #: whale/ai/whaleaiagentdialog.cpp:45
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"A program that speaks the Agent Client Protocol (ACP) on its standard input "
-"and output."
-msgstr ""
+msgid "A program that speaks the Agent Client Protocol (ACP) on its standard input and output."
+msgstr "標準入出力で Agent Client Protocol (ACP) を話すプログラムです。"
 
 #: whale/ai/whaleaiagentdialog.cpp:46
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Command:"
-msgstr ""
+msgstr "コマンド:"
 
 #: whale/ai/whaleaiagentdialog.cpp:58
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"A model of LM Studio or Strata that Orcinus starts before the agent and "
-"frees again when no conversation uses it. The agent must be set up to use it "
-"(for OpenCode, Orcinus does that in the environment)."
-msgstr ""
+msgid "A model of LM Studio or Strata that Orcinus starts before the agent and frees again when no conversation uses it. The agent must be set up to use it (for OpenCode, Orcinus does that in the environment)."
+msgstr "Orcinus がエージェントの前に起動し、どの会話も使わなくなったら解放する LM Studio または Strata のモデルです。エージェント側でこのモデルを使うように設定されている必要があります (OpenCode の場合は Orcinus が環境変数で設定します)。"
 
 #: whale/ai/whaleaiagentdialog.cpp:60
 #, kde-format
 msgctxt "@item:inlistbox no local model"
 msgid "None"
-msgstr ""
+msgstr "なし"
 
 #: whale/ai/whaleaiagentdialog.cpp:75
 #, kde-format
 msgctxt "@item size in gigabytes"
 msgid "%1 GB"
-msgstr ""
+msgstr "%1 GB"
 
 #: whale/ai/whaleaiagentdialog.cpp:78
 #, kde-format
 msgctxt "@item of a language model"
 msgid "no tool calls"
-msgstr ""
+msgstr "ツール呼び出しなし"
 
 #: whale/ai/whaleaiagentdialog.cpp:81
 #, kde-format
 msgctxt "@item %1 is a model name, %2 details"
 msgid "%1 – %2"
-msgstr ""
+msgstr "%1 – %2"
 
 #: whale/ai/whaleaiagentdialog.cpp:87
 #, kde-format
 msgctxt "@item %1 is a model id"
 msgid "%1 (not found)"
-msgstr ""
+msgstr "%1 (見つかりません)"
 
 #: whale/ai/whaleaiagentdialog.cpp:90
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Local model:"
-msgstr ""
+msgstr "ローカルモデル:"
 
 #: whale/ai/whaleaiagentdialog.cpp:96
 #, kde-format
 msgctxt "@item:inrange"
 msgid "LM Studio's default"
-msgstr ""
+msgstr "LM Studio の既定値"
 
 #: whale/ai/whaleaiagentdialog.cpp:97
 #, kde-format
 msgctxt "@item:valuesuffix"
 msgid " tokens"
-msgstr ""
+msgstr " トークン"
 
 #: whale/ai/whaleaiagentdialog.cpp:99
 #, kde-format
 msgctxt "@label:spinbox"
 msgid "Context length:"
-msgstr ""
+msgstr "コンテキスト長:"
 
 #: whale/ai/whaleaiagentdialog.cpp:117
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "NAME=value, one per line"
-msgstr ""
+msgstr "名前=値 (1 行に 1 つ)"
 
 #: whale/ai/whaleaiagentdialog.cpp:120
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Environment:"
-msgstr ""
+msgstr "環境変数:"
 
 #: whale/ai/whaleaiagentdialog.cpp:249
 #, kde-format
 msgctxt "@info %1 is a path"
 msgid "Runs %1"
-msgstr ""
+msgstr "%1 を実行"
 
 #: whale/ai/whaleaiagentdialog.cpp:256
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Strata's configuration of this model sets it."
-msgstr ""
+msgstr "このモデルの Strata の設定で決まります。"
 
 #: whale/ai/whaleaiagentdialog.cpp:257
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"How much of the conversation the model keeps in mind. More takes more memory "
-"of the graphics card."
-msgstr ""
+msgid "How much of the conversation the model keeps in mind. More takes more memory of the graphics card."
+msgstr "モデルが会話をどれだけ覚えておくかです。多いほどグラフィックカードのメモリを多く使います。"
 
-#: whale/ai/whaleaiagentdialog.cpp:261 whale/ai/whaleailocalruntime.cpp:688
+#: whale/ai/whaleaiagentdialog.cpp:261 whale/ai/whaleailocalruntime.cpp:707
 #, kde-format
 msgctxt "@info"
 msgid "Strata was not found."
-msgstr ""
+msgstr "Strata が見つかりません。"
 
 #: whale/ai/whaleaiagentdialog.cpp:261
 #, kde-format
 msgctxt "@info"
 msgid "LM Studio was not found."
-msgstr ""
+msgstr "LM Studio が見つかりません。"
 
 #: whale/ai/whaleaiagentdialog.cpp:263
 #, kde-format
 msgctxt "@info"
 msgid "Strata has no model with this id."
-msgstr ""
+msgstr "Strata にはこの ID のモデルがありません。"
 
 #: whale/ai/whaleaiagentdialog.cpp:263
 #, kde-format
 msgctxt "@info"
 msgid "LM Studio has no model with this id."
-msgstr ""
+msgstr "LM Studio にはこの ID のモデルがありません。"
 
 #: whale/ai/whaleaiagentdialog.cpp:265
 #, kde-format
 msgctxt "@info"
 msgid "This model was not trained for tool calls, which an agent needs."
-msgstr ""
+msgstr "このモデルは、エージェントに必要なツール呼び出しの訓練を受けていません。"
 
 #: whale/ai/whaleaiagentdialog.cpp:268
 #, kde-format
 msgctxt "@info"
 msgid "The program is in npx' cache, which can be cleaned up at any time."
-msgstr ""
+msgstr "このプログラムは npx のキャッシュにあり、いつでも削除される可能性があります。"
 
 #: whale/ai/whaleaiagentdialog.cpp:279
 #, kde-format
 msgctxt "@info"
-msgid ""
-"The OpenCode configuration in the environment is your own: choose the model "
-"there too."
-msgstr ""
+msgid "The OpenCode configuration in the environment is your own: choose the model there too."
+msgstr "環境変数の OpenCode 設定はあなた自身のものです: モデルもそこで選んでください。"
 
 #: whale/ai/whaleaiagentdialog.cpp:284
 #, kde-format
 msgctxt "@info"
-msgid ""
-"OpenCode runs local models as an agent; it is not installed (npm i -g "
-"opencode-ai)."
-msgstr ""
+msgid "OpenCode runs local models as an agent; it is not installed (npm i -g opencode-ai)."
+msgstr "OpenCode はローカルモデルをエージェントとして実行します。インストールされていません (npm i -g opencode-ai)。"
 
 #: whale/ai/whaleaiagents.cpp:81
 #, kde-format
 msgctxt "@info"
 msgid "The command cannot be read: check the quotes."
-msgstr ""
+msgstr "コマンドを読み取れません: 引用符を確認してください。"
 
 #: whale/ai/whaleaiagents.cpp:84
 #, kde-format
 msgctxt "@info"
 msgid "No command is set."
-msgstr ""
+msgstr "コマンドが設定されていません。"
 
 #: whale/ai/whaleaiagents.cpp:91
 #, kde-format
 msgctxt "@info"
 msgid "The program “%1” was not found."
-msgstr ""
+msgstr "プログラム「%1」が見つかりません。"
 
 #: whale/ai/whaleaiagents.cpp:100
 #, kde-format
 msgctxt "@info"
 msgid "The environment entry “%1” is not of the form NAME=value."
-msgstr ""
+msgstr "環境変数のエントリ「%1」が 名前=値 の形式になっていません。"
 
 #: whale/ai/whaleaiagents.cpp:304
 #, kde-format
 msgctxt "@info"
 msgid "Claude Code through its ACP adapter. Uses the login of Claude Code."
-msgstr ""
+msgstr "ACP アダプタ経由の Claude Code。Claude Code のログインを使います。"
 
 #: whale/ai/whaleaiagents.cpp:311
 #, kde-format
 msgctxt "@info"
 msgid "OpenAI Codex through its ACP adapter. Uses the login of the Codex CLI."
-msgstr ""
+msgstr "ACP アダプタ経由の OpenAI Codex。Codex CLI のログインを使います。"
 
 #: whale/ai/whaleaiagents.cpp:318
 #, kde-format
 msgctxt "@info"
-msgid ""
-"OpenCode. Works with local models (LM Studio, Ollama, …) set up in its own "
-"configuration."
-msgstr ""
+msgid "OpenCode. Works with local models (LM Studio, Ollama, …) set up in its own configuration."
+msgstr "OpenCode。自身の設定で構成したローカルモデル (LM Studio、Ollama など) で動作します。"
 
 #: whale/ai/whaleaiagents.cpp:334
 #, kde-format
 msgctxt "@info %1 is an npm package"
 msgid "Install it with: npm install -g %1"
-msgstr ""
+msgstr "インストール方法: npm install -g %1"
 
 #: whale/ai/whaleaiagents.cpp:378
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Codex uses the login of the Codex CLI: run “codex login” in a terminal once. "
-"With an API key instead, set OPENAI_API_KEY or CODEX_API_KEY in the agent's "
-"environment (Edit…)."
-msgstr ""
+msgid "Codex uses the login of the Codex CLI: run “codex login” in a terminal once. With an API key instead, set OPENAI_API_KEY or CODEX_API_KEY in the agent's environment (Edit…)."
+msgstr "Codex は Codex CLI のログインを使います: ターミナルで一度「codex login」を実行してください。代わりに API キーを使う場合は、エージェントの環境変数 (編集…) に OPENAI_API_KEY または CODEX_API_KEY を設定してください。"
 
 #: whale/ai/whaleaiagents.cpp:384
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Claude uses the login of Claude Code: start “claude” in a terminal once and "
-"log in there."
-msgstr ""
+msgid "Claude uses the login of Claude Code: start “claude” in a terminal once and log in there."
+msgstr "Claude は Claude Code のログインを使います: ターミナルで一度「claude」を起動し、そこでログインしてください。"
 
 #: whale/ai/whaleaiagents.cpp:390
 #, kde-format
 msgctxt "@info"
-msgid ""
-"OpenCode keeps its providers in its own configuration: run “opencode auth "
-"login” in a terminal, or set up a local model there."
-msgstr ""
+msgid "OpenCode keeps its providers in its own configuration: run “opencode auth login” in a terminal, or set up a local model there."
+msgstr "OpenCode はプロバイダを自身の設定で管理します: ターミナルで「opencode auth login」を実行するか、そこでローカルモデルを設定してください。"
 
 #: whale/ai/whaleaiagents.cpp:566
 #, kde-format
 msgctxt "@item %1 is the name of a language model"
 msgid "%1 (local)"
-msgstr ""
+msgstr "%1 (ローカル)"
 
 #: whale/ai/whaleaiagenttest.cpp:64
 #, kde-format
 msgctxt "@info"
 msgid "The agent needs a login first."
-msgstr ""
+msgstr "エージェントは先にログインが必要です。"
 
 #: whale/ai/whaleaiagenttest.cpp:67
 #, kde-format
 msgctxt "@info"
 msgid "The agent did not answer in time."
-msgstr ""
+msgstr "エージェントが時間内に応答しませんでした。"
 
 #: whale/ai/whaleaiagenttest.cpp:70
 #, kde-format
 msgctxt "@info"
 msgid "The agent ended before it was ready."
-msgstr ""
+msgstr "エージェントは準備が整う前に終了しました。"
 
 #: whale/ai/whaleaiagenttest.cpp:73
 #, kde-format
 msgctxt "@info"
 msgid "The agent could not be started."
-msgstr ""
+msgstr "エージェントを起動できませんでした。"
 
 #: whale/ai/whaleaicontextchips.cpp:304
 #, kde-format
 msgctxt "@label chip in the AI panel, %1 is a folder name"
 msgid "Other view: %1"
-msgstr ""
+msgstr "もう一方のビュー: %1"
 
 #: whale/ai/whaleaicontextchips.cpp:358
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Do not send this with the next message"
-msgstr ""
+msgstr "次のメッセージと一緒に送信しない"
 
 #: whale/ai/whaleaicontext.cpp:119
 #, kde-format
 msgctxt "@info part of a list of what was sent to an AI agent"
 msgid "folder “%1”"
-msgstr ""
+msgstr "フォルダ「%1」"
 
 #: whale/ai/whaleaicontext.cpp:122
 #, kde-format
 msgctxt "@info part of a list of what was sent to an AI agent"
 msgid "selected “%1”"
-msgstr ""
+msgstr "選択「%1」"
 
 #: whale/ai/whaleaicontext.cpp:124
 #, kde-format
 msgctxt "@info part of a list of what was sent to an AI agent"
 msgid "%1 selected item"
 msgid_plural "%1 selected items"
-msgstr[0] ""
+msgstr[0] "選択した項目 %1 個"
 
 #: whale/ai/whaleaicontext.cpp:127
 #, kde-format
 msgctxt "@info part of a list of what was sent to an AI agent"
 msgid "other view “%1”"
-msgstr ""
+msgstr "もう一方のビュー「%1」"
 
 #: whale/ai/whaleaicontext.cpp:130
 #, kde-format
 msgctxt "@info part of a list of what was sent to an AI agent"
 msgid "“%1”"
-msgstr ""
+msgstr "「%1」"
 
 #: whale/ai/whaleaicontext.cpp:132
 #, kde-format
 msgctxt "@info part of a list of what was sent to an AI agent"
 msgid "%1 added item"
 msgid_plural "%1 added items"
-msgstr[0] ""
+msgstr[0] "追加した項目 %1 個"
 
 #: whale/ai/whaleaicontext.cpp:137
 #, kde-format
-msgctxt ""
-"@info %1 is a list of what was sent to an AI agent along with a message"
+msgctxt "@info %1 is a list of what was sent to an AI agent along with a message"
 msgid "With: %1"
-msgstr ""
+msgstr "添付: %1"
 
 #: whale/ai/whaleaiconversationexport.cpp:78
 #, kde-format
 msgctxt "@info %1 is an AI agent, %2 a language model"
 msgid "%1 with %2"
-msgstr ""
+msgstr "%1 (%2)"
 
 #: whale/ai/whaleaiconversationexport.cpp:91
 #, kde-format
 msgctxt "@info a period of time: %1 a date, %2 and %3 times"
 msgid "%1, %2 – %3"
-msgstr ""
+msgstr "%1, %2 – %3"
 
 #: whale/ai/whaleaiconversationexport.cpp:97
 #, kde-format
 msgctxt "@info a period of time"
 msgid "%1 – %2"
-msgstr ""
+msgstr "%1 – %2"
 
 #: whale/ai/whaleaiconversationexport.cpp:111
 #, kde-format
 msgctxt "@info status of a tool call"
 msgid "done"
-msgstr ""
+msgstr "完了"
 
 #: whale/ai/whaleaiconversationexport.cpp:114
 #, kde-format
 msgctxt "@info status of a tool call"
 msgid "failed"
-msgstr ""
+msgstr "失敗"
 
 #: whale/ai/whaleaiconversationexport.cpp:117
 #, kde-format
 msgctxt "@info status of a tool call"
 msgid "cancelled"
-msgstr ""
+msgstr "キャンセル"
 
 #: whale/ai/whaleaiconversationexport.cpp:119
 #, kde-format
 msgctxt "@info status of a tool call"
 msgid "not finished"
-msgstr ""
+msgstr "未完了"
 
-#: whale/ai/whaleaiconversationexport.cpp:126
-#: whale/ai/whaleaitranscript.cpp:787 whale/ai/whaleaitranscript.cpp:1069
+#: whale/ai/whaleaiconversationexport.cpp:126 whale/ai/whaleaitranscript.cpp:787 whale/ai/whaleaitranscript.cpp:1069
 #, kde-format
 msgctxt "@info the option the user chose for a permission request"
 msgid "Answered: %1"
-msgstr ""
+msgstr "回答: %1"
 
-#: whale/ai/whaleaiconversationexport.cpp:128
-#: whale/ai/whaleaitranscript.cpp:850 whale/ai/whaleaitranscript.cpp:1066
+#: whale/ai/whaleaiconversationexport.cpp:128 whale/ai/whaleaitranscript.cpp:850 whale/ai/whaleaitranscript.cpp:1066
 #, kde-format
 msgctxt "@info a permission request of an AI agent"
 msgid "No longer needed."
-msgstr ""
+msgstr "不要になりました。"
 
-#: whale/ai/whaleaiconversationexport.cpp:202
-#: whale/ai/whaleaiconversationexport.cpp:302
-#: whale/ai/whaleaiconversationexport.cpp:373
+#: whale/ai/whaleaiconversationexport.cpp:202 whale/ai/whaleaiconversationexport.cpp:302 whale/ai/whaleaiconversationexport.cpp:373
 #, kde-format
 msgctxt "@title the user in an exported AI conversation"
 msgid "You"
-msgstr ""
+msgstr "あなた"
 
-#: whale/ai/whaleaiconversationexport.cpp:222
-#: whale/ai/whaleaiconversationexport.cpp:322
-#: whale/ai/whaleaiconversationexport.cpp:402
+#: whale/ai/whaleaiconversationexport.cpp:222 whale/ai/whaleaiconversationexport.cpp:322 whale/ai/whaleaiconversationexport.cpp:402
 #, kde-format
 msgctxt "@title an AI agent's thinking"
 msgid "Thinking"
-msgstr ""
+msgstr "思考"
 
-#: whale/ai/whaleaiconversationexport.cpp:231
-#: whale/ai/whaleaiconversationexport.cpp:329
-#: whale/ai/whaleaiconversationexport.cpp:411
+#: whale/ai/whaleaiconversationexport.cpp:231 whale/ai/whaleaiconversationexport.cpp:329 whale/ai/whaleaiconversationexport.cpp:411
 #, kde-format
 msgctxt "@title an AI agent asks the user"
 msgid "Permission"
-msgstr ""
+msgstr "許可"
 
-#: whale/ai/whaleaiconversationexport.cpp:234
-#: whale/ai/whaleaiconversationexport.cpp:332
-#: whale/ai/whaleaiconversationexport.cpp:416
+#: whale/ai/whaleaiconversationexport.cpp:234 whale/ai/whaleaiconversationexport.cpp:332 whale/ai/whaleaiconversationexport.cpp:416
 #, kde-format
 msgctxt "@title"
 msgid "Error"
-msgstr ""
+msgstr "エラー"
 
 #: whale/ai/whaleaiconversationexport.cpp:501
 #, kde-format
 msgctxt "@info file name of an exported AI conversation"
 msgid "Conversation"
-msgstr ""
+msgstr "会話"
 
 #: whale/ai/whaleaiconversationexport.cpp:520
 #, kde-format
 msgctxt "@item:inlistbox file type"
 msgid "PDF (*.pdf)"
-msgstr ""
+msgstr "PDF (*.pdf)"
 
 #: whale/ai/whaleaiconversationexport.cpp:521
 #, kde-format
 msgctxt "@title:window"
 msgid "Export Conversation as PDF"
-msgstr ""
+msgstr "会話を PDF としてエクスポート"
 
 #: whale/ai/whaleaiconversationexport.cpp:524
 #, kde-format
 msgctxt "@item:inlistbox file type"
 msgid "Markdown (*.md)"
-msgstr ""
+msgstr "Markdown (*.md)"
 
 #: whale/ai/whaleaiconversationexport.cpp:525
 #, kde-format
 msgctxt "@title:window"
 msgid "Export Conversation as Markdown"
-msgstr ""
+msgstr "会話を Markdown としてエクスポート"
 
 #: whale/ai/whaleaiconversationexport.cpp:528
 #, kde-format
 msgctxt "@item:inlistbox file type"
 msgid "Text (*.txt)"
-msgstr ""
+msgstr "テキスト (*.txt)"
 
 #: whale/ai/whaleaiconversationexport.cpp:529
 #, kde-format
 msgctxt "@title:window"
 msgid "Export Conversation as Text"
-msgstr ""
+msgstr "会話をテキストとしてエクスポート"
 
 #: whale/ai/whaleaiconversationexport.cpp:541
 #, kde-format
 msgctxt "@info %1 is a file, %2 the reason"
 msgid "The conversation could not be written to %1: %2"
-msgstr ""
+msgstr "会話を %1 に書き込めませんでした: %2"
 
 #: whale/ai/whaleaiconversationexport.cpp:553
 #, kde-format
 msgctxt "@title:window"
 msgid "Export as PDF"
-msgstr ""
+msgstr "PDF としてエクスポート"
 
 #: whale/ai/whaleaiconversationexport.cpp:556
 #, kde-format
 msgctxt "@title:window"
 msgid "Export as Markdown"
-msgstr ""
+msgstr "Markdown としてエクスポート"
 
 #: whale/ai/whaleaiconversationexport.cpp:559
 #, kde-format
 msgctxt "@title:window"
 msgid "Export as Text"
-msgstr ""
+msgstr "テキストとしてエクスポート"
 
 #: whale/ai/whaleaiconversationexport.cpp:562
 #, kde-format
 msgctxt "@info"
 msgid "What goes in besides the messages and answers:"
-msgstr ""
+msgstr "メッセージと回答以外に含めるもの:"
 
 #: whale/ai/whaleaiconversationexport.cpp:563
 #, kde-format
 msgctxt "@option:check what an AI agent did"
 msgid "Actions"
-msgstr ""
+msgstr "操作"
 
 #: whale/ai/whaleaiconversationexport.cpp:565
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"The commands and tools the agent used, its thinking, and the panel's notices."
-msgstr ""
+msgid "The commands and tools the agent used, its thinking, and the panel's notices."
+msgstr "エージェントが使ったコマンドとツール、その思考、パネルからの通知。"
 
 #: whale/ai/whaleaiconversationexport.cpp:567
 #, kde-format
 msgctxt "@option:check"
 msgid "Times"
-msgstr ""
+msgstr "時刻"
 
 #: whale/ai/whaleaiconversationexport.cpp:569
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "When each message, action and request came."
-msgstr ""
+msgstr "各メッセージ、操作、要求が届いた時刻。"
 
 #: whale/ai/whaleaiconversationexport.cpp:572
 #, kde-format
 msgctxt "@action:button"
 msgid "Export…"
-msgstr ""
+msgstr "エクスポート…"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:37
 #, kde-format
 msgctxt "@title:window"
 msgid "Saved Conversations"
-msgstr ""
+msgstr "保存された会話"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:41
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Search titles, agents and messages…"
-msgstr ""
+msgstr "タイトル、エージェント、メッセージを検索…"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:46
 #, kde-format
 msgctxt "@title:column"
 msgid "Conversation"
-msgstr ""
+msgstr "会話"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:46
 #, kde-format
 msgctxt "@title:column"
 msgid "Agent"
-msgstr ""
+msgstr "エージェント"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:46
 #, kde-format
 msgctxt "@title:column"
 msgid "Last Message"
-msgstr ""
+msgstr "最後のメッセージ"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:55
 #, kde-format
 msgctxt "@action:button"
 msgid "Open"
-msgstr ""
+msgstr "開く"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:57
 #, kde-format
 msgctxt "@action:button"
 msgid "Rename…"
-msgstr ""
+msgstr "名前を変更…"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:59
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Rename (F2)"
-msgstr ""
+msgstr "名前を変更 (F2)"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:67
 #, kde-format
 msgctxt "@action:button"
 msgid "Delete All…"
-msgstr ""
+msgstr "すべて削除…"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:70
 #, kde-format
 msgctxt "@action:button"
 msgid "Export"
-msgstr ""
+msgstr "エクスポート"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:75
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "As PDF…"
-msgstr ""
+msgstr "PDF として…"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:76
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "As Markdown…"
-msgstr ""
+msgstr "Markdown として…"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:77
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "As Text…"
-msgstr ""
+msgstr "テキストとして…"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:141
 #, kde-format
 msgctxt "@item %1 is the title of the conversation the AI panel shows"
 msgid "%1 (open)"
-msgstr ""
+msgstr "%1 (表示中)"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:199
 #, kde-format
 msgctxt "@title:window"
 msgid "Rename Conversation"
-msgstr ""
+msgstr "会話の名前を変更"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:200
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Title (empty: made from your messages):"
-msgstr ""
+msgstr "タイトル (空欄: あなたのメッセージから作成):"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:205
 #, kde-format
 msgctxt "@info"
 msgid "The conversation could not be renamed."
-msgstr ""
+msgstr "会話の名前を変更できませんでした。"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:277
 #, kde-format
 msgctxt "@info"
 msgid "Delete all saved conversations? This cannot be undone."
-msgstr ""
+msgstr "保存されたすべての会話を削除しますか? この操作は元に戻せません。"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:278
 #, kde-format
 msgctxt "@info"
 msgid "Delete all saved conversations but the open one? This cannot be undone."
-msgstr ""
+msgstr "表示中の会話以外の保存されたすべての会話を削除しますか? この操作は元に戻せません。"
 
 #: whale/ai/whaleaiconversationsdialog.cpp:279
 #, kde-format
 msgctxt "@title:window"
 msgid "Delete All Conversations"
-msgstr ""
+msgstr "すべての会話を削除"
 
 #: whale/ai/whaleaidisclaimer.cpp:46
 #, kde-format
 msgctxt "@title"
 msgid "Before you start using AI agents"
-msgstr ""
+msgstr "AI エージェントを使い始める前に"
 
 #: whale/ai/whaleaidisclaimer.cpp:72
 #, kde-format
 msgctxt "@info"
-msgid ""
-"AI agents are powerful tools. They can modify files, execute commands, "
-"install software, and change system settings. Mistakes can cause data loss "
-"or damage your operating system."
-msgstr ""
+msgid "AI agents are powerful tools. They can modify files, execute commands, install software, and change system settings. Mistakes can cause data loss or damage your operating system."
+msgstr "AI エージェントは強力なツールです。ファイルの変更、コマンドの実行、ソフトウェアのインストール、システム設定の変更ができます。誤りがあるとデータの損失やオペレーティングシステムの破損につながることがあります。"
 
 #: whale/ai/whaleaidisclaimer.cpp:74
 #, kde-format
 msgctxt "@info"
 msgid "Please keep the following in mind:"
-msgstr ""
+msgstr "次の点に留意してください:"
 
 #: whale/ai/whaleaidisclaimer.cpp:75
 #, kde-format
 msgctxt "@info lead of a list item"
 msgid "Start safely."
-msgstr ""
+msgstr "安全に始める。"
 
 #: whale/ai/whaleaidisclaimer.cpp:76
 #, kde-format
 msgctxt "@info"
-msgid ""
-"If you are new to AI agents, experiment in a virtual machine first. You can "
-"run Orcinus inside one."
-msgstr ""
+msgid "If you are new to AI agents, experiment in a virtual machine first. You can run Orcinus inside one."
+msgstr "AI エージェントが初めての場合は、まず仮想マシンで試してください。Orcinus は仮想マシンの中でも動作します。"
 
 #: whale/ai/whaleaidisclaimer.cpp:77
 #, kde-format
 msgctxt "@info lead of a list item"
 msgid "Know the basics."
-msgstr ""
+msgstr "基本を知る。"
 
 #: whale/ai/whaleaidisclaimer.cpp:79
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Familiarity with Linux users, permissions, and file systems is strongly "
-"recommended. Advanced system administration knowledge is helpful, but not "
-"required."
-msgstr ""
+msgid "Familiarity with Linux users, permissions, and file systems is strongly recommended. Advanced system administration knowledge is helpful, but not required."
+msgstr "Linux のユーザー、権限、ファイルシステムに慣れていることを強く推奨します。高度なシステム管理の知識は役立ちますが、必須ではありません。"
 
 #: whale/ai/whaleaidisclaimer.cpp:81
 #, kde-format
 msgctxt "@info lead of a list item"
 msgid "Ask when unsure."
-msgstr ""
+msgstr "迷ったら尋ねる。"
 
 #: whale/ai/whaleaidisclaimer.cpp:82
 #, kde-format
 msgctxt "@info"
-msgid ""
-"If you do not understand an action or its consequences, ask the agent to "
-"explain before proceeding."
-msgstr ""
+msgid "If you do not understand an action or its consequences, ask the agent to explain before proceeding."
+msgstr "操作やその結果が理解できない場合は、先に進む前にエージェントに説明を求めてください。"
 
 #: whale/ai/whaleaidisclaimer.cpp:83
 #, kde-format
 msgctxt "@info lead of a list item"
 msgid "Keep backups."
-msgstr ""
+msgstr "バックアップを取る。"
 
 #: whale/ai/whaleaidisclaimer.cpp:83
 #, kde-format
 msgctxt "@info"
 msgid "Protect important files before giving agents access to your system."
-msgstr ""
+msgstr "エージェントにシステムへのアクセスを与える前に、重要なファイルを保護してください。"
 
 #: whale/ai/whaleaidisclaimer.cpp:84
 #, kde-format
 msgctxt "@info lead of a list item"
 msgid "No undo."
-msgstr ""
+msgstr "元に戻せません。"
 
 #: whale/ai/whaleaidisclaimer.cpp:86
 #, kde-format
 msgctxt "@info"
-msgid ""
-"What an agent changes on your system bypasses Orcinus' Undo and Redo and "
-"cannot be taken back there. Only the agent itself may offer a way to reverse "
-"its changes."
-msgstr ""
+msgid "What an agent changes on your system bypasses Orcinus' Undo and Redo and cannot be taken back there. Only the agent itself may offer a way to reverse its changes."
+msgstr "エージェントがシステムに加えた変更は Orcinus の「元に戻す」「やり直す」を経由しないため、そこでは取り消せません。変更を元に戻す方法を提供できるのはエージェント自身だけです。"
 
 #: whale/ai/whaleaidisclaimer.cpp:88
 #, kde-format
 msgctxt "@title the user decides about AI agents and answers for it"
 msgid "Your system, your responsibility."
-msgstr ""
+msgstr "あなたのシステム、あなたの責任。"
 
 #: whale/ai/whaleaidisclaimer.cpp:90
 #, kde-format
 msgctxt "@info"
-msgid ""
-"You decide which agents to trust and what access to grant them. Orcinus is "
-"free software under the GNU General Public License, version 2 or later. As "
-"its sections 11 and 12 state, it comes with no warranty, to the extent "
-"permitted by applicable law, and no copyright holder or contributor is "
-"liable for any damage arising from its use, including what an AI agent does "
-"through it."
-msgstr ""
+msgid "You decide which agents to trust and what access to grant them. Orcinus is free software under the GNU General Public License, version 2 or later. As its sections 11 and 12 state, it comes with no warranty, to the extent permitted by applicable law, and no copyright holder or contributor is liable for any damage arising from its use, including what an AI agent does through it."
+msgstr "どのエージェントを信頼し、どのようなアクセスを与えるかはあなたが決めます。Orcinus は GNU 一般公衆利用許諾書バージョン 2 またはそれ以降の下で配布されるフリーソフトウェアです。その第 11 条と第 12 条にあるとおり、適用法令で認められる範囲で無保証であり、著作権者および貢献者は、AI エージェントがこれを通じて行うことを含め、その使用から生じるいかなる損害についても責任を負いません。"
 
 #: whale/ai/whaleaidisclaimer.cpp:98
 #, kde-format
 msgctxt "@action:button"
 msgid "View License"
-msgstr ""
+msgstr "ライセンスを表示"
 
 #: whale/ai/whaleaidisclaimer.cpp:106
 #, kde-format
 msgctxt "@option:check"
 msgid "I understand the risks of using AI agents."
-msgstr ""
+msgstr "AI エージェントを使うリスクを理解しました。"
 
 #: whale/ai/whaleaidisclaimer.cpp:108
 #, kde-format
 msgctxt "@action:button"
 msgid "Continue"
-msgstr ""
+msgstr "続ける"
 
-#: whale/ai/whaleailocalruntime.cpp:222
+#: whale/ai/whaleailocalruntime.cpp:241
 #, kde-format
 msgctxt "@info %1 is a name like lmstudio"
-msgid ""
-"Orcinus cannot start local models of “%1”, only of LM Studio and Strata."
-msgstr ""
+msgid "Orcinus cannot start local models of “%1”, only of LM Studio and Strata."
+msgstr "Orcinus は「%1」のローカルモデルを起動できません。起動できるのは LM Studio と Strata のモデルだけです。"
 
-#: whale/ai/whaleailocalruntime.cpp:229
+#: whale/ai/whaleailocalruntime.cpp:248
 #, kde-format
 msgctxt "@info %1 is the name of a language model"
-msgid ""
-"%1 is still in use in another conversation. Only one local model fits into "
-"memory at a time: end that conversation first."
-msgstr ""
-
-#: whale/ai/whaleailocalruntime.cpp:364
-#, kde-format
-msgctxt "@info"
-msgid "LM Studio is not installed."
-msgstr ""
-
-#: whale/ai/whaleailocalruntime.cpp:375
-#, kde-format
-msgctxt "@info"
-msgid ""
-"LM Studio's command line tool “lms” was not found, so Orcinus cannot start "
-"LM Studio."
-msgstr ""
+msgid "%1 is still in use in another conversation. Only one local model fits into memory at a time: end that conversation first."
+msgstr "%1 は別の会話でまだ使われています。メモリに収まるローカルモデルは一度に一つだけです: 先にその会話を終了してください。"
 
 #: whale/ai/whaleailocalruntime.cpp:383
 #, kde-format
 msgctxt "@info"
-msgid "Starting LM Studio…"
-msgstr ""
+msgid "LM Studio is not installed."
+msgstr "LM Studio がインストールされていません。"
 
-#: whale/ai/whaleailocalruntime.cpp:390
+#: whale/ai/whaleailocalruntime.cpp:394
+#, kde-format
+msgctxt "@info"
+msgid "LM Studio's command line tool “lms” was not found, so Orcinus cannot start LM Studio."
+msgstr "LM Studio のコマンドラインツール「lms」が見つからないため、Orcinus は LM Studio を起動できません。"
+
+#: whale/ai/whaleailocalruntime.cpp:402
+#, kde-format
+msgctxt "@info"
+msgid "Starting LM Studio…"
+msgstr "LM Studio を起動しています…"
+
+#: whale/ai/whaleailocalruntime.cpp:409
 #, kde-format
 msgctxt "@info %1 is an error message"
 msgid "LM Studio's server did not start: %1"
-msgstr ""
+msgstr "LM Studio のサーバーが起動しませんでした: %1"
 
-#: whale/ai/whaleailocalruntime.cpp:408
+#: whale/ai/whaleailocalruntime.cpp:427
 #, kde-format
 msgctxt "@info %1 is an error message"
 msgid "LM Studio did not start: %1"
-msgstr ""
+msgstr "LM Studio が起動しませんでした: %1"
 
-#: whale/ai/whaleailocalruntime.cpp:425
+#: whale/ai/whaleailocalruntime.cpp:444
 #, kde-format
 msgctxt "@info %1 is an address like 127.0.0.1:1234"
 msgid "LM Studio's server does not answer at %1."
-msgstr ""
+msgstr "LM Studio のサーバーが %1 で応答しません。"
 
-#: whale/ai/whaleailocalruntime.cpp:471
+#: whale/ai/whaleailocalruntime.cpp:490
 #, kde-format
 msgctxt "@info"
 msgid "LM Studio's server does not answer."
-msgstr ""
+msgstr "LM Studio のサーバーが応答しません。"
 
-#: whale/ai/whaleailocalruntime.cpp:475
+#: whale/ai/whaleailocalruntime.cpp:494
 #, kde-format
 msgctxt "@info %1 is a model id"
 msgid "LM Studio has no model “%1”."
-msgstr ""
+msgstr "LM Studio にモデル「%1」がありません。"
 
-#: whale/ai/whaleailocalruntime.cpp:503
+#: whale/ai/whaleailocalruntime.cpp:522
 #, kde-format
 msgctxt "@info %1 is a model name, %2 seconds"
 msgid "Loading %1 … %2 s"
-msgstr ""
+msgstr "%1 を読み込んでいます… %2 秒"
 
-#: whale/ai/whaleailocalruntime.cpp:532
+#: whale/ai/whaleailocalruntime.cpp:551
 #, kde-format
 msgctxt "@info %1 is a model name, %2 an error message"
 msgid "LM Studio could not load %1: %2"
-msgstr ""
+msgstr "LM Studio は %1 を読み込めませんでした: %2"
 
-#: whale/ai/whaleailocalruntime.cpp:611 whale/ai/whaleailocalruntime.cpp:976
+#: whale/ai/whaleailocalruntime.cpp:630 whale/ai/whaleailocalruntime.cpp:995
 #, kde-format
 msgctxt "@info"
 msgid "The local model was stopped."
-msgstr ""
+msgstr "ローカルモデルを停止しました。"
 
-#: whale/ai/whaleailocalruntime.cpp:695
+#: whale/ai/whaleailocalruntime.cpp:714
 #, kde-format
 msgctxt "@info %1 is a model id"
 msgid "Strata has no model “%1”."
-msgstr ""
+msgstr "Strata にモデル「%1」がありません。"
 
-#: whale/ai/whaleailocalruntime.cpp:718
+#: whale/ai/whaleailocalruntime.cpp:737
 #, kde-format
 msgctxt "@info %1 and %2 are model names"
-msgid ""
-"Strata runs %1 at the moment, not %2. Orcinus does not stop a Strata it did "
-"not start."
-msgstr ""
+msgid "Strata runs %1 at the moment, not %2. Orcinus does not stop a Strata it did not start."
+msgstr "Strata は現在 %2 ではなく %1 を実行しています。Orcinus は自分で起動していない Strata を停止しません。"
 
-#: whale/ai/whaleailocalruntime.cpp:733
+#: whale/ai/whaleailocalruntime.cpp:752
 #, kde-format
 msgctxt "@info"
 msgid "Strata is starting with another model at the moment."
-msgstr ""
+msgstr "Strata は現在、別のモデルで起動中です。"
 
-#: whale/ai/whaleailocalruntime.cpp:738
+#: whale/ai/whaleailocalruntime.cpp:757
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Strata's Python environment (.venv) was not found; run Strata's setup first."
-msgstr ""
+msgid "Strata's Python environment (.venv) was not found; run Strata's setup first."
+msgstr "Strata の Python 環境 (.venv) が見つかりません。先に Strata のセットアップを実行してください。"
 
-#: whale/ai/whaleailocalruntime.cpp:760
+#: whale/ai/whaleailocalruntime.cpp:779
 #, kde-format
 msgctxt "@info %1 is an error message"
 msgid "Strata could not be started: %1"
-msgstr ""
+msgstr "Strata を起動できませんでした: %1"
 
-#: whale/ai/whaleailocalruntime.cpp:819
+#: whale/ai/whaleailocalruntime.cpp:838
 #, kde-format
 msgctxt "@info what Strata does"
 msgid "starting its engine"
-msgstr ""
+msgstr "エンジンを起動中"
 
-#: whale/ai/whaleailocalruntime.cpp:821
+#: whale/ai/whaleailocalruntime.cpp:840
 #, kde-format
 msgctxt "@info what Strata does"
 msgid "loading the model into memory"
-msgstr ""
+msgstr "モデルをメモリに読み込み中"
 
-#: whale/ai/whaleailocalruntime.cpp:823
+#: whale/ai/whaleailocalruntime.cpp:842
 #, kde-format
 msgctxt "@info what Strata does"
 msgid "filling the graphics card's memory"
-msgstr ""
+msgstr "グラフィックカードのメモリを確保中"
 
-#: whale/ai/whaleailocalruntime.cpp:825
+#: whale/ai/whaleailocalruntime.cpp:844
 #, kde-format
 msgctxt "@info what Strata does"
 msgid "almost ready"
-msgstr ""
+msgstr "まもなく完了"
 
-#: whale/ai/whaleailocalruntime.cpp:836
+#: whale/ai/whaleailocalruntime.cpp:855
 #, kde-format
 msgctxt "@info what Strata does"
 msgid "starting"
-msgstr ""
+msgstr "起動中"
 
-#: whale/ai/whaleailocalruntime.cpp:833
+#: whale/ai/whaleailocalruntime.cpp:852
 #, kde-format
 msgctxt "@info %1 is a model name, %2 seconds, %3 what Strata does"
 msgid "Starting %1 … %2 s: %3. The computer may be slow meanwhile."
-msgstr ""
+msgstr "%1 を起動しています… %2 秒: %3。その間コンピュータの動作が遅くなることがあります。"
 
-#: whale/ai/whaleailocalruntime.cpp:879
+#: whale/ai/whaleailocalruntime.cpp:898
 #, kde-format
 msgctxt "@info"
 msgid "Strata ended while it loaded the model."
-msgstr ""
+msgstr "Strata がモデルの読み込み中に終了しました。"
 
-#: whale/ai/whaleailocalruntime.cpp:880
+#: whale/ai/whaleailocalruntime.cpp:899
 #, kde-format
 msgctxt "@info %1 is the end of Strata's output"
 msgid ""
 "Strata ended while it loaded the model:\n"
 "%1"
 msgstr ""
+"Strata がモデルの読み込み中に終了しました:\n"
+"%1"
 
-#: whale/ai/whaleailocalruntime.cpp:892
+#: whale/ai/whaleailocalruntime.cpp:911
 #, kde-format
 msgctxt "@info %1 minutes"
 msgid "Strata did not get ready within %1 minutes."
-msgstr ""
+msgstr "Strata は %1 分以内に準備ができませんでした。"
 
-#: whale/ai/whaleailocalruntime.cpp:913
+#: whale/ai/whaleailocalruntime.cpp:932
 #, kde-format
 msgctxt "@info %1 is a model name, %2 seconds"
 msgid "Strata loads %1 again … %2 s. The computer may be slow meanwhile."
-msgstr ""
+msgstr "Strata が %1 を再読み込みしています… %2 秒。その間コンピュータの動作が遅くなることがあります。"
 
-#: whale/ai/whaleailocalruntime.cpp:935
+#: whale/ai/whaleailocalruntime.cpp:954
 #, kde-format
 msgctxt "@info %1 is an error message"
 msgid "Strata could not load the model: %1"
-msgstr ""
+msgstr "Strata はモデルを読み込めませんでした: %1"
 
 #: whale/ai/whaleaimcpserver.cpp:466
 #, kde-format
 msgctxt "@info %1 is a folder"
 msgid "Cannot create %1."
-msgstr ""
+msgstr "%1 を作成できません。"
 
 #: whale/ai/whaleaimemorywidget.cpp:36
 #, kde-format
 msgctxt "@title:group"
 msgid "Memory"
-msgstr ""
+msgstr "メモリ"
 
 #: whale/ai/whaleaimemorywidget.cpp:42
 #, kde-format
 msgctxt "@item:inlistbox memory of the AI agents"
 msgid "Off"
-msgstr ""
+msgstr "オフ"
 
 #: whale/ai/whaleaimemorywidget.cpp:43
 #, kde-format
 msgctxt "@item:inlistbox memory of the AI agents"
 msgid "Manual: the agent proposes, you keep"
-msgstr ""
+msgstr "手動: エージェントが提案し、あなたが保持"
 
 #: whale/ai/whaleaimemorywidget.cpp:44
 #, kde-format
 msgctxt "@item:inlistbox memory of the AI agents"
 msgid "Automatic: the agent keeps notes itself"
-msgstr ""
+msgstr "自動: エージェントが自分でメモを保持"
 
 #: whale/ai/whaleaimemorywidget.cpp:49
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Notes the agents get in later conversations: global ones everywhere, folder "
-"notes in that folder and below. Agents can also look through your saved "
-"conversations. You see every note an agent keeps, and notes never permit "
-"anything. In the AI panel, <nobr>“/remember …”</nobr> keeps a note for the "
-"folder you are in, <nobr>“/remember global …”</nobr> one for everywhere."
-msgstr ""
+msgid "Notes the agents get in later conversations: global ones everywhere, folder notes in that folder and below. Agents can also look through your saved conversations. You see every note an agent keeps, and notes never permit anything. In the AI panel, <nobr>“/remember …”</nobr> keeps a note for the folder you are in, <nobr>“/remember global …”</nobr> one for everywhere."
+msgstr "エージェントが以降の会話で受け取るメモです: グローバルなメモはどこでも、フォルダのメモはそのフォルダとその下で使われます。エージェントは保存された会話を調べることもできます。エージェントが保持するメモはすべて表示され、メモが何かを許可することはありません。AI パネルでは <nobr>「/remember …」</nobr>で現在のフォルダ用、<nobr>「/remember global …」</nobr>ですべての場所用のメモを保持します。"
 
 #: whale/ai/whaleaimemorywidget.cpp:59
 #, kde-format
 msgctxt "@title:column where a note applies"
 msgid "Where"
-msgstr ""
+msgstr "場所"
 
 #: whale/ai/whaleaimemorywidget.cpp:59
 #, kde-format
 msgctxt "@title:column"
 msgid "Note"
-msgstr ""
+msgstr "メモ"
 
 #: whale/ai/whaleaimemorywidget.cpp:59
 #, kde-format
 msgctxt "@title:column"
 msgid "Changed"
-msgstr ""
+msgstr "変更日時"
 
 #: whale/ai/whaleaimemorywidget.cpp:83
 #, kde-format
 msgctxt "@label:listbox"
 msgid "Memory:"
-msgstr ""
+msgstr "メモリ:"
 
 #: whale/ai/whaleaimemorywidget.cpp:116
 #, kde-format
 msgctxt "@item a note of the memory that applies everywhere"
 msgid "Global"
-msgstr ""
+msgstr "グローバル"
 
 #: whale/ai/whaleaimemorywidget.cpp:122
 #, kde-format
 msgctxt "@item %1 is a folder that is gone"
 msgid "%1 (gone)"
-msgstr ""
+msgstr "%1 (存在しません)"
 
 #: whale/ai/whaleaimemorywidget.cpp:127
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Kept by an agent"
-msgstr ""
+msgstr "エージェントが保持"
 
 #: whale/ai/whaleaimemorywidget.cpp:127
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Written by you"
-msgstr ""
+msgstr "あなたが作成"
 
-#: whale/ai/whaleaimemorywidget.cpp:151 whale/ai/whaleaipanel.cpp:1765
+#: whale/ai/whaleaimemorywidget.cpp:151 whale/ai/whaleaipanel.cpp:1818
 #, kde-format
 msgctxt "@info %1 is the reason"
 msgid "The note could not be kept: %1"
-msgstr ""
+msgstr "メモを保持できませんでした: %1"
 
 #: whale/ai/whaleaimemorywidget.cpp:170
 #, kde-format
 msgctxt "@info %1 is the reason"
 msgid "The note could not be changed: %1"
-msgstr ""
+msgstr "メモを変更できませんでした: %1"
 
 #: whale/ai/whaleaimemorywidget.cpp:190
 #, kde-format
 msgctxt "@title:window"
 msgid "Add Note"
-msgstr ""
+msgstr "メモを追加"
 
 #: whale/ai/whaleaimemorywidget.cpp:190
 #, kde-format
 msgctxt "@title:window"
 msgid "Edit Note"
-msgstr ""
+msgstr "メモを編集"
 
 #: whale/ai/whaleaimemorywidget.cpp:191
 #, kde-format
 msgctxt "@option:radio a note of the memory"
 msgid "Everywhere"
-msgstr ""
+msgstr "すべての場所"
 
 #: whale/ai/whaleaimemorywidget.cpp:193
 #, kde-format
 msgctxt "@option:radio a note of the memory"
 msgid "In this folder and below:"
-msgstr ""
+msgstr "このフォルダとその下:"
 
 #: whale/ai/whaleaimemorywidget.cpp:199
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Choose the folder"
-msgstr ""
+msgstr "フォルダを選択"
 
 #: whale/ai/whaleaimemorywidget.cpp:204
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "e.g. Invoices go into one folder per year; PDFs keep their names."
-msgstr ""
+msgstr "例: 請求書は年ごとに一つのフォルダへ。PDF は名前を変えない。"
 
 #: whale/ai/whaleaimemorywidget.cpp:227
 #, kde-format
 msgctxt "@title:window"
 msgid "Folder of the Note"
-msgstr ""
+msgstr "メモのフォルダ"
 
 #: whale/ai/whaleaimemorywidget.cpp:251
 #, kde-format
 msgctxt "@info %1 of %2 characters"
 msgid "%1 / %2"
-msgstr ""
+msgstr "%1 / %2"
 
-#: whale/ai/whaleaipanel.cpp:145
+#: whale/ai/whaleaipanel.cpp:146
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "The AI agent to talk to"
-msgstr ""
+msgstr "対話する AI エージェント"
 
-#: whale/ai/whaleaipanel.cpp:150
+#: whale/ai/whaleaipanel.cpp:151
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "New Conversation"
-msgstr ""
+msgstr "新しい会話"
 
-#: whale/ai/whaleaipanel.cpp:157
+#: whale/ai/whaleaipanel.cpp:158
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Saved Conversations"
-msgstr ""
+msgstr "保存された会話"
 
-#: whale/ai/whaleaipanel.cpp:169
+#: whale/ai/whaleaipanel.cpp:170
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Undo the Agent's Changes (settings, folder views, profiles)"
-msgstr ""
+msgstr "エージェントの変更を元に戻す (設定、フォルダビュー、プロファイル)"
 
-#: whale/ai/whaleaipanel.cpp:176
+#: whale/ai/whaleaipanel.cpp:181
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Configure AI Support…"
-msgstr ""
+msgstr "AI サポートを設定…"
 
-#: whale/ai/whaleaipanel.cpp:205
+#: whale/ai/whaleaipanel.cpp:210
 #, kde-format
 msgctxt "@label:listbox what an AI agent may do on its own"
 msgid "Mode:"
-msgstr ""
+msgstr "モード:"
 
-#: whale/ai/whaleaipanel.cpp:213
+#: whale/ai/whaleaipanel.cpp:218
 #, kde-format
 msgctxt "@option:check show what an AI agent did in the transcript"
 msgid "Actions"
-msgstr ""
-
-#: whale/ai/whaleaipanel.cpp:217
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"Show what the agent does and thinks: the commands it runs, the tools it uses "
-"and its thinking. Permission requests are always shown."
-msgstr ""
+msgstr "操作"
 
 #: whale/ai/whaleaipanel.cpp:222
 #, kde-format
+msgctxt "@info:tooltip"
+msgid "Show what the agent does and thinks: the commands it runs, the tools it uses and its thinking. Permission requests are always shown."
+msgstr "エージェントの行動と思考を表示します: 実行するコマンド、使うツール、その思考。許可の要求は常に表示されます。"
+
+#: whale/ai/whaleaipanel.cpp:227
+#, kde-format
 msgctxt "@option:check show when each entry of the AI transcript came"
 msgid "Times"
-msgstr ""
+msgstr "時刻"
 
-#: whale/ai/whaleaipanel.cpp:224
+#: whale/ai/whaleaipanel.cpp:229
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Show when each message, action and request came."
-msgstr ""
+msgstr "各メッセージ、操作、要求が届いた時刻を表示します。"
 
-#: whale/ai/whaleaipanel.cpp:259
+#: whale/ai/whaleaipanel.cpp:264
 #, kde-format
 msgctxt "@info"
 msgid "The pasted image could not be saved."
-msgstr ""
+msgstr "貼り付けた画像を保存できませんでした。"
 
-#: whale/ai/whaleaipanel.cpp:266
+#: whale/ai/whaleaipanel.cpp:271
 #, kde-format
 msgctxt "@info:placeholder"
 msgid "Ask the agent… (Enter sends, Shift+Enter: new line)"
-msgstr ""
+msgstr "エージェントに質問… (Enter で送信、Shift+Enter で改行)"
 
-#: whale/ai/whaleaipanel.cpp:279
+#: whale/ai/whaleaipanel.cpp:284
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Stop (Escape)"
-msgstr ""
+msgstr "停止 (Esc)"
 
-#: whale/ai/whaleaipanel.cpp:329
+#: whale/ai/whaleaipanel.cpp:334
 #, kde-format
 msgctxt "@action:button"
 msgid "Discard"
-msgstr ""
+msgstr "破棄"
 
-#: whale/ai/whaleaipanel.cpp:359
+#: whale/ai/whaleaipanel.cpp:385
 #, kde-format
 msgctxt "@info"
-msgid ""
-"No AI agent is set up yet. The AI panel talks to agents installed on this "
-"computer, such as Claude Code, Codex or OpenCode with a local model."
-msgstr ""
+msgid "No AI agent is set up yet. The AI panel talks to agents installed on this computer, such as Claude Code, Codex or OpenCode with a local model."
+msgstr "AI エージェントがまだ設定されていません。AI パネルは、このコンピュータにインストールされた Claude Code、Codex、ローカルモデルを使う OpenCode などのエージェントと対話します。"
 
-#: whale/ai/whaleaipanel.cpp:364
+#: whale/ai/whaleaipanel.cpp:390
 #, kde-format
 msgctxt "@action:button"
 msgid "Set Up Agents…"
-msgstr ""
+msgstr "エージェントを設定…"
 
-#: whale/ai/whaleaipanel.cpp:439
+#: whale/ai/whaleaipanel.cpp:465
 #, kde-format
 msgctxt "@info"
 msgid "The agent of this conversation was removed."
-msgstr ""
+msgstr "この会話のエージェントは削除されました。"
 
-#: whale/ai/whaleaipanel.cpp:443
+#: whale/ai/whaleaipanel.cpp:469
 #, kde-format
 msgctxt "@info"
-msgid ""
-"The local model of this agent was changed. The next message starts a new "
-"conversation."
-msgstr ""
+msgid "The local model of this agent was changed. The next message starts a new conversation."
+msgstr "このエージェントのローカルモデルが変更されました。次のメッセージで新しい会話が始まります。"
 
-#: whale/ai/whaleaipanel.cpp:596
+#: whale/ai/whaleaipanel.cpp:622
 #, kde-format
 msgctxt "@info %1 is an agent's name"
 msgid "The agent proposed a new agent: “%1”."
-msgstr ""
+msgstr "エージェントが新しいエージェントを提案しました: 「%1」"
 
-#: whale/ai/whaleaipanel.cpp:633
+#: whale/ai/whaleaipanel.cpp:659
 #, kde-format
 msgctxt "@info %1 is an agent's name, %2 a command line"
 msgid "The agent suggests a new agent: <b>%1</b><br/>%2"
-msgstr ""
+msgstr "エージェントが新しいエージェントを提案しています: <b>%1</b><br/>%2"
 
-#: whale/ai/whaleaipanel.cpp:637
+#: whale/ai/whaleaipanel.cpp:663
 #, kde-format
 msgctxt "@info %1 is a list of names"
 msgid "Environment: %1"
-msgstr ""
+msgstr "環境変数: %1"
 
-#: whale/ai/whaleaipanel.cpp:642
+#: whale/ai/whaleaipanel.cpp:668
 #, kde-format
 msgctxt "@info %1 is the id of a language model"
 msgid "Local model: %1 (Orcinus starts Strata for it)"
-msgstr ""
+msgstr "ローカルモデル: %1 (Orcinus がそのために Strata を起動します)"
 
-#: whale/ai/whaleaipanel.cpp:643
+#: whale/ai/whaleaipanel.cpp:669
 #, kde-format
 msgctxt "@info %1 is the id of a language model"
 msgid "Local model: %1 (Orcinus starts LM Studio for it)"
-msgstr ""
+msgstr "ローカルモデル: %1 (Orcinus がそのために LM Studio を起動します)"
 
-#: whale/ai/whaleaipanel.cpp:676
+#: whale/ai/whaleaipanel.cpp:702
 #, kde-format
 msgctxt "@info %1 is an agent's name"
 msgid "Added the agent “%1”. Choose it in the agent list to talk to it."
-msgstr ""
+msgstr "エージェント「%1」を追加しました。エージェントの一覧で選ぶと対話できます。"
 
-#: whale/ai/whaleaipanel.cpp:746
+#: whale/ai/whaleaipanel.cpp:772
 #, kde-format
 msgctxt "@info %1 is the title of a conversation"
 msgid "The agent named this conversation “%1”."
-msgstr ""
+msgstr "エージェントがこの会話に「%1」という名前を付けました。"
 
-#: whale/ai/whaleaipanel.cpp:831
+#: whale/ai/whaleaipanel.cpp:857
 #, kde-format
 msgctxt "@info %1 is a note"
 msgid "The agent proposes to remember: %1"
-msgstr ""
+msgstr "エージェントが記憶を提案しています: %1"
 
-#: whale/ai/whaleaipanel.cpp:832
+#: whale/ai/whaleaipanel.cpp:858
 #, kde-format
 msgctxt "@info %1 is a folder name, %2 a note"
 msgid "The agent proposes to remember for “%1”: %2"
-msgstr ""
+msgstr "エージェントが「%1」用の記憶を提案しています: %2"
 
-#: whale/ai/whaleaipanel.cpp:833 whale/ai/whaleaipanel.cpp:880
+#: whale/ai/whaleaipanel.cpp:859 whale/ai/whaleaipanel.cpp:906
 #, kde-format
 msgctxt "@action:button keep a note in the memory"
 msgid "Keep"
-msgstr ""
+msgstr "保持"
 
-#: whale/ai/whaleaipanel.cpp:834
+#: whale/ai/whaleaipanel.cpp:860
 #, kde-format
 msgctxt "@action:button a proposed note"
 msgid "Discard"
-msgstr ""
+msgstr "破棄"
 
-#: whale/ai/whaleaipanel.cpp:848
+#: whale/ai/whaleaipanel.cpp:874
 #, kde-format
 msgctxt "@info %1 is a note"
 msgid "The agent remembered: %1"
-msgstr ""
+msgstr "エージェントが記憶しました: %1"
 
-#: whale/ai/whaleaipanel.cpp:849
+#: whale/ai/whaleaipanel.cpp:875
 #, kde-format
 msgctxt "@info %1 is a folder name, %2 a note"
 msgid "The agent remembered for “%1”: %2"
-msgstr ""
+msgstr "エージェントが「%1」用に記憶しました: %2"
 
-#: whale/ai/whaleaipanel.cpp:850 whale/ai/whaleaipanel.cpp:879
-#: whale/ai/whaleaipanel.cpp:1775
+#: whale/ai/whaleaipanel.cpp:876 whale/ai/whaleaipanel.cpp:905 whale/ai/whaleaipanel.cpp:1828
 #, kde-format
 msgctxt "@action:button remove a note from the memory"
 msgid "Forget"
-msgstr ""
+msgstr "忘れる"
 
-#: whale/ai/whaleaipanel.cpp:877
+#: whale/ai/whaleaipanel.cpp:903
 #, kde-format
 msgctxt "@info %1 is a note"
 msgid "The agent proposes to forget: %1"
-msgstr ""
+msgstr "エージェントが忘れることを提案しています: %1"
 
-#: whale/ai/whaleaipanel.cpp:878
+#: whale/ai/whaleaipanel.cpp:904
 #, kde-format
 msgctxt "@info %1 is a folder name, %2 a note"
 msgid "The agent proposes to forget for “%1”: %2"
-msgstr ""
+msgstr "エージェントが「%1」用のメモを忘れることを提案しています: %2"
 
-#: whale/ai/whaleaipanel.cpp:887
+#: whale/ai/whaleaipanel.cpp:913
 #, kde-format
 msgctxt "@info %1 is a note"
 msgid "The agent forgot: %1"
-msgstr ""
+msgstr "エージェントが忘れました: %1"
 
-#: whale/ai/whaleaipanel.cpp:888
+#: whale/ai/whaleaipanel.cpp:914
 #, kde-format
 msgctxt "@info %1 is a folder name, %2 a note"
 msgid "The agent forgot for “%1”: %2"
-msgstr ""
+msgstr "エージェントが「%1」用のメモを忘れました: %2"
 
-#: whale/ai/whaleaipanel.cpp:889
+#: whale/ai/whaleaipanel.cpp:915
 #, kde-format
 msgctxt "@action:button bring a forgotten note back"
 msgid "Undo"
-msgstr ""
+msgstr "元に戻す"
 
-#: whale/ai/whaleaipanel.cpp:1039 whale/ai/whaleaipanel.cpp:1058
+#: whale/ai/whaleaipanel.cpp:1065 whale/ai/whaleaipanel.cpp:1084
 #, kde-format
 msgctxt "@info a note of the memory"
 msgid "Forgotten."
-msgstr ""
+msgstr "忘れました。"
 
-#: whale/ai/whaleaipanel.cpp:1044 whale/ai/whaleaipanel.cpp:1060
+#: whale/ai/whaleaipanel.cpp:1070 whale/ai/whaleaipanel.cpp:1086
 #, kde-format
 msgctxt "@info a note of the memory"
 msgid "Kept."
-msgstr ""
+msgstr "保持しました。"
 
-#: whale/ai/whaleaipanel.cpp:1045 whale/ai/whaleaipanel.cpp:1053
+#: whale/ai/whaleaipanel.cpp:1071 whale/ai/whaleaipanel.cpp:1079
 #, kde-format
 msgctxt "@info %1 is the reason"
 msgid "Could not be kept: %1"
-msgstr ""
+msgstr "保持できませんでした: %1"
 
-#: whale/ai/whaleaipanel.cpp:1047
+#: whale/ai/whaleaipanel.cpp:1073
 #, kde-format
 msgctxt "@info a proposed note of the memory"
 msgid "Discarded."
-msgstr ""
+msgstr "破棄しました。"
 
-#: whale/ai/whaleaipanel.cpp:1052
+#: whale/ai/whaleaipanel.cpp:1078
 #, kde-format
 msgctxt "@info a forgotten note of the memory"
 msgid "Kept again."
-msgstr ""
+msgstr "再び保持しました。"
 
-#: whale/ai/whaleaipanel.cpp:1166 whale/ai/whaleaipanel.cpp:1174
+#: whale/ai/whaleaipanel.cpp:1192 whale/ai/whaleaipanel.cpp:1200
 #, kde-format
 msgctxt "@info %1 is the name of an AI agent"
 msgid "Now talking to %1. The next message starts a new conversation."
-msgstr ""
+msgstr "%1 と対話中です。次のメッセージで新しい会話が始まります。"
 
-#: whale/ai/whaleaipanel.cpp:1219
+#: whale/ai/whaleaipanel.cpp:1259
 #, kde-format
 msgctxt "@info what was sent along with a message"
 msgid "%1 note from the memory"
 msgid_plural "%1 notes from the memory"
-msgstr[0] ""
+msgstr[0] "メモリのメモ %1 件"
 
-#: whale/ai/whaleaipanel.cpp:1220
+#: whale/ai/whaleaipanel.cpp:1260
 #, kde-format
 msgctxt "@info %1 is e.g. 2 notes from the memory"
 msgid "With: %1"
-msgstr ""
+msgstr "添付: %1"
 
-#: whale/ai/whaleaipanel.cpp:1221
+#: whale/ai/whaleaipanel.cpp:1261
 #, kde-format
 msgctxt "@info %1 says what was sent along, %2 e.g. 2 notes from the memory"
 msgid "%1, %2"
-msgstr ""
+msgstr "%1, %2"
 
-#: whale/ai/whaleaipanel.cpp:1237
+#: whale/ai/whaleaipanel.cpp:1277
 #, kde-format
 msgctxt "@info %1 is the name of an AI agent, %2 the reason"
 msgid "%1 cannot be started: %2"
-msgstr ""
+msgstr "%1 を起動できません: %2"
 
-#: whale/ai/whaleaipanel.cpp:1289
+#: whale/ai/whaleaipanel.cpp:1329
 #, kde-format
 msgctxt "@info %1 is a folder name"
 msgid "The agent opened “%1” in the left view."
-msgstr ""
+msgstr "エージェントが左のビューで「%1」を開きました。"
 
-#: whale/ai/whaleaipanel.cpp:1292
+#: whale/ai/whaleaipanel.cpp:1332
 #, kde-format
 msgctxt "@info %1 is a folder name"
 msgid "The agent opened “%1” in the right view."
-msgstr ""
+msgstr "エージェントが右のビューで「%1」を開きました。"
 
-#: whale/ai/whaleaipanel.cpp:1295
+#: whale/ai/whaleaipanel.cpp:1335
 #, kde-format
 msgctxt "@info %1 is a folder name"
 msgid "The agent opened “%1”."
-msgstr ""
+msgstr "エージェントが「%1」を開きました。"
 
-#: whale/ai/whaleaipanel.cpp:1301
+#: whale/ai/whaleaipanel.cpp:1341
 #, kde-format
 msgctxt "@info"
 msgid "The agent selected %1 item in the left view."
 msgid_plural "The agent selected %1 items in the left view."
-msgstr[0] ""
+msgstr[0] "エージェントが左のビューで %1 個の項目を選択しました。"
 
-#: whale/ai/whaleaipanel.cpp:1304
+#: whale/ai/whaleaipanel.cpp:1344
 #, kde-format
 msgctxt "@info"
 msgid "The agent selected %1 item in the right view."
 msgid_plural "The agent selected %1 items in the right view."
-msgstr[0] ""
-
-#: whale/ai/whaleaipanel.cpp:1307
-#, kde-format
-msgctxt "@info"
-msgid "The agent selected %1 item."
-msgid_plural "The agent selected %1 items."
-msgstr[0] ""
-
-#: whale/ai/whaleaipanel.cpp:1316
-#, kde-format
-msgctxt "@info %1 is a command, e.g. View ▸ Show Hidden Files"
-msgid "The agent turned on %1."
-msgstr ""
-
-#: whale/ai/whaleaipanel.cpp:1317
-#, kde-format
-msgctxt "@info %1 is a command, e.g. View ▸ Show Hidden Files"
-msgid "The agent turned off %1."
-msgstr ""
-
-#: whale/ai/whaleaipanel.cpp:1319
-#, kde-format
-msgctxt "@info %1 is a command, e.g. View ▸ View Mode ▸ Details"
-msgid "The agent used %1."
-msgstr ""
-
-#: whale/ai/whaleaipanel.cpp:1334
-#, kde-format
-msgctxt "@info %1 is the name of an AI agent, %2 a folder"
-msgid "%1 continues the conversation in %2."
-msgstr ""
-
-#: whale/ai/whaleaipanel.cpp:1336
-#, kde-format
-msgctxt "@info %1 is the name of an AI agent, %2 a folder"
-msgid "%1 works in %2."
-msgstr ""
+msgstr[0] "エージェントが右のビューで %1 個の項目を選択しました。"
 
 #: whale/ai/whaleaipanel.cpp:1347
 #, kde-format
 msgctxt "@info"
-msgid ""
-"The agent could not continue the saved conversation, so this is a new one."
-msgstr ""
+msgid "The agent selected %1 item."
+msgid_plural "The agent selected %1 items."
+msgstr[0] "エージェントが %1 個の項目を選択しました。"
 
-#: whale/ai/whaleaipanel.cpp:1368
+#: whale/ai/whaleaipanel.cpp:1356
+#, kde-format
+msgctxt "@info %1 is a command, e.g. View ▸ Show Hidden Files"
+msgid "The agent turned on %1."
+msgstr "エージェントが %1 をオンにしました。"
+
+#: whale/ai/whaleaipanel.cpp:1357
+#, kde-format
+msgctxt "@info %1 is a command, e.g. View ▸ Show Hidden Files"
+msgid "The agent turned off %1."
+msgstr "エージェントが %1 をオフにしました。"
+
+#: whale/ai/whaleaipanel.cpp:1359
+#, kde-format
+msgctxt "@info %1 is a command, e.g. View ▸ View Mode ▸ Details"
+msgid "The agent used %1."
+msgstr "エージェントが %1 を使いました。"
+
+#: whale/ai/whaleaipanel.cpp:1374
+#, kde-format
+msgctxt "@info %1 is the name of an AI agent, %2 a folder"
+msgid "%1 continues the conversation in %2."
+msgstr "%1 が %2 で会話を続けます。"
+
+#: whale/ai/whaleaipanel.cpp:1376
+#, kde-format
+msgctxt "@info %1 is the name of an AI agent, %2 a folder"
+msgid "%1 works in %2."
+msgstr "%1 は %2 で作業します。"
+
+#: whale/ai/whaleaipanel.cpp:1387
+#, kde-format
+msgctxt "@info"
+msgid "The agent could not continue the saved conversation, so this is a new one."
+msgstr "エージェントは保存された会話を続けられなかったため、これは新しい会話です。"
+
+#: whale/ai/whaleaipanel.cpp:1408
 #, kde-format
 msgctxt "@info"
 msgid "The agent stopped working."
-msgstr ""
+msgstr "エージェントが作業を停止しました。"
 
-#: whale/ai/whaleaipanel.cpp:1370
+#: whale/ai/whaleaipanel.cpp:1410
 #, kde-format
 msgctxt "@info"
-msgid ""
-"The agent needs a login first. See “Test” in the AI Support settings for how "
-"to log in."
-msgstr ""
+msgid "The agent needs a login first. See “Test” in the AI Support settings for how to log in."
+msgstr "エージェントは先にログインが必要です。ログイン方法は AI サポートの設定の「テスト」を参照してください。"
 
-#: whale/ai/whaleaipanel.cpp:1421 whale/ai/whaleaipanel.cpp:1643
+#: whale/ai/whaleaipanel.cpp:1464 whale/ai/whaleaipanel.cpp:1693
 #, kde-format
 msgctxt "@info"
 msgid "Stopped."
-msgstr ""
+msgstr "停止しました。"
 
-#: whale/ai/whaleaipanel.cpp:1423
+#: whale/ai/whaleaipanel.cpp:1466
 #, kde-format
 msgctxt "@info"
 msgid "The agent refused to go on."
-msgstr ""
+msgstr "エージェントが続行を拒否しました。"
 
-#: whale/ai/whaleaipanel.cpp:1425
+#: whale/ai/whaleaipanel.cpp:1468
 #, kde-format
 msgctxt "@info"
 msgid "The agent reached its limit for one answer."
-msgstr ""
+msgstr "エージェントが一回の回答の上限に達しました。"
 
-#: whale/ai/whaleaipanel.cpp:1427
+#: whale/ai/whaleaipanel.cpp:1470
 #, kde-format
 msgctxt "@info"
 msgid "The agent could not answer."
-msgstr ""
+msgstr "エージェントが回答できませんでした。"
 
-#: whale/ai/whaleaipanel.cpp:1440
+#: whale/ai/whaleaipanel.cpp:1485
 #, kde-format
 msgctxt "@info"
 msgid "Starting the local model…"
-msgstr ""
+msgstr "ローカルモデルを起動しています…"
 
-#: whale/ai/whaleaipanel.cpp:1441
+#: whale/ai/whaleaipanel.cpp:1486
 #, kde-format
 msgctxt "@info %1 is the id of a language model"
 msgid "Starting the local model %1 first."
-msgstr ""
-
-#: whale/ai/whaleaipanel.cpp:1459
-#, kde-format
-msgctxt "@info"
-msgid "The local model could not be started."
-msgstr ""
+msgstr "まずローカルモデル %1 を起動します。"
 
 #: whale/ai/whaleaipanel.cpp:1504
 #, kde-format
-msgctxt "@info %1 is the name of an AI agent"
-msgid ""
-"%1 offers no modes, so Orcinus cannot choose what it may do. It works as it "
-"is set up."
-msgstr ""
+msgctxt "@info"
+msgid "The local model could not be started."
+msgstr "ローカルモデルを起動できませんでした。"
 
-#: whale/ai/whaleaipanel.cpp:1516
+#: whale/ai/whaleaipanel.cpp:1554
+#, kde-format
+msgctxt "@info %1 is the name of an AI agent"
+msgid "%1 offers no modes, so Orcinus cannot choose what it may do. It works as it is set up."
+msgstr "%1 はモードを提供していないため、Orcinus は許可する範囲を選べません。設定どおりに動作します。"
+
+#: whale/ai/whaleaipanel.cpp:1566
 #, kde-format
 msgctxt "@info %1 is the name of an AI agent, %2 the id of a mode"
-msgid ""
-"%1 does not offer the mode “%2” any more. Choose the mode it should work in."
-msgstr ""
+msgid "%1 does not offer the mode “%2” any more. Choose the mode it should work in."
+msgstr "%1 はモード「%2」を提供しなくなりました。動作させるモードを選んでください。"
 
-#: whale/ai/whaleaipanel.cpp:1527
+#: whale/ai/whaleaipanel.cpp:1577
 #, kde-format
 msgctxt "@info %1 is the name of an AI agent"
-msgid ""
-"Orcinus does not know which mode of %1 only reads. Choose the mode it should "
-"work in."
-msgstr ""
+msgid "Orcinus does not know which mode of %1 only reads. Choose the mode it should work in."
+msgstr "Orcinus には %1 のどのモードが読み取り専用なのかわかりません。動作させるモードを選んでください。"
 
-#: whale/ai/whaleaipanel.cpp:1560
+#: whale/ai/whaleaipanel.cpp:1610
 #, kde-format
 msgctxt "@info %1 is the name of a mode, %2 the agent's reason"
 msgid "The agent did not switch to the mode “%1”: %2"
-msgstr ""
+msgstr "エージェントはモード「%1」に切り替えませんでした: %2"
 
-#: whale/ai/whaleaipanel.cpp:1565
+#: whale/ai/whaleaipanel.cpp:1615
 #, kde-format
 msgctxt "@info"
 msgid "Choose the mode it should work in."
-msgstr ""
+msgstr "動作させるモードを選んでください。"
 
-#: whale/ai/whaleaipanel.cpp:1574
+#: whale/ai/whaleaipanel.cpp:1624
 #, kde-format
 msgctxt "@info %1 is the name of a mode of an AI agent"
 msgid "You switched the agent to the mode “%1”."
-msgstr ""
+msgstr "エージェントをモード「%1」に切り替えました。"
 
-#: whale/ai/whaleaipanel.cpp:1575
+#: whale/ai/whaleaipanel.cpp:1625
 #, kde-format
 msgctxt "@info %1 is the name of a mode of an AI agent"
 msgid "The agent works in the mode “%1”."
-msgstr ""
+msgstr "エージェントはモード「%1」で動作しています。"
 
-#: whale/ai/whaleaipanel.cpp:1586
+#: whale/ai/whaleaipanel.cpp:1636
 #, kde-format
 msgctxt "@info"
 msgid "Your message is sent once the agent works in the chosen mode."
-msgstr ""
+msgstr "エージェントが選択したモードで動作し始めたらメッセージを送信します。"
 
-#: whale/ai/whaleaipanel.cpp:1601
+#: whale/ai/whaleaipanel.cpp:1651
 #, kde-format
 msgctxt "@info %1 is the name of a mode of an AI agent"
 msgid "The agent switched to the mode “%1”."
-msgstr ""
+msgstr "エージェントがモード「%1」に切り替えました。"
 
-#: whale/ai/whaleaipanel.cpp:1748
+#: whale/ai/whaleaipanel.cpp:1801
 #, kde-format
 msgctxt "@info"
 msgid "The memory is off. Turn it on in the AI Support settings."
-msgstr ""
+msgstr "メモリはオフです。AI サポートの設定でオンにしてください。"
 
-#: whale/ai/whaleaipanel.cpp:1755
+#: whale/ai/whaleaipanel.cpp:1808
 #, kde-format
 msgctxt "@info"
-msgid ""
-"This is no local folder: use “/remember global …” for a note for everywhere."
-msgstr ""
+msgid "This is no local folder: use “/remember global …” for a note for everywhere."
+msgstr "ここはローカルフォルダではありません: すべての場所用のメモには「/remember global …」を使ってください。"
 
-#: whale/ai/whaleaipanel.cpp:1764
+#: whale/ai/whaleaipanel.cpp:1817
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Write the note after “/remember”, e.g. “/remember Invoices go into one "
-"folder per year.”"
-msgstr ""
+msgid "Write the note after “/remember”, e.g. “/remember Invoices go into one folder per year.”"
+msgstr "「/remember」の後にメモを書いてください。例: 「/remember 請求書は年ごとに一つのフォルダへ。」"
 
-#: whale/ai/whaleaipanel.cpp:1773
+#: whale/ai/whaleaipanel.cpp:1826
 #, kde-format
 msgctxt "@info %1 is a note"
 msgid "Remembered: %1"
-msgstr ""
+msgstr "記憶しました: %1"
 
-#: whale/ai/whaleaipanel.cpp:1774
+#: whale/ai/whaleaipanel.cpp:1827
 #, kde-format
 msgctxt "@info %1 is a folder name, %2 a note"
 msgid "Remembered for “%1”: %2"
-msgstr ""
+msgstr "「%1」用に記憶しました: %2"
 
-#: whale/ai/whaleaipanel.cpp:1825
+#: whale/ai/whaleaipanel.cpp:1878
 #, kde-format
 msgctxt "@item:inmenu"
 msgid "No Saved Conversations"
-msgstr ""
+msgstr "保存された会話はありません"
 
-#: whale/ai/whaleaipanel.cpp:1832
+#: whale/ai/whaleaipanel.cpp:1885
 #, kde-format
 msgctxt "@info:tooltip %1 is the name of an AI agent, %2 a folder"
 msgid "%1 in %2"
-msgstr ""
+msgstr "%2 の %1"
 
-#: whale/ai/whaleaipanel.cpp:1842
+#: whale/ai/whaleaipanel.cpp:1895
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Show All…"
-msgstr ""
+msgstr "すべて表示…"
 
-#: whale/ai/whaleaipanel.cpp:1849
+#: whale/ai/whaleaipanel.cpp:1902
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Export as PDF…"
-msgstr ""
+msgstr "PDF としてエクスポート…"
 
-#: whale/ai/whaleaipanel.cpp:1850
+#: whale/ai/whaleaipanel.cpp:1903
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Export as Markdown…"
-msgstr ""
+msgstr "Markdown としてエクスポート…"
 
-#: whale/ai/whaleaipanel.cpp:1851
+#: whale/ai/whaleaipanel.cpp:1904
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Export as Text…"
-msgstr ""
+msgstr "テキストとしてエクスポート…"
 
-#: whale/ai/whaleaipanel.cpp:1891
+#: whale/ai/whaleaipanel.cpp:1944
 #, kde-format
 msgctxt "@info"
 msgid "The saved conversation could not be read."
-msgstr ""
+msgstr "保存された会話を読み込めませんでした。"
 
-#: whale/ai/whaleaipanel.cpp:1907
+#: whale/ai/whaleaipanel.cpp:1960
 #, kde-format
 msgctxt "@info %1 is the name of an AI agent"
 msgid "The agent “%1” of this conversation is no longer set up."
-msgstr ""
+msgstr "この会話のエージェント「%1」はもう設定されていません。"
 
-#: whale/ai/whaleaipanel.cpp:1911
+#: whale/ai/whaleaipanel.cpp:1964
 #, kde-format
 msgctxt "@info %1 is a date and time"
 msgid "Saved conversation of %1. The next message continues it."
-msgstr ""
+msgstr "%1 に保存された会話です。次のメッセージで続きを話せます。"
 
-#: whale/ai/whaleaipanel.cpp:1912
+#: whale/ai/whaleaipanel.cpp:1965
 #, kde-format
 msgctxt "@info %1 is a date and time"
 msgid "Saved conversation of %1. The next message starts a new conversation."
-msgstr ""
+msgstr "%1 に保存された会話です。次のメッセージで新しい会話が始まります。"
 
-#: whale/ai/whaleaipanel.cpp:1919
+#: whale/ai/whaleaipanel.cpp:1972
 #, kde-format
 msgctxt "@info %1 is a folder"
 msgid "Opened the folder of this conversation: %1"
-msgstr ""
+msgstr "この会話のフォルダを開きました: %1"
 
-#: whale/ai/whaleaipanel.cpp:1946
+#: whale/ai/whaleaipanel.cpp:1999
 #, kde-format
 msgctxt "@info separator of a list"
 msgid ", "
-msgstr ""
+msgstr "、"
 
-#: whale/ai/whaleaipanel.cpp:1945
+#: whale/ai/whaleaipanel.cpp:1998
 #, kde-format
-msgctxt ""
-"@info %1 is a list of things, e.g. the setting “Status bar”, the view of "
-"“Pictures”"
+msgctxt "@info %1 is a list of things, e.g. the setting “Status bar”, the view of “Pictures”"
 msgid "Undid the agent's changes: %1."
-msgstr ""
+msgstr "エージェントの変更を元に戻しました: %1。"
 
-#: whale/ai/whaleaipanel.cpp:1956
+#: whale/ai/whaleaipanel.cpp:2009
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Ask the agent about your files. It sees the folder you have open and what "
-"you selected, and it can open folders and select files for you."
-msgstr ""
+msgid "Ask the agent about your files. It sees the folder you have open and what you selected, and it can open folders and select files for you."
+msgstr "ファイルについてエージェントに質問できます。エージェントは開いているフォルダと選択内容を見ることができ、代わりにフォルダを開いたりファイルを選択したりできます。"
 
-#: whale/ai/whaleaipanel.cpp:1972
+#: whale/ai/whaleaipanel.cpp:2025
 #, kde-format
 msgctxt "@action:button"
 msgid "Suggestions"
 msgstr "提案"
 
-#: whale/ai/whaleaipanel.cpp:1973
+#: whale/ai/whaleaipanel.cpp:2026
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Puts a request into the input, for you to complete and send"
 msgstr "入力欄に依頼文を入れます。補足して送信してください"
 
-#: whale/ai/whaleaipanel.cpp:1975
+#: whale/ai/whaleaipanel.cpp:2028
 #, kde-format
 msgctxt "@info part of a request to an AI agent"
 msgid "Please look into it first and ask me before every change."
 msgstr "まず状況を確認し、変更の前には毎回私に確認してください。"
 
-#: whale/ai/whaleaipanel.cpp:1984
+#: whale/ai/whaleaipanel.cpp:2037
 #, kde-format
 msgctxt "@title:menu"
 msgid "Files"
-msgstr ""
+msgstr "ファイル"
 
-#: whale/ai/whaleaipanel.cpp:1985
+#: whale/ai/whaleaipanel.cpp:2038
 #, kde-format
 msgctxt "@info request to an AI agent"
 msgid "Please give the selected files sensible names."
 msgstr "選択したファイルに分かりやすい名前を付けてください。"
 
-#: whale/ai/whaleaipanel.cpp:1986
+#: whale/ai/whaleaipanel.cpp:2039
 #, kde-format
 msgctxt "@info request to an AI agent"
 msgid "Please explain the selected file to me."
 msgstr "選択したファイルについて説明してください。"
 
-#: whale/ai/whaleaipanel.cpp:1987
+#: whale/ai/whaleaipanel.cpp:2040
 #, kde-format
 msgctxt "@title:menu"
 msgid "Software"
-msgstr ""
+msgstr "ソフトウェア"
 
-#: whale/ai/whaleaipanel.cpp:1988
+#: whale/ai/whaleaipanel.cpp:2041
 #, kde-format
 msgctxt "@info request to an AI agent, the user adds which"
 msgid "Please help me install software: "
 msgstr "ソフトウェアのインストールを手伝ってください："
 
-#: whale/ai/whaleaipanel.cpp:1990
+#: whale/ai/whaleaipanel.cpp:2043
 #, kde-format
 msgctxt "@info request to an AI agent, the user adds which"
 msgid "A program does not work properly: "
 msgstr "プログラムが正しく動作しません："
 
-#: whale/ai/whaleaipanel.cpp:1991
+#: whale/ai/whaleaipanel.cpp:2044
 #, kde-format
 msgctxt "@title:menu"
 msgid "System"
-msgstr ""
+msgstr "システム"
 
-#: whale/ai/whaleaipanel.cpp:1993
+#: whale/ai/whaleaipanel.cpp:2046
 #, kde-format
 msgctxt "@info request to an AI agent"
 msgid "Please check my operating system and suggest what to do."
 msgstr "オペレーティングシステムをチェックして、何をすべきか提案してください。"
 
-#: whale/ai/whaleaipanel.cpp:1995
+#: whale/ai/whaleaipanel.cpp:2048
 #, kde-format
 msgctxt "@info request to an AI agent"
 msgid "Please help me repair my operating system."
 msgstr "オペレーティングシステムの修復を手伝ってください。"
 
-#: whale/ai/whaleaipanel.cpp:1997
+#: whale/ai/whaleaipanel.cpp:2050
 #, kde-format
 msgctxt "@info request to an AI agent"
-msgid ""
-"Please check my system for viruses. If there is no virus scanner, suggest "
-"one."
-msgstr ""
-"システムにウイルスがないか確認してください。ウイルススキャナーがなければ、お"
-"すすめを教えてください。"
+msgid "Please check my system for viruses. If there is no virus scanner, suggest one."
+msgstr "システムにウイルスがないか確認してください。ウイルススキャナーがなければ、おすすめを教えてください。"
 
-#: whale/ai/whaleaipanel.cpp:2002
+#: whale/ai/whaleaipanel.cpp:2055
 #, kde-format
-msgctxt ""
-"@info request to an AI agent, %1 is the URL of the bug report form, the user "
-"adds the problem"
-msgid ""
-"Please help me report a problem with Orcinus. Collect what the bug report "
-"needs (Orcinus version, system, and for a crash the backtrace via "
-"coredumpctl) and write a draft from it that follows the form at %1. Remove "
-"personal data such as user names and paths. Do not submit the report "
-"yourself, I will do that. The problem: "
-msgstr ""
-"Orcinus の問題を報告するのを手伝ってください。バグ報告に必要な情報（Orcinus "
-"のバージョン、システム、クラッシュの場合は coredumpctl によるバックトレース）"
-"を集め、%1 のフォームに沿った下書きを作成してください。ユーザー名やパスなどの"
-"個人情報は削除してください。報告は私が自分で送信するので、送信はしないでくだ"
-"さい。問題："
+msgctxt "@info request to an AI agent, %1 is the URL of the bug report form, the user adds the problem"
+msgid "Please help me report a problem with Orcinus. Collect what the bug report needs (Orcinus version, system, and for a crash the backtrace via coredumpctl) and write a draft from it that follows the form at %1. Remove personal data such as user names and paths. Do not submit the report yourself, I will do that. The problem: "
+msgstr "Orcinus の問題を報告するのを手伝ってください。バグ報告に必要な情報（Orcinus のバージョン、システム、クラッシュの場合は coredumpctl によるバックトレース）を集め、%1 のフォームに沿った下書きを作成してください。ユーザー名やパスなどの個人情報は削除してください。報告は私が自分で送信するので、送信はしないでください。問題："
 
-#: whale/ai/whaleaipanel.cpp:2006
+#: whale/ai/whaleaipanel.cpp:2059
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Report a problem with Orcinus"
 msgstr "Orcinus の問題を報告"
 
-#: whale/ai/whaleaipanel.cpp:2011
+#: whale/ai/whaleaipanel.cpp:2064
 #, kde-format
 msgctxt "@info request to an AI agent, the user adds what the tool does"
-msgid ""
-"Please build me a tool for Orcinus' AI Canvas side panel. Read Orcinus' tool "
-"guide first (tool_guide). The tool should: "
-msgstr ""
-"Orcinus の AI Canvas サイドパネル用のツールを作ってください。まず Orcinus の"
-"ツールガイド（tool_guide）を読んでください。ツールの内容："
+msgid "Please build me a tool for Orcinus' AI Canvas side panel. Read Orcinus' tool guide first (tool_guide). The tool should: "
+msgstr "Orcinus の AI Canvas サイドパネル用のツールを作ってください。まず Orcinus のツールガイド（tool_guide）を読んでください。ツールの内容："
 
-#: whale/ai/whaleaipanel.cpp:2012
+#: whale/ai/whaleaipanel.cpp:2065
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Please build me a side panel tool"
 msgstr "サイドパネル用のツールを作ってください"
 
-#: whale/ai/whaleaipanel.cpp:2018
+#: whale/ai/whaleaipanel.cpp:2071
 #, kde-format
 msgctxt "@info request to an AI agent, the user adds what the tool does"
-msgid ""
-"Please build me a tool for the right-click menu of files and folders: a KDE "
-"service menu (a .desktop file in ~/.local/share/kio/servicemenus, made "
-"executable, with a script next to it if needed). Orcinus and Dolphin both "
-"show it. The tool should: "
-msgstr ""
-"ファイルとフォルダの右クリックメニュー用のツールを作ってください：KDE のサー"
-"ビスメニュー（~/.local/share/kio/servicemenus 内の実行可能な .desktop ファイ"
-"ル、必要ならその横にスクリプト）。Orcinus と Dolphin の両方に表示されます。"
-"ツールの内容："
+msgid "Please build me a tool for the right-click menu of files and folders: a KDE service menu (a .desktop file in ~/.local/share/kio/servicemenus, made executable, with a script next to it if needed). Orcinus and Dolphin both show it. The tool should: "
+msgstr "ファイルとフォルダの右クリックメニュー用のツールを作ってください：KDE のサービスメニュー（~/.local/share/kio/servicemenus 内の実行可能な .desktop ファイル、必要ならその横にスクリプト）。Orcinus と Dolphin の両方に表示されます。ツールの内容："
 
-#: whale/ai/whaleaipanel.cpp:2021
+#: whale/ai/whaleaipanel.cpp:2074
 #, kde-format
 msgctxt "@action:inmenu"
 msgid "Please build me a right-click tool"
 msgstr "右クリック用のツールを作ってください"
 
-#: whale/ai/whaleaipanel.cpp:2079
+#: whale/ai/whaleaipanel.cpp:2133
 #, kde-format
 msgctxt "@info"
 msgid "Starts with your first message."
-msgstr ""
+msgstr "最初のメッセージで起動します。"
 
-#: whale/ai/whaleaipanel.cpp:2087
+#: whale/ai/whaleaipanel.cpp:2141
 #, kde-format
 msgctxt "@info"
 msgid "Starting…"
-msgstr ""
+msgstr "起動しています…"
 
-#: whale/ai/whaleaipanel.cpp:2096 whale/ai/whaleaisettingspage.cpp:689
+#: whale/ai/whaleaipanel.cpp:2150 whale/ai/whaleaisettingspage.cpp:730
 #, kde-format
 msgctxt "@info %1 is the name of a language model"
 msgid "Model: %1"
-msgstr ""
+msgstr "モデル: %1"
 
-#: whale/ai/whaleaipanel.cpp:2100
+#: whale/ai/whaleaipanel.cpp:2154
 #, kde-format
 msgctxt "@info how much of the context window is used"
 msgid "Context: %1 %"
-msgstr ""
+msgstr "コンテキスト: %1 %"
 
-#: whale/ai/whaleaipanel.cpp:2140
+#: whale/ai/whaleaipanel.cpp:2163
 #, kde-format
-msgctxt "@item:inlistbox"
-msgid "The agent offers no modes"
-msgstr ""
+msgctxt "@info:tooltip %1 is a number of tokens"
+msgid "Tokens in this conversation: %1"
+msgstr "この会話のトークン数: %1"
 
-#: whale/ai/whaleaipanel.cpp:2142
+#: whale/ai/whaleaipanel.cpp:2165
 #, kde-format
-msgctxt "@item:inlistbox"
-msgid "Choose a mode…"
-msgstr ""
+msgctxt "@info:tooltip numbers of tokens"
+msgid "Input: %1, output: %2, read from cache: %3, written to cache: %4"
+msgstr "入力: %1、出力: %2、キャッシュから読み込み: %3、キャッシュへ書き込み: %4"
 
-#: whale/ai/whaleaipanel.cpp:2149
+#: whale/ai/whaleaipanel.cpp:2174
 #, kde-format
-msgctxt "@item:inlistbox"
-msgid "Read-only mode"
-msgstr ""
-
-#: whale/ai/whaleaipanel.cpp:2162
-#, kde-format
-msgctxt "@info:tooltip"
-msgid ""
-"What the agent may do without asking. Each agent starts in its most "
-"restrictive mode until you choose another one. The agent decides when it "
-"asks: Orcinus can only answer what it is asked."
-msgstr ""
-
-#: whale/ai/whaleaipanel.cpp:2196
-#, kde-format
-msgctxt "@info"
-msgid "The agent was stopped and its local model unloaded."
-msgstr ""
-
-#: whale/ai/whaleaipanel.cpp:2211
-#, kde-format
-msgctxt "@info:tooltip"
-msgid "Stop the Agent and Unload the Local Model"
-msgstr ""
+msgctxt "@info:tooltip %1 is an amount of money"
+msgid "Cost so far: %1 (as the agent reports it; with a subscription only what the API would cost)"
+msgstr "これまでの費用: %1 (エージェントの報告による。サブスクリプションの場合は API を使った場合の費用)"
 
 #: whale/ai/whaleaipanel.cpp:2215
 #, kde-format
-msgctxt "@info:tooltip %1 is the id of a language model"
-msgid "Load the Local Model (%1) and Start the Agent"
-msgstr ""
+msgctxt "@item:inlistbox"
+msgid "The agent offers no modes"
+msgstr "エージェントはモードを提供していません"
 
-#: whale/ai/whaleaipanel.cpp:2358
+#: whale/ai/whaleaipanel.cpp:2217
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Choose a mode…"
+msgstr "モードを選択…"
+
+#: whale/ai/whaleaipanel.cpp:2224
+#, kde-format
+msgctxt "@item:inlistbox"
+msgid "Read-only mode"
+msgstr "読み取り専用モード"
+
+#: whale/ai/whaleaipanel.cpp:2237
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "What the agent may do without asking. Each agent starts in its most restrictive mode until you choose another one. The agent decides when it asks: Orcinus can only answer what it is asked."
+msgstr "エージェントが確認なしに行えることです。各エージェントは、あなたが別のモードを選ぶまで最も制限の厳しいモードで始まります。いつ確認を求めるかはエージェントが決めます: Orcinus は尋ねられたことに答えることしかできません。"
+
+#: whale/ai/whaleaipanel.cpp:2271
 #, kde-format
 msgctxt "@info"
-msgid ""
-"The agent was stopped to free the memory of the local model when the panel "
-"was closed. Your next message starts it again."
-msgstr ""
+msgid "The agent was stopped and its local model unloaded."
+msgstr "エージェントを停止し、ローカルモデルをアンロードしました。"
+
+#: whale/ai/whaleaipanel.cpp:2286
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Stop the Agent and Unload the Local Model"
+msgstr "エージェントを停止してローカルモデルをアンロード"
+
+#: whale/ai/whaleaipanel.cpp:2290
+#, kde-format
+msgctxt "@info:tooltip %1 is the id of a language model"
+msgid "Load the Local Model (%1) and Start the Agent"
+msgstr "ローカルモデル (%1) を読み込んでエージェントを起動"
+
+#: whale/ai/whaleaipanel.cpp:2416
+#, kde-format
+msgctxt "@item what to write after a command"
+msgid "note"
+msgstr "メモ"
+
+#: whale/ai/whaleaipanel.cpp:2417
+#, kde-format
+msgctxt "@item description of the /remember command"
+msgid "Keep a note about this folder for the agent"
+msgstr "このフォルダについてのメモをエージェント用に保持"
+
+#: whale/ai/whaleaipanel.cpp:2418
+#, kde-format
+msgctxt "@item description of the /remember global command"
+msgid "Keep a note for every folder"
+msgstr "すべてのフォルダ用のメモを保持"
+
+#: whale/ai/whaleaipanel.cpp:2438
+#, kde-format
+msgctxt "@item %1 describes a command, %2 is what to write after it"
+msgid "%1 (then: %2)"
+msgstr "%1 (続けて: %2)"
+
+#: whale/ai/whaleaipanel.cpp:2452
+#, kde-format
+msgctxt "@info"
+msgid "The agent's commands appear after its first answer."
+msgstr "エージェントのコマンドは最初の回答の後に表示されます。"
+
+#: whale/ai/whaleaipanel.cpp:2540
+#, kde-format
+msgctxt "@info"
+msgid "The agent was stopped to free the memory of the local model when the panel was closed. Your next message starts it again."
+msgstr "パネルを閉じたときにローカルモデルのメモリを解放するため、エージェントを停止しました。次のメッセージで再び起動します。"
 
 #: whale/ai/whaleaiprofiletools.cpp:76
 #, kde-format
 msgctxt "@info"
 msgid "the look of the window"
-msgstr ""
+msgstr "ウィンドウの外観"
 
 #: whale/ai/whaleaiprofiletools.cpp:82
 #, kde-format
 msgctxt "@info %1 is the name of a profile"
 msgid "The agent applied the profile “%1”."
-msgstr ""
+msgstr "エージェントがプロファイル「%1」を適用しました。"
 
 #: whale/ai/whaleaiprofiletools.cpp:95
 #, kde-format
 msgctxt "@info"
 msgid "the profiles"
-msgstr ""
+msgstr "プロファイル"
 
 #: whale/ai/whaleaiprofiletools.cpp:100
 #, kde-format
 msgctxt "@info %1 is the name of a profile"
 msgid "The agent saved the window as the profile “%1” again."
-msgstr ""
+msgstr "エージェントがウィンドウをプロファイル「%1」として再保存しました。"
 
 #: whale/ai/whaleaiprofiletools.cpp:101
 #, kde-format
 msgctxt "@info %1 is the name of a profile"
 msgid "The agent saved the window as the new profile “%1”."
-msgstr ""
+msgstr "エージェントがウィンドウを新しいプロファイル「%1」として保存しました。"
 
-#: whale/ai/whaleaisettingspage.cpp:56
+#: whale/ai/whaleaisettingspage.cpp:63
 #, kde-format
 msgctxt "@info"
-msgid ""
-"The AI panel talks to AI agents installed on this computer, through the "
-"Agent Client Protocol (ACP). An agent may use a cloud service or a local "
-"model, as it is set up. Nothing is sent before you write in the AI panel."
-msgstr ""
+msgid "The AI panel talks to AI agents installed on this computer, through the Agent Client Protocol (ACP). An agent may use a cloud service or a local model, as it is set up. Nothing is sent before you write in the AI panel."
+msgstr "AI パネルは、Agent Client Protocol (ACP) を通じて、このコンピュータにインストールされた AI エージェントと対話します。エージェントは設定に応じてクラウドサービスまたはローカルモデルを使います。AI パネルに書き込むまでは何も送信されません。"
 
-#: whale/ai/whaleaisettingspage.cpp:65
+#: whale/ai/whaleaisettingspage.cpp:72
 #, kde-format
 msgctxt "@action:button"
 msgid "Add"
-msgstr ""
+msgstr "追加"
 
-#: whale/ai/whaleaisettingspage.cpp:76
+#: whale/ai/whaleaisettingspage.cpp:83
 #, kde-format
 msgctxt "@action:button"
 msgid "Use by Default"
-msgstr ""
+msgstr "既定として使用"
 
-#: whale/ai/whaleaisettingspage.cpp:78
+#: whale/ai/whaleaisettingspage.cpp:90
 #, kde-format
 msgctxt "@action:button"
 msgid "Test"
-msgstr ""
+msgstr "テスト"
 
-#: whale/ai/whaleaisettingspage.cpp:80
+#: whale/ai/whaleaisettingspage.cpp:92
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"Starts the agent without a prompt and shows what it reports. This costs "
-"nothing."
-msgstr ""
+msgid "Starts the agent without a prompt and shows what it reports. This costs nothing."
+msgstr "プロンプトなしでエージェントを起動し、報告内容を表示します。費用はかかりません。"
 
-#: whale/ai/whaleaisettingspage.cpp:103
+#: whale/ai/whaleaisettingspage.cpp:118
 #, kde-format
 msgctxt "@action:button"
 msgid "Log In in a Terminal…"
-msgstr ""
+msgstr "ターミナルでログイン…"
 
-#: whale/ai/whaleaisettingspage.cpp:109
+#: whale/ai/whaleaisettingspage.cpp:124
 #, kde-format
 msgctxt "@title:group"
 msgid "System prompt"
-msgstr ""
+msgstr "システムプロンプト"
 
-#: whale/ai/whaleaisettingspage.cpp:110
+#: whale/ai/whaleaisettingspage.cpp:125
 #, kde-format
 msgctxt "@option:check"
 msgid "Write my own instructions for every agent"
-msgstr ""
+msgstr "すべてのエージェント用の指示を自分で書く"
 
-#: whale/ai/whaleaisettingspage.cpp:113
+#: whale/ai/whaleaisettingspage.cpp:128
 #, kde-format
 msgctxt "@info"
-msgid ""
-"These instructions lead the first message of every conversation: who the "
-"agent is and its Orcinus tools. Orcinus keeps them up to date. You can write "
-"your own, but a weak prompt can confuse the agent."
-msgstr ""
+msgid "These instructions lead the first message of every conversation: who the agent is and its Orcinus tools. Orcinus keeps them up to date. You can write your own, but a weak prompt can confuse the agent."
+msgstr "この指示は各会話の最初のメッセージの冒頭に入ります: エージェントが何者で、どの Orcinus ツールを持っているか。Orcinus が最新の状態に保ちます。独自の指示を書くこともできますが、不十分なプロンプトはエージェントを混乱させることがあります。"
 
-#: whale/ai/whaleaisettingspage.cpp:122
+#: whale/ai/whaleaisettingspage.cpp:137
 #, kde-format
 msgctxt "@action:button"
 msgid "Reset to Orcinus' Text"
-msgstr ""
+msgstr "Orcinus のテキストにリセット"
 
-#: whale/ai/whaleaisettingspage.cpp:142
+#: whale/ai/whaleaisettingspage.cpp:157
 #, kde-format
 msgctxt "@title:group"
 msgid "Local models"
-msgstr ""
+msgstr "ローカルモデル"
 
-#: whale/ai/whaleaisettingspage.cpp:145
+#: whale/ai/whaleaisettingspage.cpp:160
 #, kde-format
 msgctxt "@info"
-msgid ""
-"When the AI panel is closed, Orcinus frees the memory of the local model it "
-"started after this time. Loading it again takes a while: a few seconds for "
-"LM Studio, about a minute and a half for Strata."
-msgstr ""
+msgid "When the AI panel is closed, Orcinus frees the memory of the local model it started after this time. Loading it again takes a while: a few seconds for LM Studio, about a minute and a half for Strata."
+msgstr "AI パネルが閉じられている場合、Orcinus はこの時間が過ぎると、自分で起動したローカルモデルのメモリを解放します。再読み込みには時間がかかります: LM Studio で数秒、Strata で約 1 分半です。"
 
-#: whale/ai/whaleaisettingspage.cpp:157
+#: whale/ai/whaleaisettingspage.cpp:172
 #, kde-format
 msgctxt "@item:valuesuffix minutes"
 msgid " min"
-msgstr ""
+msgstr " 分"
 
-#: whale/ai/whaleaisettingspage.cpp:157
+#: whale/ai/whaleaisettingspage.cpp:172
 #, kde-format
 msgctxt "@item:valuesuffix seconds"
 msgid " s"
-msgstr ""
+msgstr " 秒"
 
-#: whale/ai/whaleaisettingspage.cpp:158
+#: whale/ai/whaleaisettingspage.cpp:173
 #, kde-format
 msgctxt "@item:inrange"
 msgid "At once"
-msgstr ""
+msgstr "すぐに"
 
-#: whale/ai/whaleaisettingspage.cpp:161
+#: whale/ai/whaleaisettingspage.cpp:176
 #, kde-format
 msgctxt "@label:spinbox %1 is LM Studio or Strata"
 msgid "%1:"
-msgstr ""
+msgstr "%1:"
 
-#: whale/ai/whaleaisettingspage.cpp:167
+#: whale/ai/whaleaisettingspage.cpp:182
 #, kde-format
 msgctxt "@title:group"
 msgid "Administrator rights"
-msgstr ""
+msgstr "管理者権限"
 
-#: whale/ai/whaleaisettingspage.cpp:169
+#: whale/ai/whaleaisettingspage.cpp:184
 #, kde-format
 msgctxt "@option:check"
 msgid "Let agents ask for administrator rights"
-msgstr ""
+msgstr "エージェントが管理者権限を要求することを許可"
 
-#: whale/ai/whaleaisettingspage.cpp:174
+#: whale/ai/whaleaisettingspage.cpp:189
 #, kde-format
 msgctxt "@info"
-msgid ""
-"For each command, such as installing a program, you are asked for your "
-"password and see the command. Otherwise the agent tells you what to run in a "
-"terminal yourself."
-msgstr ""
+msgid "For each command, such as installing a program, you are asked for your password and see the command. Otherwise the agent tells you what to run in a terminal yourself."
+msgstr "プログラムのインストールなどコマンドごとに、コマンドが表示されパスワードを求められます。許可しない場合は、ターミナルで自分で実行する内容をエージェントが伝えます。"
 
-#: whale/ai/whaleaisettingspage.cpp:183
+#: whale/ai/whaleaisettingspage.cpp:198
 #, kde-format
 msgctxt "@title:group"
 msgid "Language"
-msgstr ""
+msgstr "言語"
 
-#: whale/ai/whaleaisettingspage.cpp:187
+#: whale/ai/whaleaisettingspage.cpp:202
 #, kde-format
 msgctxt "@item:inlistbox conversation language"
 msgid "Same as Orcinus"
-msgstr ""
-
-#: whale/ai/whaleaisettingspage.cpp:192
-#, kde-format
-msgctxt "@item:inlistbox %1 is a language, %2 a country"
-msgid "%1 (%2)"
-msgstr ""
-
-#: whale/ai/whaleaisettingspage.cpp:197
-#, kde-format
-msgctxt "@label:listbox"
-msgid "Talk with agents in:"
-msgstr ""
-
-#: whale/ai/whaleaisettingspage.cpp:199
-#, kde-format
-msgctxt "@info"
-msgid ""
-"The suggestions of the AI panel use this language, and agents are asked to "
-"answer in it. The rest of Orcinus stays in its own language."
-msgstr ""
+msgstr "Orcinus と同じ"
 
 #: whale/ai/whaleaisettingspage.cpp:207
 #, kde-format
-msgctxt "@title:group"
-msgid "Conversations"
-msgstr ""
+msgctxt "@item:inlistbox %1 is a language, %2 a country"
+msgid "%1 (%2)"
+msgstr "%1 (%2)"
 
-#: whale/ai/whaleaisettingspage.cpp:209
+#: whale/ai/whaleaisettingspage.cpp:212
 #, kde-format
-msgctxt "@option:check"
-msgid "Save conversations"
-msgstr ""
+msgctxt "@label:listbox"
+msgid "Talk with agents in:"
+msgstr "エージェントとの会話の言語:"
 
 #: whale/ai/whaleaisettingspage.cpp:214
 #, kde-format
-msgctxt "@info %1 is a folder"
-msgid ""
-"Only on this computer, in %1. They hold what you and the agent wrote, also "
-"paths and what the agent read of your files."
-msgstr ""
+msgctxt "@info"
+msgid "The suggestions of the AI panel use this language, and agents are asked to answer in it. The rest of Orcinus stays in its own language."
+msgstr "AI パネルの提案はこの言語を使い、エージェントにはこの言語での回答を求めます。Orcinus のその他の部分は元の言語のままです。"
+
+#: whale/ai/whaleaisettingspage.cpp:222
+#, kde-format
+msgctxt "@title:group"
+msgid "Conversations"
+msgstr "会話"
 
 #: whale/ai/whaleaisettingspage.cpp:224
 #, kde-format
+msgctxt "@option:check"
+msgid "Save conversations"
+msgstr "会話を保存"
+
+#: whale/ai/whaleaisettingspage.cpp:229
+#, kde-format
+msgctxt "@info %1 is a folder"
+msgid "Only on this computer, in %1. They hold what you and the agent wrote, also paths and what the agent read of your files."
+msgstr "このコンピュータの %1 にのみ保存されます。あなたとエージェントが書いた内容に加え、パスやエージェントがファイルから読んだ内容も含まれます。"
+
+#: whale/ai/whaleaisettingspage.cpp:239
+#, kde-format
 msgctxt "@item:valuesuffix days"
 msgid " days"
-msgstr ""
+msgstr " 日"
 
-#: whale/ai/whaleaisettingspage.cpp:225
+#: whale/ai/whaleaisettingspage.cpp:240
 #, kde-format
 msgctxt "@item:inrange keep saved conversations"
 msgid "Always"
-msgstr ""
+msgstr "常に"
 
-#: whale/ai/whaleaisettingspage.cpp:228
+#: whale/ai/whaleaisettingspage.cpp:243
 #, kde-format
 msgctxt "@label:spinbox"
 msgid "Keep for:"
-msgstr ""
+msgstr "保存期間:"
 
-#: whale/ai/whaleaisettingspage.cpp:251
+#: whale/ai/whaleaisettingspage.cpp:266
 #, kde-format
 msgctxt "@title:tab AI settings"
 msgid "Agents"
-msgstr ""
+msgstr "エージェント"
 
-#: whale/ai/whaleaisettingspage.cpp:260
+#: whale/ai/whaleaisettingspage.cpp:275
 #, kde-format
 msgctxt "@title:tab AI settings"
 msgid "Memory"
-msgstr ""
+msgstr "メモリ"
 
-#: whale/ai/whaleaisettingspage.cpp:269
+#: whale/ai/whaleaisettingspage.cpp:284
 #, kde-format
 msgctxt "@title:tab AI settings"
 msgid "System Prompt"
-msgstr ""
+msgstr "システムプロンプト"
 
-#: whale/ai/whaleaisettingspage.cpp:288
+#: whale/ai/whaleaisettingspage.cpp:303
 #, kde-format
 msgctxt "@info:tooltip %1 is a command line"
 msgid "Runs “%1” in a terminal."
-msgstr ""
+msgstr "ターミナルで「%1」を実行します。"
 
-#: whale/ai/whaleaisettingspage.cpp:382
+#: whale/ai/whaleaisettingspage.cpp:403
 #, kde-format
 msgctxt "@item:inlistbox %1 is the name of an AI agent"
 msgid "%1 (default)"
-msgstr ""
+msgstr "%1 (既定)"
 
-#: whale/ai/whaleaisettingspage.cpp:407
+#: whale/ai/whaleaisettingspage.cpp:428
 #, kde-format
 msgctxt "@action:inmenu %1 is the name of an AI agent"
 msgid "%1 (not found)"
-msgstr ""
+msgstr "%1 (見つかりません)"
 
-#: whale/ai/whaleaisettingspage.cpp:409
+#: whale/ai/whaleaisettingspage.cpp:430
 #, kde-format
 msgctxt "@action:inmenu %1 is the name of an AI agent"
 msgid "%1 (downloads its adapter with npx)"
-msgstr ""
-
-#: whale/ai/whaleaisettingspage.cpp:429
-#, kde-format
-msgctxt "@action:inmenu %1 is LM Studio or Strata"
-msgid "Local Model (%1)…"
-msgstr ""
-
-#: whale/ai/whaleaisettingspage.cpp:431
-#, kde-format
-msgctxt "@action:inmenu %1 is LM Studio or Strata"
-msgid "Local Model (%1 not found)"
-msgstr ""
-
-#: whale/ai/whaleaisettingspage.cpp:433
-#, kde-format
-msgctxt "@action:inmenu %1 is LM Studio or Strata"
-msgid "Local Model (%1 has no models)"
-msgstr ""
-
-#: whale/ai/whaleaisettingspage.cpp:440
-#, kde-format
-msgctxt "@info:tooltip %1 is LM Studio or Strata"
-msgid ""
-"An agent for a language model on this computer, run by OpenCode. Orcinus "
-"starts %1 and loads the model when you talk to it, and frees them again when "
-"it is no longer used."
-msgstr ""
+msgstr "%1 (npx でアダプタをダウンロード)"
 
 #: whale/ai/whaleaisettingspage.cpp:450
 #, kde-format
+msgctxt "@action:inmenu %1 is LM Studio or Strata"
+msgid "Local Model (%1)…"
+msgstr "ローカルモデル (%1)…"
+
+#: whale/ai/whaleaisettingspage.cpp:452
+#, kde-format
+msgctxt "@action:inmenu %1 is LM Studio or Strata"
+msgid "Local Model (%1 not found)"
+msgstr "ローカルモデル (%1 が見つかりません)"
+
+#: whale/ai/whaleaisettingspage.cpp:454
+#, kde-format
+msgctxt "@action:inmenu %1 is LM Studio or Strata"
+msgid "Local Model (%1 has no models)"
+msgstr "ローカルモデル (%1 にモデルがありません)"
+
+#: whale/ai/whaleaisettingspage.cpp:461
+#, kde-format
+msgctxt "@info:tooltip %1 is LM Studio or Strata"
+msgid "An agent for a language model on this computer, run by OpenCode. Orcinus starts %1 and loads the model when you talk to it, and frees them again when it is no longer used."
+msgstr "このコンピュータ上の言語モデル用のエージェントで、OpenCode が実行します。対話するときに Orcinus が %1 を起動してモデルを読み込み、使われなくなったら再び解放します。"
+
+#: whale/ai/whaleaisettingspage.cpp:471
+#, kde-format
 msgctxt "@action:inmenu"
 msgid "Other Agent…"
-msgstr ""
+msgstr "その他のエージェント…"
 
-#: whale/ai/whaleaisettingspage.cpp:555
+#: whale/ai/whaleaisettingspage.cpp:578
 #, kde-format
 msgctxt "@title:window"
 msgid "Add Local Model"
-msgstr ""
+msgstr "ローカルモデルを追加"
 
-#: whale/ai/whaleaisettingspage.cpp:615
+#: whale/ai/whaleaisettingspage.cpp:650
 #, kde-format
 msgctxt "@info"
 msgid "Starting %1…"
-msgstr ""
+msgstr "%1 を起動しています…"
 
-#: whale/ai/whaleaisettingspage.cpp:645
+#: whale/ai/whaleaisettingspage.cpp:680
 #, kde-format
 msgctxt "@info"
-msgid ""
-"You are about to write your own instructions for every agent, instead of the "
-"ones Orcinus keeps up to date. A weak or misleading prompt can confuse the "
-"agent or drop useful guidance. Continue?"
-msgstr ""
+msgid "You are about to write your own instructions for every agent, instead of the ones Orcinus keeps up to date. A weak or misleading prompt can confuse the agent or drop useful guidance. Continue?"
+msgstr "Orcinus が最新の状態に保つ指示の代わりに、すべてのエージェント用の指示を自分で書こうとしています。不十分な、または誤解を招くプロンプトは、エージェントを混乱させたり有用な指針を失わせたりすることがあります。続けますか?"
 
-#: whale/ai/whaleaisettingspage.cpp:647
+#: whale/ai/whaleaisettingspage.cpp:682
 #, kde-format
 msgctxt "@title:window"
 msgid "Edit the system prompt"
-msgstr ""
+msgstr "システムプロンプトを編集"
 
-#: whale/ai/whaleaisettingspage.cpp:673
+#: whale/ai/whaleaisettingspage.cpp:714
 #, kde-format
 msgctxt "@info %1 is the name of an AI agent"
 msgid "<b>%1</b> is ready."
-msgstr ""
+msgstr "<b>%1</b> の準備ができました。"
 
-#: whale/ai/whaleaisettingspage.cpp:674
+#: whale/ai/whaleaisettingspage.cpp:715
 #, kde-format
 msgctxt "@info %1 is the name of an AI agent, %2 its version"
 msgid "<b>%1 %2</b> is ready."
-msgstr ""
+msgstr "<b>%1 %2</b> の準備ができました。"
 
-#: whale/ai/whaleaisettingspage.cpp:687
+#: whale/ai/whaleaisettingspage.cpp:728
 #, kde-format
 msgctxt "@info %1 is the current mode, %2 a list of all modes"
 msgid "Mode: %1 (of: %2)"
-msgstr ""
+msgstr "モード: %1 (選択肢: %2)"
 
-#: whale/ai/whaleaisettingspage.cpp:708
+#: whale/ai/whaleaisettingspage.cpp:749
 #, kde-format
 msgctxt "@info %1 is a link"
 msgid "Download and documentation: %1"
-msgstr ""
+msgstr "ダウンロードとドキュメント: %1"
 
-#: whale/ai/whaleaisettingspage.cpp:718
+#: whale/ai/whaleaisettingspage.cpp:759
 #, kde-format
 msgctxt "@info"
 msgid "Ways to log in:"
-msgstr ""
+msgstr "ログイン方法:"
 
-#: whale/ai/whaleaisettingspage.cpp:726
+#: whale/ai/whaleaisettingspage.cpp:767
 #, kde-format
 msgctxt "@info"
 msgid "The agent's log ends with:"
-msgstr ""
+msgstr "エージェントのログの末尾:"
 
 #: whale/ai/whaleaisettingstools.cpp:219
 #, kde-format
 msgctxt "@info a setting's value"
 msgid "on"
-msgstr ""
+msgstr "オン"
 
 #: whale/ai/whaleaisettingstools.cpp:219
 #, kde-format
 msgctxt "@info a setting's value"
 msgid "off"
-msgstr ""
+msgstr "オフ"
 
 #: whale/ai/whaleaisettingstools.cpp:323
 #, kde-format
 msgctxt "@info %1 is the name of a setting"
 msgid "the setting “%1”"
-msgstr ""
+msgstr "設定「%1」"
 
 #: whale/ai/whaleaisettingstools.cpp:338
 #, kde-format
 msgctxt "@info %1 is the name of a setting, %2 its new value"
 msgid "The agent changed the setting “%1” to %2."
-msgstr ""
+msgstr "エージェントが設定「%1」を %2 に変更しました。"
 
 #: whale/ai/whaleaitranscript.cpp:157
 #, kde-format
 msgctxt "@info:tooltip state of a tool call of an AI agent"
 msgid "Waiting"
-msgstr ""
+msgstr "待機中"
 
 #: whale/ai/whaleaitranscript.cpp:159
 #, kde-format
 msgctxt "@info:tooltip state of a tool call of an AI agent"
 msgid "Running"
-msgstr ""
+msgstr "実行中"
 
 #: whale/ai/whaleaitranscript.cpp:161
 #, kde-format
 msgctxt "@info:tooltip state of a tool call of an AI agent"
 msgid "Done"
-msgstr ""
+msgstr "完了"
 
 #: whale/ai/whaleaitranscript.cpp:163
 #, kde-format
 msgctxt "@info:tooltip state of a tool call of an AI agent"
 msgid "Failed"
-msgstr ""
+msgstr "失敗"
 
 #: whale/ai/whaleaitranscript.cpp:165
 #, kde-format
 msgctxt "@info:tooltip state of a tool call of an AI agent"
 msgid "Cancelled"
-msgstr ""
+msgstr "キャンセル"
 
 #: whale/ai/whaleaitranscript.cpp:205
 #, kde-format
 msgctxt "@info what an AI agent wants to do"
 msgid "Read files"
-msgstr ""
+msgstr "ファイルの読み取り"
 
 #: whale/ai/whaleaitranscript.cpp:208
 #, kde-format
 msgctxt "@info what an AI agent wants to do"
 msgid "Change files"
-msgstr ""
+msgstr "ファイルの変更"
 
 #: whale/ai/whaleaitranscript.cpp:211
 #, kde-format
 msgctxt "@info what an AI agent wants to do"
 msgid "Delete files"
-msgstr ""
+msgstr "ファイルの削除"
 
 #: whale/ai/whaleaitranscript.cpp:214
 #, kde-format
 msgctxt "@info what an AI agent wants to do"
 msgid "Move or rename files"
-msgstr ""
+msgstr "ファイルの移動または名前変更"
 
 #: whale/ai/whaleaitranscript.cpp:217
 #, kde-format
 msgctxt "@info what an AI agent wants to do"
 msgid "Search"
-msgstr ""
+msgstr "検索"
 
 #: whale/ai/whaleaitranscript.cpp:220
 #, kde-format
 msgctxt "@info what an AI agent wants to do"
 msgid "Run a command"
-msgstr ""
+msgstr "コマンドの実行"
 
 #: whale/ai/whaleaitranscript.cpp:223
 #, kde-format
 msgctxt "@info what an AI agent wants to do"
 msgid "Fetch from the internet"
-msgstr ""
+msgstr "インターネットからの取得"
 
 #: whale/ai/whaleaitranscript.cpp:226
 #, kde-format
 msgctxt "@info what an AI agent wants to do"
 msgid "Change its mode"
-msgstr ""
+msgstr "モードの変更"
 
 #: whale/ai/whaleaitranscript.cpp:265
 #, kde-format
 msgctxt "@info %1 is a path"
 msgid "%1 (new file)"
-msgstr ""
+msgstr "%1 (新規ファイル)"
 
 #: whale/ai/whaleaitranscript.cpp:280
 #, kde-format
 msgctxt "@info"
 msgid "… and one more line"
 msgid_plural "… and %1 more lines"
-msgstr[0] ""
+msgstr[0] "… あと %1 行"
 
 #: whale/ai/whaleaitranscript.cpp:627
 #, kde-format
 msgctxt "@action:button AI agent's thinking, unfolds it"
 msgid "Thinking"
-msgstr ""
+msgstr "思考"
 
 #: whale/ai/whaleaitranscript.cpp:705
 #, kde-format
 msgctxt "@info %1 describes what an AI agent wants to do"
 msgid "The agent asks for permission: %1"
-msgstr ""
+msgstr "エージェントが許可を求めています: %1"
 
 #: whale/ai/whaleaitranscript.cpp:748 whale/ai/whaleaitranscript.cpp:886
 #, kde-format
 msgctxt "@action:button unfolds technical details"
 msgid "Details"
-msgstr ""
+msgstr "詳細"
 
 #: whale/ai/whaleaitranscript.cpp:749
 #, kde-format
 msgctxt "@action:button unfolds the changes an AI agent wants to make"
 msgid "Changes"
-msgstr ""
+msgstr "変更"
 
 #: whale/ai/whaleaitranscript.cpp:1207
 #, kde-format
 msgctxt "@title an AI agent in copied text"
 msgid "Agent"
-msgstr ""
+msgstr "エージェント"
 
-#: whale/ai/whaleaiwindowtools.cpp:332
+#: whale/ai/whaleaiwindowtools.cpp:334
 #, kde-format
 msgctxt "@info"
 msgid "The agent maximized the window."
-msgstr ""
+msgstr "エージェントがウィンドウを最大化しました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:335
+#: whale/ai/whaleaiwindowtools.cpp:337
 #, kde-format
 msgctxt "@info"
 msgid "The agent switched the window to full screen."
-msgstr ""
+msgstr "エージェントがウィンドウをフルスクリーンにしました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:340
+#: whale/ai/whaleaiwindowtools.cpp:342
 #, kde-format
 msgctxt "@info"
 msgid "The agent restored the window to its normal size."
-msgstr ""
+msgstr "エージェントがウィンドウを通常のサイズに戻しました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:348
+#: whale/ai/whaleaiwindowtools.cpp:350
 #, kde-format
 msgctxt "@info %1 and %2 are pixels"
 msgid "The agent resized the window to %1 × %2."
-msgstr ""
+msgstr "エージェントがウィンドウのサイズを %1 × %2 に変更しました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:380
+#: whale/ai/whaleaiwindowtools.cpp:382
 #, kde-format
 msgctxt "@info %1 is a panel, %2 pixels"
 msgid "The agent set the width of the %1 panel to %2 pixels."
-msgstr ""
+msgstr "エージェントが %1 パネルの幅を %2 ピクセルに設定しました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:402
+#: whale/ai/whaleaiwindowtools.cpp:404
 #, kde-format
 msgctxt "@info %1 and %2 are percentages"
 msgid "The agent divided the split view %1 % : %2 %."
-msgstr ""
+msgstr "エージェントが分割ビューを %1 % : %2 % に分けました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:479
+#: whale/ai/whaleaiwindowtools.cpp:481
 #, kde-format
 msgctxt "@info"
 msgid "The agent cleared the filter."
-msgstr ""
+msgstr "エージェントがフィルタを消去しました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:484
+#: whale/ai/whaleaiwindowtools.cpp:486
 #, kde-format
 msgctxt "@info %1 is a text the view is filtered by"
 msgid "The agent filtered the view by “%1”."
-msgstr ""
+msgstr "エージェントがビューを「%1」でフィルタしました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:503
+#: whale/ai/whaleaiwindowtools.cpp:505
 #, kde-format
 msgctxt "@info"
 msgid "The agent closed a message."
 msgid_plural "The agent closed %1 messages."
-msgstr[0] ""
+msgstr[0] "エージェントがメッセージを %1 件閉じました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:533
+#: whale/ai/whaleaiwindowtools.cpp:535
 #, kde-format
 msgctxt "@info %1 is a file name"
 msgid "The agent opened “%1” in the viewer."
-msgstr ""
+msgstr "エージェントがビューアで「%1」を開きました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:552
+#: whale/ai/whaleaiwindowtools.cpp:554
 #, kde-format
 msgctxt "@info"
 msgid "The agent closed the viewer."
-msgstr ""
+msgstr "エージェントがビューアを閉じました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:560
+#: whale/ai/whaleaiwindowtools.cpp:562
 #, kde-format
 msgctxt "@info"
 msgid "The agent paused the video."
-msgstr ""
+msgstr "エージェントが動画を一時停止しました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:560
+#: whale/ai/whaleaiwindowtools.cpp:562
 #, kde-format
 msgctxt "@info"
 msgid "The agent played the video."
-msgstr ""
+msgstr "エージェントが動画を再生しました。"
 
-#: whale/ai/whaleaiwindowtools.cpp:568
+#: whale/ai/whaleaiwindowtools.cpp:570
 #, kde-format
 msgctxt "@info %1 is a file name"
 msgid "The agent showed “%1” in the viewer."
-msgstr ""
+msgstr "エージェントがビューアに「%1」を表示しました。"
 
 #: whale/host/whalefileoperationsimpl.cpp:378
 #, kde-format
 msgctxt "@info"
 msgid "Do you really want to cut this item? It is moved when you paste it."
-msgid_plural ""
-"Do you really want to cut these %1 items? They are moved when you paste them."
-msgstr[0] ""
-"これら %1 個の項目を本当に切り取りますか？ 貼り付けるときに移動されます。"
+msgid_plural "Do you really want to cut these %1 items? They are moved when you paste them."
+msgstr[0] "これら %1 個の項目を本当に切り取りますか？ 貼り付けるときに移動されます。"
 
 #: whale/host/whalefileoperationsimpl.cpp:383
 #, kde-format
@@ -3972,42 +3770,26 @@ msgstr "切り取り"
 #: whale/host/whalerecursivecontent.cpp:143
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Cannot paste into a recursive view because no single destination folder is "
-"selected. Turn off “Show flat (no folders)” first."
-msgstr ""
-"再帰ビューには貼り付けできません。宛先フォルダが一つに選ばれていないためで"
-"す。先に「フラット表示 (フォルダなし)」をオフにしてください。"
+msgid "Cannot paste into a recursive view because no single destination folder is selected. Turn off “Show flat (no folders)” first."
+msgstr "再帰ビューには貼り付けできません。宛先フォルダが一つに選ばれていないためです。先に「フラット表示 (フォルダなし)」をオフにしてください。"
 
 #: whale/host/whalerecursivecontent.cpp:147
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Cannot drop files into a recursive view because it contains items from "
-"multiple folders. Turn off “Show flat (no folders)” to choose a destination."
-msgstr ""
-"再帰ビューにはファイルをドロップできません。複数のフォルダの項目を含んでいる"
-"ためです。宛先を選ぶには「フラット表示 (フォルダなし)」をオフにしてください。"
+msgid "Cannot drop files into a recursive view because it contains items from multiple folders. Turn off “Show flat (no folders)” to choose a destination."
+msgstr "再帰ビューにはファイルをドロップできません。複数のフォルダの項目を含んでいるためです。宛先を選ぶには「フラット表示 (フォルダなし)」をオフにしてください。"
 
 #: whale/host/whalerecursivecontent.cpp:151
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Cannot create new items in a recursive view because it contains items from "
-"multiple folders. Turn off “Show flat (no folders)” first."
-msgstr ""
-"再帰ビューでは新しい項目を作成できません。複数のフォルダの項目を含んでいるた"
-"めです。先に「フラット表示 (フォルダなし)」をオフにしてください。"
+msgid "Cannot create new items in a recursive view because it contains items from multiple folders. Turn off “Show flat (no folders)” first."
+msgstr "再帰ビューでは新しい項目を作成できません。複数のフォルダの項目を含んでいるためです。先に「フラット表示 (フォルダなし)」をオフにしてください。"
 
 #: whale/host/whalerecursivecontent.cpp:155
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Cannot copy or move items into a recursive view because it contains items "
-"from multiple folders. Turn off “Show flat (no folders)” first."
-msgstr ""
-"再帰ビューには項目をコピーまたは移動できません。複数のフォルダの項目を含んで"
-"いるためです。先に「フラット表示 (フォルダなし)」をオフにしてください。"
+msgid "Cannot copy or move items into a recursive view because it contains items from multiple folders. Turn off “Show flat (no folders)” first."
+msgstr "再帰ビューには項目をコピーまたは移動できません。複数のフォルダの項目を含んでいるためです。先に「フラット表示 (フォルダなし)」をオフにしてください。"
 
 #: whale/host/whaletreescannerimpl.cpp:110
 #, kde-format
@@ -4055,48 +3837,31 @@ msgstr "フラット表示 (フォルダなし)"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Show the files of all subfolders in the file list, without the folders"
-msgstr ""
-"すべてのサブフォルダのファイルを、フォルダなしでファイルリストに表示します"
+msgstr "すべてのサブフォルダのファイルを、フォルダなしでファイルリストに表示します"
 
-#: whale/host/whaleviewhost.cpp:565
+#: whale/host/whaleviewhost.cpp:600
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Cannot paste here because this view shows items from multiple folders. "
-"Switch to another view mode to choose a destination folder."
-msgstr ""
-"ここには貼り付けできません。このビューは複数のフォルダの項目を表示しているた"
-"めです。宛先フォルダを選ぶには別の表示モードに切り替えてください。"
+msgid "Cannot paste here because this view shows items from multiple folders. Switch to another view mode to choose a destination folder."
+msgstr "ここには貼り付けできません。このビューは複数のフォルダの項目を表示しているためです。宛先フォルダを選ぶには別の表示モードに切り替えてください。"
 
-#: whale/host/whaleviewhost.cpp:569
+#: whale/host/whaleviewhost.cpp:604
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Cannot drop files here because this view shows items from multiple folders. "
-"Switch to another view mode to choose a destination folder."
-msgstr ""
-"ここにはファイルをドロップできません。このビューは複数のフォルダの項目を表示"
-"しているためです。宛先フォルダを選ぶには別の表示モードに切り替えてください。"
+msgid "Cannot drop files here because this view shows items from multiple folders. Switch to another view mode to choose a destination folder."
+msgstr "ここにはファイルをドロップできません。このビューは複数のフォルダの項目を表示しているためです。宛先フォルダを選ぶには別の表示モードに切り替えてください。"
 
-#: whale/host/whaleviewhost.cpp:573
+#: whale/host/whaleviewhost.cpp:608
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Cannot create new items here because this view shows items from multiple "
-"folders. Switch to another view mode to choose a destination folder."
-msgstr ""
-"ここでは新しい項目を作成できません。このビューは複数のフォルダの項目を表示し"
-"ているためです。宛先フォルダを選ぶには別の表示モードに切り替えてください。"
+msgid "Cannot create new items here because this view shows items from multiple folders. Switch to another view mode to choose a destination folder."
+msgstr "ここでは新しい項目を作成できません。このビューは複数のフォルダの項目を表示しているためです。宛先フォルダを選ぶには別の表示モードに切り替えてください。"
 
-#: whale/host/whaleviewhost.cpp:577
+#: whale/host/whaleviewhost.cpp:612
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Cannot copy or move items into this view because it shows items from "
-"multiple folders. Switch to another view mode to choose a destination folder."
-msgstr ""
-"このビューには項目をコピーまたは移動できません。複数のフォルダの項目を表示し"
-"ているためです。宛先フォルダを選ぶには別の表示モードに切り替えてください。"
+msgid "Cannot copy or move items into this view because it shows items from multiple folders. Switch to another view mode to choose a destination folder."
+msgstr "このビューには項目をコピーまたは移動できません。複数のフォルダの項目を表示しているためです。宛先フォルダを選ぶには別の表示モードに切り替えてください。"
 
 #: whale/menubar/whalemenubaraction.cpp:35
 #, kde-format
@@ -4122,45 +3887,43 @@ msgctxt "@info:tooltip"
 msgid "Menu"
 msgstr "メニュー"
 
-#: whale/plugins/treemap/treemapview.cpp:407
+#: whale/plugins/treemap/treemapview.cpp:432
 #, kde-format
 msgctxt "@option:check Treemap: show the names of entries"
 msgid "Names"
 msgstr "名前"
 
-#: whale/plugins/treemap/treemapview.cpp:417
+#: whale/plugins/treemap/treemapview.cpp:442
 #, kde-format
 msgctxt "@info:tooltip Treemap"
 msgid "Zoom out to the folder above (wheel down, −)"
 msgstr "上のフォルダまでズームアウト (ホイールを下へ、−)"
 
-#: whale/plugins/treemap/treemapview.cpp:431
+#: whale/plugins/treemap/treemapview.cpp:456
 #, kde-format
 msgctxt "@item:inlistbox Treemap colors"
 msgid "File Types"
 msgstr "ファイルタイプ"
 
-#: whale/plugins/treemap/treemapview.cpp:432
+#: whale/plugins/treemap/treemapview.cpp:457
 #, kde-format
 msgctxt "@item:inlistbox Treemap colors"
 msgid "Top Folders"
 msgstr "最上位のフォルダ"
 
-#: whale/plugins/treemap/treemapview.cpp:433
+#: whale/plugins/treemap/treemapview.cpp:458
 #, kde-format
 msgctxt "@info:tooltip Treemap"
-msgid ""
-"Colors of the entries: by file type, or by the folder of the location they "
-"are in"
+msgid "Colors of the entries: by file type, or by the folder of the location they are in"
 msgstr "項目の色: ファイルタイプ別、またはその項目がある場所のフォルダ別"
 
-#: whale/plugins/treemap/treemapview.cpp:546
+#: whale/plugins/treemap/treemapview.cpp:571
 #, kde-format
 msgctxt "@info Treemap"
 msgid "The treemap can only show local folders."
 msgstr "ツリーマップはローカルフォルダしか表示できません。"
 
-#: whale/plugins/treemap/treemapview.cpp:551
+#: whale/plugins/treemap/treemapview.cpp:576
 #, kde-format
 msgctxt "@info Treemap"
 msgid ""
@@ -4170,19 +3933,19 @@ msgstr ""
 "%1 をスキャン中...\n"
 "これまでに %2 項目"
 
-#: whale/plugins/treemap/treemapview.cpp:552
+#: whale/plugins/treemap/treemapview.cpp:577
 #, kde-format
 msgctxt "@info Treemap"
 msgid "Scanning %1…"
 msgstr "%1 をスキャン中..."
 
-#: whale/plugins/treemap/treemapview.cpp:554
+#: whale/plugins/treemap/treemapview.cpp:579
 #, kde-format
 msgctxt "@info Treemap"
 msgid "Nothing in this folder takes up space."
 msgstr "このフォルダには容量を使っているものがありません。"
 
-#: whale/plugins/treemap/treemapview.cpp:556
+#: whale/plugins/treemap/treemapview.cpp:581
 #, kde-format
 msgctxt "@info Treemap: %1 is the reason"
 msgid ""
@@ -4196,94 +3959,92 @@ msgstr ""
 "\n"
 "F5 キーを押して再試行してください。"
 
-#: whale/plugins/treemap/treemapview.cpp:869
+#: whale/plugins/treemap/treemapview.cpp:894
 #, kde-format
 msgctxt "@action:inmenu Treemap: open the file or enter the folder"
 msgid "Open"
 msgstr "開く"
 
-#: whale/plugins/treemap/treemapview.cpp:877
+#: whale/plugins/treemap/treemapview.cpp:902
 #, kde-format
 msgctxt "@action:inmenu Treemap"
 msgid "Open With…"
 msgstr "アプリケーションで開く..."
 
-#: whale/plugins/treemap/treemapview.cpp:885
+#: whale/plugins/treemap/treemapview.cpp:910
 #, kde-format
-msgctxt ""
-"@action:inmenu Treemap: go to the folder that contains this folder and "
-"select it"
+msgctxt "@action:inmenu Treemap: go to the folder that contains this folder and select it"
 msgid "Show in Parent Folder"
 msgstr "親フォルダで表示"
 
-#: whale/plugins/treemap/treemapview.cpp:886
+#: whale/plugins/treemap/treemapview.cpp:911
 #, kde-format
 msgctxt "@action:inmenu Treemap: go to the folder of this file and select it"
 msgid "Show in Folder"
 msgstr "フォルダで表示"
 
-#: whale/plugins/treemap/treemapview.cpp:891
+#: whale/plugins/treemap/treemapview.cpp:916
 #, kde-format
 msgctxt "@action:inmenu Treemap"
 msgid "Copy"
 msgstr "コピー"
 
-#: whale/plugins/treemap/treemapview.cpp:894
+#: whale/plugins/treemap/treemapview.cpp:919
 #, kde-format
 msgctxt "@action:inmenu Treemap"
 msgid "Cut"
 msgstr "切り取り"
 
-#: whale/plugins/treemap/treemapview.cpp:900
+#: whale/plugins/treemap/treemapview.cpp:925
 #, kde-format
 msgctxt "@action:inmenu Treemap"
 msgid "Copy Location"
 msgstr "場所をコピーする"
 
-#: whale/plugins/treemap/treemapview.cpp:905
+#: whale/plugins/treemap/treemapview.cpp:930
 #, kde-format
 msgctxt "@action:inmenu Treemap"
 msgid "Rename…"
 msgstr "名前を変更..."
 
-#: whale/plugins/treemap/treemapview.cpp:908
+#: whale/plugins/treemap/treemapview.cpp:933
 #, kde-format
 msgctxt "@action:inmenu Treemap"
 msgid "Move to Trash"
 msgstr "ごみ箱に移動"
 
-#: whale/plugins/treemap/treemapview.cpp:911
+#: whale/plugins/treemap/treemapview.cpp:936
 #, kde-format
 msgctxt "@action:inmenu Treemap"
 msgid "Delete"
 msgstr "削除"
 
-#: whale/plugins/treemap/treemapview.cpp:918
+#: whale/plugins/treemap/treemapview.cpp:943
 #, kde-format
 msgctxt "@action:inmenu Treemap"
 msgid "Properties"
 msgstr "プロパティ"
 
-#: whale/plugins/treemap/treemapview.cpp:1107
+#: whale/plugins/treemap/treemapview.cpp:1132
 #, kde-format
 msgctxt "@info Treemap: %1 is the folder, %2 its size"
 msgid "%1 — %2"
 msgstr "%1 — %2"
 
-#: whale/plugins/treemap/treemapview.cpp:1123
+#: whale/plugins/treemap/treemapview.cpp:1148
 #, kde-format
 msgctxt "@info Treemap"
 msgid "%1 small entry — %2"
 msgid_plural "%1 small entries — %2"
 msgstr[0] "%1 個の小さな項目 — %2"
 
-#: whale/plugins/treemap/treemapview.cpp:1128
+#: whale/plugins/treemap/treemapview.cpp:1153
 #, kde-format
 msgctxt "@info Treemap: %1 folder, %2 size, %3 number of files"
 msgid "%1 — %2 in %3 files"
 msgstr "%1 — %3 個のファイルで %2"
 
-#: whale/plugins/treemap/treemapview.cpp:1132
+#: whale/plugins/treemap/treemapview.cpp:1157
 #, kde-format
 msgctxt "@info Treemap: %1 file, %2 size"
 msgid "%1 — %2"
@@ -4319,48 +4080,43 @@ msgctxt "@info"
 msgid "This view cannot be linked."
 msgstr "このビューはリンクできません。"
 
-#: whale/splitview/whalesplitlock.cpp:192
+#: whale/splitview/whalesplitlock.cpp:204
 #, kde-format
 msgctxt "@info"
-msgid ""
-"While the views are linked, only items of one folder can be selected. This "
-"also applies to the flat view, which does not show the folders."
-msgstr ""
-"ビューがリンクされている間は、一つのフォルダの項目しか選択できません。これは"
-"フォルダを表示しないフラットビューにも当てはまります。"
+msgid "While the views are linked, only items of one folder can be selected. This also applies to the flat view, which does not show the folders."
+msgstr "ビューがリンクされている間は、一つのフォルダの項目しか選択できません。これはフォルダを表示しないフラットビューにも当てはまります。"
 
-#: whale/splitview/whalesplitlock.cpp:195
+#: whale/splitview/whalesplitlock.cpp:207
 #, kde-format
 msgctxt "@info"
 msgid "While the views are linked, only items of one folder can be selected."
 msgstr "ビューがリンクされている間は、一つのフォルダの項目しか選択できません。"
 
-#: whale/splitview/whalesplitlock.cpp:269
+#: whale/splitview/whalesplitlock.cpp:281
 #, kde-format
 msgctxt "@info %1 is why"
 msgid "The views are no longer linked. %1"
 msgstr "ビューのリンクが解除されました。%1"
 
-#: whale/splitview/whalesplitlock.cpp:328
+#: whale/splitview/whalesplitlock.cpp:340
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Unlink Views"
 msgstr "ビューのリンクを解除"
 
-#: whale/splitview/whalesplitlock.cpp:330
+#: whale/splitview/whalesplitlock.cpp:342
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Link Views: both views go to the same folder and select the same items"
-msgstr ""
-"ビューをリンク: 両方のビューが同じフォルダに移動し、同じ項目を選択します"
+msgstr "ビューをリンク: 両方のビューが同じフォルダに移動し、同じ項目を選択します"
 
-#: whale/splitview/whalesplitlock.cpp:332
+#: whale/splitview/whalesplitlock.cpp:344
 #, kde-format
 msgctxt "@info:tooltip %1 is why"
 msgid "The views cannot be linked. %1"
 msgstr "ビューをリンクできません。%1"
 
-#: whale/splitview/whalesplitviewbutton.cpp:103
+#: whale/splitview/whalesplitviewbutton.cpp:104
 #, kde-format
 msgctxt "@info:tooltip View refer here to split view"
 msgid ""
@@ -4410,602 +4166,615 @@ msgstr "デュアル詳細"
 #, kde-format
 msgctxt "@item name of a shipped profile"
 msgid "AI Workbench"
-msgstr ""
+msgstr "AI ワークベンチ"
 
-#: whale/styles/whalestyleelementtypes.cpp:105
+#: whale/styles/whalestyleelementtypes.cpp:106
 #, kde-format
 msgctxt "@item:intext view mode"
 msgid "Icons"
 msgstr "アイコン"
 
-#: whale/styles/whalestyleelementtypes.cpp:107
+#: whale/styles/whalestyleelementtypes.cpp:108
 #, kde-format
 msgctxt "@item:intext view mode"
 msgid "Compact"
 msgstr "コンパクト"
 
-#: whale/styles/whalestyleelementtypes.cpp:109
+#: whale/styles/whalestyleelementtypes.cpp:110
 #, kde-format
 msgctxt "@item:intext view mode"
 msgid "Details"
 msgstr "詳細"
 
-#: whale/styles/whalestyleelementtypes.cpp:125
+#: whale/styles/whalestyleelementtypes.cpp:112
+#, kde-format
+msgctxt "@item:intext view mode"
+msgid "Columns"
+msgstr "カラム"
+
+#: whale/styles/whalestyleelementtypes.cpp:128
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "Split view"
 msgstr "分割ビュー"
 
-#: whale/styles/whalestyleelementtypes.cpp:154
+#: whale/styles/whalestyleelementtypes.cpp:157
 #, kde-format
 msgctxt "@item:intext style element value"
 msgid "Two views"
 msgstr "二つのビュー"
 
-#: whale/styles/whalestyleelementtypes.cpp:154
+#: whale/styles/whalestyleelementtypes.cpp:157
 #, kde-format
 msgctxt "@item:intext style element value"
 msgid "One view"
 msgstr "一つのビュー"
 
-#: whale/styles/whalestyleelementtypes.cpp:173
+#: whale/styles/whalestyleelementtypes.cpp:176
 #, kde-format
 msgctxt "@item:inlistbox profile element"
 msgid "Display style of the left view"
 msgstr "左のビューの表示スタイル"
 
-#: whale/styles/whalestyleelementtypes.cpp:174
+#: whale/styles/whalestyleelementtypes.cpp:177
 #, kde-format
 msgctxt "@item:inlistbox profile element"
 msgid "Display style of the right view"
 msgstr "右のビューの表示スタイル"
 
-#: whale/styles/whalestyleelementtypes.cpp:225
+#: whale/styles/whalestyleelementtypes.cpp:232
 #, kde-format
 msgctxt "@item:intext style element value"
 msgid "previews"
 msgstr "プレビュー"
 
-#: whale/styles/whalestyleelementtypes.cpp:228
+#: whale/styles/whalestyleelementtypes.cpp:235
 #, kde-format
 msgctxt "@item:intext style element value"
 msgid "hidden files"
 msgstr "隠しファイル"
 
-#: whale/styles/whalestyleelementtypes.cpp:230
-#: whale/styles/whalestyleelementtypes.cpp:654
-#: whale/styles/whalestyleelementtypes.cpp:776
+#: whale/styles/whalestyleelementtypes.cpp:237 whale/styles/whalestyleelementtypes.cpp:665 whale/styles/whalestyleelementtypes.cpp:787
 #, kde-format
 msgctxt "@item:intext separator of a list"
 msgid ", "
 msgstr "、"
 
-#: whale/styles/whalestyleelementtypes.cpp:276
+#: whale/styles/whalestyleelementtypes.cpp:286
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "View on the left"
 msgstr "左のビュー"
 
-#: whale/styles/whalestyleelementtypes.cpp:277
+#: whale/styles/whalestyleelementtypes.cpp:287
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "View on the right"
 msgstr "右のビュー"
 
-#: whale/styles/whalestyleelementtypes.cpp:313
+#: whale/styles/whalestyleelementtypes.cpp:323
 #, kde-format
 msgctxt "@item:intext style element value"
 msgid "File list"
 msgstr "ファイルリスト"
 
-#: whale/styles/whalestyleelementtypes.cpp:354
+#: whale/styles/whalestyleelementtypes.cpp:364
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "Linked views"
 msgstr "リンクされたビュー"
 
-#: whale/styles/whalestyleelementtypes.cpp:375
+#: whale/styles/whalestyleelementtypes.cpp:385
 #, kde-format
 msgctxt "@item:intext style element value"
 msgid "Linked"
 msgstr "リンク済み"
 
-#: whale/styles/whalestyleelementtypes.cpp:375
+#: whale/styles/whalestyleelementtypes.cpp:385
 #, kde-format
 msgctxt "@item:intext style element value"
 msgid "Not linked"
 msgstr "リンクなし"
 
-#: whale/styles/whalestyleelementtypes.cpp:484
+#: whale/styles/whalestyleelementtypes.cpp:494
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "Filter of the left view"
 msgstr "左のビューのフィルタ"
 
-#: whale/styles/whalestyleelementtypes.cpp:485
+#: whale/styles/whalestyleelementtypes.cpp:495
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "Filter of the right view"
 msgstr "右のビューのフィルタ"
 
-#: whale/styles/whalestyleelementtypes.cpp:539
-#: whale/styles/whalestyleelementtypes.cpp:885
-#: whale/styles/whalestyleelementtypes.cpp:971
+#: whale/styles/whalestyleelementtypes.cpp:549 whale/styles/whalestyleelementtypes.cpp:896 whale/styles/whalestyleelementtypes.cpp:982
 #, kde-format
 msgctxt "@item:intext style element value"
 msgid "Hidden"
 msgstr "非表示"
 
-#: whale/styles/whalestyleelementtypes.cpp:544
+#: whale/styles/whalestyleelementtypes.cpp:554
 #, kde-format
 msgctxt "@item:intext the filter applies to"
 msgid "files"
 msgstr "ファイル"
 
-#: whale/styles/whalestyleelementtypes.cpp:547
+#: whale/styles/whalestyleelementtypes.cpp:557
 #, kde-format
 msgctxt "@item:intext the filter applies to"
 msgid "folders"
 msgstr "フォルダ"
 
-#: whale/styles/whalestyleelementtypes.cpp:550
+#: whale/styles/whalestyleelementtypes.cpp:560
 #, kde-format
 msgctxt "@item:intext the filter applies to"
 msgid "files and folders"
 msgstr "ファイルとフォルダ"
 
-#: whale/styles/whalestyleelementtypes.cpp:553
+#: whale/styles/whalestyleelementtypes.cpp:563
 #, kde-format
 msgctxt "@item:intext style element value, %1 what the filter applies to"
 msgid "Shown, empty (%1)"
 msgstr "表示、空 (%1)"
 
-#: whale/styles/whalestyleelementtypes.cpp:554
+#: whale/styles/whalestyleelementtypes.cpp:564
 #, kde-format
-msgctxt ""
-"@item:intext style element value, %1 the filter, %2 what it applies to"
+msgctxt "@item:intext style element value, %1 the filter, %2 what it applies to"
 msgid "\"%1\" (%2)"
 msgstr "「%1」(%2)"
 
-#: whale/styles/whalestyleelementtypes.cpp:609
+#: whale/styles/whalestyleelementtypes.cpp:620
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "Zoom"
 msgstr "ズーム"
 
-#: whale/styles/whalestyleelementtypes.cpp:652
+#: whale/styles/whalestyleelementtypes.cpp:663
 #, kde-format
 msgctxt "@item:intext view mode, icon size / preview size in pixels"
 msgid "%1 %2/%3"
 msgstr "%1 %2/%3"
 
-#: whale/styles/whalestyleelementtypes.cpp:713
+#: whale/styles/whalestyleelementtypes.cpp:724
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "Density"
-msgstr ""
+msgstr "密度"
 
-#: whale/styles/whalestyleelementtypes.cpp:757
+#: whale/styles/whalestyleelementtypes.cpp:768
 #, kde-format
 msgctxt "@item:intext information density"
 msgid "Normal"
-msgstr ""
+msgstr "標準"
 
-#: whale/styles/whalestyleelementtypes.cpp:760
+#: whale/styles/whalestyleelementtypes.cpp:771
 #, kde-format
 msgctxt "@item:intext information density"
 msgid "Compact"
-msgstr ""
-
-#: whale/styles/whalestyleelementtypes.cpp:763
-#, kde-format
-msgctxt "@item:intext information density"
-msgid "Very compact"
-msgstr ""
-
-#: whale/styles/whalestyleelementtypes.cpp:767
-#, kde-format
-msgctxt "@item:intext information density, padding in pixels"
-msgid "Custom (%1 px)"
-msgstr ""
-
-#: whale/styles/whalestyleelementtypes.cpp:769
-#, kde-format
-msgctxt ""
-"@item:intext information density, padding in pixels, line height in percent"
-msgid "Custom (%1 px, %2 %)"
-msgstr ""
+msgstr "コンパクト"
 
 #: whale/styles/whalestyleelementtypes.cpp:774
 #, kde-format
+msgctxt "@item:intext information density"
+msgid "Very compact"
+msgstr "とてもコンパクト"
+
+#: whale/styles/whalestyleelementtypes.cpp:778
+#, kde-format
+msgctxt "@item:intext information density, padding in pixels"
+msgid "Custom (%1 px)"
+msgstr "カスタム (%1 px)"
+
+#: whale/styles/whalestyleelementtypes.cpp:780
+#, kde-format
+msgctxt "@item:intext information density, padding in pixels, line height in percent"
+msgid "Custom (%1 px, %2 %)"
+msgstr "カスタム (%1 px, %2 %)"
+
+#: whale/styles/whalestyleelementtypes.cpp:785
+#, kde-format
 msgctxt "@item:intext view mode, information density"
 msgid "%1 %2"
-msgstr ""
+msgstr "%1 %2"
 
-#: whale/styles/whalestyleelementtypes.cpp:792
+#: whale/styles/whalestyleelementtypes.cpp:803
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "Bar density"
-msgstr ""
+msgstr "バーの密度"
 
-#: whale/styles/whalestyleelementtypes.cpp:815
+#: whale/styles/whalestyleelementtypes.cpp:826
 #, kde-format
 msgctxt "@item:intext density of the bars"
 msgid "Normal"
-msgstr ""
+msgstr "標準"
 
-#: whale/styles/whalestyleelementtypes.cpp:817
+#: whale/styles/whalestyleelementtypes.cpp:828
 #, kde-format
 msgctxt "@item:intext density of the bars"
 msgid "Compact"
-msgstr ""
+msgstr "コンパクト"
 
-#: whale/styles/whalestyleelementtypes.cpp:819
+#: whale/styles/whalestyleelementtypes.cpp:830
 #, kde-format
 msgctxt "@item:intext density of the bars"
 msgid "Very compact"
-msgstr ""
+msgstr "とてもコンパクト"
 
-#: whale/styles/whalestyleelementtypes.cpp:859
+#: whale/styles/whalestyleelementtypes.cpp:870
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "Menu bar"
 msgstr "メニューバー"
 
-#: whale/styles/whalestyleelementtypes.cpp:885
-#: whale/styles/whalestyleelementtypes.cpp:971
+#: whale/styles/whalestyleelementtypes.cpp:896 whale/styles/whalestyleelementtypes.cpp:982
 #, kde-format
 msgctxt "@item:intext style element value"
 msgid "Shown"
 msgstr "表示"
 
-#: whale/styles/whalestyleelementtypes.cpp:900
+#: whale/styles/whalestyleelementtypes.cpp:911
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "Toolbars"
 msgstr "ツールバー"
 
-#: whale/styles/whalestyleelementtypes.cpp:932
+#: whale/styles/whalestyleelementtypes.cpp:943
 #, kde-format
 msgctxt "@item:intext toolbar"
 msgid "Main Toolbar"
 msgstr "メインツールバー"
 
-#: whale/styles/whalestyleelementtypes.cpp:935
-#: whale/styles/whalestyleelementtypes.cpp:1119
+#: whale/styles/whalestyleelementtypes.cpp:946 whale/styles/whalestyleelementtypes.cpp:1130
 #, kde-format
 msgctxt "@item:intext style element value"
 msgid "None shown"
 msgstr "表示なし"
 
-#: whale/styles/whalestyleelementtypes.cpp:936
+#: whale/styles/whalestyleelementtypes.cpp:947
 #, kde-format
 msgctxt "@item:intext style element value, list of toolbars"
 msgid "Shown: %1"
 msgstr "表示: %1"
 
-#: whale/styles/whalestyleelementtypes.cpp:951
+#: whale/styles/whalestyleelementtypes.cpp:962
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "File View Toolbars"
 msgstr "ファイルビューのツールバー"
 
-#: whale/styles/whalestyleelementtypes.cpp:997
+#: whale/styles/whalestyleelementtypes.cpp:1008
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "Status bar"
 msgstr "ステータスバー"
 
-#: whale/styles/whalestyleelementtypes.cpp:1023
+#: whale/styles/whalestyleelementtypes.cpp:1034
 #, kde-format
 msgctxt "@item:intext status bar"
 msgid "Small"
 msgstr "小"
 
-#: whale/styles/whalestyleelementtypes.cpp:1026
+#: whale/styles/whalestyleelementtypes.cpp:1037
 #, kde-format
 msgctxt "@item:intext status bar"
 msgid "Full width"
 msgstr "全幅"
 
-#: whale/styles/whalestyleelementtypes.cpp:1029
+#: whale/styles/whalestyleelementtypes.cpp:1040
 #, kde-format
 msgctxt "@item:intext status bar"
 msgid "Hidden"
 msgstr "非表示"
 
-#: whale/styles/whalestyleelementtypes.cpp:1062
+#: whale/styles/whalestyleelementtypes.cpp:1073
 #, kde-format
 msgctxt "@item:inlistbox style element"
 msgid "Panels"
 msgstr "パネル"
 
-#: whale/styles/whalestyleelementtypes.cpp:1106
+#: whale/styles/whalestyleelementtypes.cpp:1117
 #, kde-format
 msgctxt "@item:intext panel"
 msgid "Places"
 msgstr "場所"
 
-#: whale/styles/whalestyleelementtypes.cpp:1108
+#: whale/styles/whalestyleelementtypes.cpp:1119
 #, kde-format
 msgctxt "@item:intext panel"
 msgid "Folders"
 msgstr "フォルダ"
 
-#: whale/styles/whalestyleelementtypes.cpp:1110
+#: whale/styles/whalestyleelementtypes.cpp:1121
 #, kde-format
 msgctxt "@item:intext panel"
 msgid "Information"
 msgstr "情報"
 
-#: whale/styles/whalestyleelementtypes.cpp:1112
+#: whale/styles/whalestyleelementtypes.cpp:1123
 #, kde-format
 msgctxt "@item:intext panel"
 msgid "Terminal"
 msgstr "ターミナル"
 
-#: whale/styles/whalestyleelementtypes.cpp:1114
+#: whale/styles/whalestyleelementtypes.cpp:1125
 #, kde-format
 msgctxt "@item:intext panel"
 msgid "AI Assistant"
-msgstr ""
+msgstr "AI アシスタント"
 
-#: whale/styles/whalestyleelementtypes.cpp:1116
+#: whale/styles/whalestyleelementtypes.cpp:1127
 #, kde-format
 msgctxt "@item:intext panel"
 msgid "AI Canvas"
-msgstr ""
+msgstr "AI キャンバス"
 
-#: whale/styles/whalestyleelementtypes.cpp:1120
+#: whale/styles/whalestyleelementtypes.cpp:1131
 #, kde-format
 msgctxt "@item:intext style element value, list of panels"
 msgid "Shown: %1"
 msgstr "表示: %1"
 
-#: whale/styles/whalestylemanager.cpp:91
+#: whale/styles/whalestyleelementtypes.cpp:1149
+#, kde-format
+msgctxt "@item:inlistbox style element"
+msgid "Window size"
+msgstr "ウィンドウサイズ"
+
+#: whale/styles/whalestyleelementtypes.cpp:1185
+#, kde-format
+msgctxt "@item:intext window size"
+msgid "Maximized"
+msgstr "最大化"
+
+#: whale/styles/whalestyleelementtypes.cpp:1191
+#, kde-format
+msgctxt "@item:intext window size, %1 width, %2 height in pixels"
+msgid "%1 × %2"
+msgstr "%1 × %2"
+
+#: whale/styles/whalestylemanager.cpp:93
 #, kde-format
 msgctxt "@action:inmenu View"
 msgid "Profiles"
 msgstr "プロファイル"
 
-#: whale/styles/whalestylemanager.cpp:94
+#: whale/styles/whalestylemanager.cpp:96
 #, kde-format
 msgctxt "@info:whatsthis"
-msgid ""
-"A profile switches the whole look of the window at once: one or two views, "
-"their view modes, toolbars, panels and the status bar. Give a profile a "
-"shortcut in <interface>Configure Keyboard Shortcuts</interface>."
-msgstr ""
-"プロファイルはウィンドウ全体の外観を一度に切り替えます: 一つまたは二つの"
-"ビュー、その表示モード、ツールバー、パネル、ステータスバー。プロファイルの"
-"ショートカットは<interface>キーボードショートカットを設定</interface>で割り当"
-"てます。"
+msgid "A profile switches the whole look of the window at once: one or two views, their view modes, toolbars, panels and the status bar. Give a profile a shortcut in <interface>Configure Keyboard Shortcuts</interface>."
+msgstr "プロファイルはウィンドウ全体の外観を一度に切り替えます: 一つまたは二つのビュー、その表示モード、ツールバー、パネル、ステータスバー。プロファイルのショートカットは<interface>キーボードショートカットを設定</interface>で割り当てます。"
 
-#: whale/styles/whalestylemanager.cpp:102
+#: whale/styles/whalestylemanager.cpp:104
 #, kde-format
 msgctxt "@action:inmenu Profiles"
 msgid "Save as Profile…"
 msgstr "プロファイルとして保存..."
 
-#: whale/styles/whalestylemanager.cpp:111
+#: whale/styles/whalestylemanager.cpp:113
 #, kde-format
 msgctxt "@title:group of shortcuts"
 msgid "Profiles"
 msgstr "プロファイル"
 
-#: whale/styles/whalestylemanager.cpp:195
+#: whale/styles/whalestylemanager.cpp:212
 #, kde-format
 msgctxt "@action:inmenu Profiles, %1 the profile applied last"
 msgid "Save Profile \"%1\""
 msgstr "プロファイル「%1」を保存"
 
-#: whale/styles/whalestylemanager.cpp:196
+#: whale/styles/whalestylemanager.cpp:213
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Save the current state of the window as the profile \"%1\""
 msgstr "ウィンドウの現在の状態をプロファイル「%1」として保存します"
 
-#: whale/styles/whalestylemanager.cpp:198
+#: whale/styles/whalestylemanager.cpp:215
 #, kde-format
 msgctxt "@action:inmenu Profiles"
 msgid "Save Profile"
 msgstr "プロファイルを保存"
 
-#: whale/styles/whalestylemanager.cpp:199
+#: whale/styles/whalestylemanager.cpp:216
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"Apply a profile first; this saves the current state of the window as that "
-"profile"
-msgstr ""
-"先にプロファイルを適用してください。するとウィンドウの現在の状態をそのプロ"
-"ファイルとして保存します"
+msgid "Apply a profile first; this saves the current state of the window as that profile"
+msgstr "先にプロファイルを適用してください。するとウィンドウの現在の状態をそのプロファイルとして保存します"
 
-#: whale/styles/whalestylemanager.cpp:284
+#: whale/styles/whalestylemanager.cpp:301
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Apply the profile \"%1\" to the window"
 msgstr "プロファイル「%1」をウィンドウに適用します"
 
-#: whale/styles/whalestylemanager.cpp:307
+#: whale/styles/whalestylemanager.cpp:324
 #, kde-format
 msgctxt "@title:window"
 msgid "Save as Profile"
 msgstr "プロファイルとして保存"
 
-#: whale/styles/whalestylemanager.cpp:308
+#: whale/styles/whalestylemanager.cpp:325
 #, kde-format
 msgctxt "@label:textbox"
 msgid "Name of the profile:"
 msgstr "プロファイルの名前:"
 
-#: whale/styles/whalestylemanager.cpp:321
+#: whale/styles/whalestylemanager.cpp:338
 #, kde-format
 msgctxt "@info"
-msgid ""
-"There is already a profile named \"%1\". Replace it with the current state "
-"of the window?"
-msgstr ""
-"「%1」という名前のプロファイルはすでにあります。ウィンドウの現在の状態で置き"
-"換えますか？"
+msgid "There is already a profile named \"%1\". Replace it with the current state of the window?"
+msgstr "「%1」という名前のプロファイルはすでにあります。ウィンドウの現在の状態で置き換えますか？"
 
-#: whale/styles/whalestylemanager.cpp:322
+#: whale/styles/whalestylemanager.cpp:339
 #, kde-format
 msgctxt "@title:window"
 msgid "Replace Profile"
 msgstr "プロファイルを置き換え"
 
-#: whale/styles/whalestylemanager.cpp:323
+#: whale/styles/whalestylemanager.cpp:340
 #, kde-format
 msgctxt "@action:button"
 msgid "Replace"
 msgstr "置き換え"
 
-#: whale/styles/whalestylessettingspage.cpp:53
+#: whale/styles/whalestylessettingspage.cpp:54
 #, kde-format
 msgctxt "@action:button"
 msgid "New from Window"
 msgstr "ウィンドウから新規作成"
 
-#: whale/styles/whalestylessettingspage.cpp:55
+#: whale/styles/whalestylessettingspage.cpp:56
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Add a profile with the current state of the window"
 msgstr "ウィンドウの現在の状態でプロファイルを追加します"
 
-#: whale/styles/whalestylessettingspage.cpp:60
+#: whale/styles/whalestylessettingspage.cpp:61
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Move up"
 msgstr "上へ"
 
-#: whale/styles/whalestylessettingspage.cpp:63
+#: whale/styles/whalestylessettingspage.cpp:64
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Move down"
 msgstr "下へ"
 
-#: whale/styles/whalestylessettingspage.cpp:83
+#: whale/styles/whalestylessettingspage.cpp:77
+#, kde-kuit-format
+msgctxt "@info:tooltip"
+msgid "Every new window opens with this profile, on top of what Orcinus remembers from the last window.<nl/>Only then its window size is applied."
+msgstr "新しいウィンドウはすべて、Orcinus が前回のウィンドウから記憶している状態に加えて、このプロファイルで開きます。<nl/>そのあとでウィンドウサイズが適用されます。"
+
+#: whale/styles/whalestylessettingspage.cpp:79
+#, kde-format
+msgctxt "@label:listbox"
+msgid "Startup profile:"
+msgstr "起動時のプロファイル:"
+
+#: whale/styles/whalestylessettingspage.cpp:94
 #, kde-format
 msgctxt "@label"
 msgid "Shortcut:"
 msgstr "ショートカット:"
 
-#: whale/styles/whalestylessettingspage.cpp:86
+#: whale/styles/whalestylessettingspage.cpp:97
 #, kde-format
 msgctxt "@label"
 msgid "The profile sets:"
 msgstr "このプロファイルが設定するもの:"
 
-#: whale/styles/whalestylessettingspage.cpp:91
+#: whale/styles/whalestylessettingspage.cpp:102
 #, kde-format
 msgctxt "@title:column"
 msgid "Element"
 msgstr "要素"
 
-#: whale/styles/whalestylessettingspage.cpp:91
+#: whale/styles/whalestylessettingspage.cpp:102
 #, kde-format
 msgctxt "@title:column"
 msgid "Value"
 msgstr "値"
 
-#: whale/styles/whalestylessettingspage.cpp:94
+#: whale/styles/whalestylessettingspage.cpp:105
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"An element without a check mark is left as it is when the profile is applied."
+msgid "An element without a check mark is left as it is when the profile is applied."
 msgstr "チェックのない要素は、プロファイルを適用してもそのままになります。"
 
-#: whale/styles/whalestylessettingspage.cpp:98
+#: whale/styles/whalestylessettingspage.cpp:109
 #, kde-format
 msgctxt "@action:button"
 msgid "Capture Again"
 msgstr "もう一度取り込む"
 
-#: whale/styles/whalestylessettingspage.cpp:100
+#: whale/styles/whalestylessettingspage.cpp:111
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Take the values from the current state of the window"
 msgstr "ウィンドウの現在の状態から値を取り込みます"
 
-#: whale/styles/whalestylessettingspage.cpp:101
+#: whale/styles/whalestylessettingspage.cpp:112
 #, kde-format
 msgctxt "@action:button"
 msgid "Apply to Window"
 msgstr "ウィンドウに適用"
 
-#: whale/styles/whalestylessettingspage.cpp:103
+#: whale/styles/whalestylessettingspage.cpp:114
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Apply the profile to the window now, as shown here"
-msgstr ""
-"ここに表示されているとおりに、今すぐプロファイルをウィンドウに適用します"
+msgstr "ここに表示されているとおりに、今すぐプロファイルをウィンドウに適用します"
 
-#: whale/styles/whalestylessettingspage.cpp:111
+#: whale/styles/whalestylessettingspage.cpp:122
 #, kde-format
 msgctxt "@info"
 msgid "Apply a profile from View → Profiles or by its shortcut."
-msgstr ""
-"プロファイルは 表示 → プロファイル またはそのショートカットで適用します。"
+msgstr "プロファイルは 表示 → プロファイル またはそのショートカットで適用します。"
 
-#: whale/styles/whalestylessettingspage.cpp:197
+#: whale/styles/whalestylessettingspage.cpp:199
+#, kde-format
+msgctxt "@item:inlistbox no startup profile"
+msgid "None"
+msgstr "なし"
+
+#: whale/styles/whalestylessettingspage.cpp:229
 #, kde-format
 msgctxt "@item:intext style element"
 msgid "Not captured"
 msgstr "取り込まれていません"
 
-#: whale/styles/whalestylessettingspage.cpp:200
+#: whale/styles/whalestylessettingspage.cpp:232
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Not part of this profile. Capture it again to add it."
-msgstr ""
-"このプロファイルに含まれていません。追加するにはもう一度取り込んでください。"
+msgstr "このプロファイルに含まれていません。追加するにはもう一度取り込んでください。"
 
-#: whale/styles/whalestylessettingspage.cpp:201
+#: whale/styles/whalestylessettingspage.cpp:233
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"Not part of this profile, so applied like this. Capture it again to change "
-"it."
-msgstr ""
-"このプロファイルに含まれていないため、このように適用されます。変更するにはも"
-"う一度取り込んでください。"
+msgid "Not part of this profile, so applied like this. Capture it again to change it."
+msgstr "このプロファイルに含まれていないため、このように適用されます。変更するにはもう一度取り込んでください。"
 
-#: whale/styles/whalestylessettingspage.cpp:210
+#: whale/styles/whalestylessettingspage.cpp:240
 #, kde-format
 msgctxt "@info:tooltip"
-msgid ""
-"Not applied in the current settings (only with a common display style for "
-"all folders)."
-msgstr ""
-"現在の設定では適用されません (すべてのフォルダに共通の表示スタイルを使う場合"
-"のみ)。"
+msgid "Applied only when a new window opens with this profile as the startup profile."
+msgstr "このプロファイルを起動時のプロファイルとして新しいウィンドウが開くときにのみ適用されます。"
 
-#: whale/styles/whalestylessettingspage.cpp:220
+#: whale/styles/whalestylessettingspage.cpp:245
+#, kde-format
+msgctxt "@info:tooltip"
+msgid "Not applied in the current settings (only with a common display style for all folders)."
+msgstr "現在の設定では適用されません (すべてのフォルダに共通の表示スタイルを使う場合のみ)。"
+
+#: whale/styles/whalestylessettingspage.cpp:255
 #, kde-format
 msgctxt "@item:intext style element"
 msgid "From a newer version of Orcinus"
 msgstr "新しいバージョンの Orcinus から"
 
-#: whale/styles/whalestylessettingspage.cpp:278
+#: whale/styles/whalestylessettingspage.cpp:313
 #, kde-format
 msgctxt "@item name of a new profile"
 msgid "New Profile"
 msgstr "新しいプロファイル"
 
-#: whale/styles/whalestylessettingspage.cpp:280
+#: whale/styles/whalestylessettingspage.cpp:315
 #, kde-format
 msgctxt "@item name of a new profile, %1 a number"
 msgid "New Profile %1"
 msgstr "新しいプロファイル %1"
 
-#: whale/styles/whalestylessettingspage.cpp:367
+#: whale/styles/whalestylessettingspage.cpp:407
 #, kde-format
 msgctxt "@info"
 msgid "The shortcut %1 is already used by \"%2\"."
 msgstr "ショートカット %1 はすでに「%2」で使われています。"
 
-#: whale/styles/whalestylessettingspage.cpp:368
+#: whale/styles/whalestylessettingspage.cpp:408
 #, kde-format
 msgctxt "@title:window"
 msgid "Shortcut in Use"
@@ -5023,8 +4792,7 @@ msgctxt "@action:inmenu"
 msgid "Hide File View Toolbars"
 msgstr "ファイルビューのツールバーを隠す"
 
-#: whale/toolbars/whalelocationbar.cpp:152
-#: whale/toolbars/whaletoolbarconfigurator.cpp:124
+#: whale/toolbars/whalelocationbar.cpp:152 whale/toolbars/whaletoolbarconfigurator.cpp:124
 #, kde-format
 msgctxt "@action:intoolbar"
 msgid "Location Bar"
@@ -5039,13 +4807,8 @@ msgstr "ファイルビューのツールバーを表示"
 #: whale/toolbars/whaletoolbarmanager.cpp:68
 #, kde-format
 msgctxt "@info:whatsthis"
-msgid ""
-"This shows or hides the toolbars at the top of the file views, in all views, "
-"tabs and windows. They can be configured in Configure Toolbars also while "
-"they are hidden."
-msgstr ""
-"すべてのビュー、タブ、ウィンドウで、ファイルビューの上部にあるツールバーを表"
-"示または非表示にします。非表示のときでも「ツールバーを設定」で設定できます。"
+msgid "This shows or hides the toolbars at the top of the file views, in all views, tabs and windows. They can be configured in Configure Toolbars also while they are hidden."
+msgstr "すべてのビュー、タブ、ウィンドウで、ファイルビューの上部にあるツールバーを表示または非表示にします。非表示のときでも「ツールバーを設定」で設定できます。"
 
 #. i18n: file: src/whale/toolbars/whalefileviewtoolbarui.rc
 #: (rc, kcfg or ui file)
@@ -5087,12 +4850,8 @@ msgstr "ミュート"
 #: whale/viewer/whaleviewersettingspage.cpp:56
 #, kde-format
 msgctxt "@info"
-msgid ""
-"Orcinus shows these file types in its own viewer when they are opened, "
-"instead of opening their application:"
-msgstr ""
-"Orcinus は、これらのファイルタイプを開いたときに、そのアプリケーションではな"
-"く独自のビューアで表示します:"
+msgid "Orcinus shows these file types in its own viewer when they are opened, instead of opening their application:"
+msgstr "Orcinus は、これらのファイルタイプを開いたときに、そのアプリケーションではなく独自のビューアで表示します:"
 
 #: whale/viewer/whaleviewersettingspage.cpp:62
 #, kde-format
@@ -5161,31 +4920,32 @@ msgctxt "@title:menu"
 msgid "Orcinus Toolbar"
 msgstr "Orcinus ツールバー"
 
+#. i18n: file: src/settings/dolphin_columnsmodesettings.kcfg
 #. i18n: file: src/settings/dolphin_compactmodesettings.kcfg
 #. i18n: file: src/settings/dolphin_detailsmodesettings.kcfg
 #. i18n: file: src/settings/dolphin_iconsmodesettings.kcfg
 #: (rc, kcfg or ui file)
 #, kde-format
 msgid "Information density"
-msgstr ""
+msgstr "情報の密度"
 
+#. i18n: file: src/settings/dolphin_columnsmodesettings.kcfg
 #. i18n: file: src/settings/dolphin_compactmodesettings.kcfg
 #. i18n: file: src/settings/dolphin_detailsmodesettings.kcfg
 #. i18n: file: src/settings/dolphin_iconsmodesettings.kcfg
 #: (rc, kcfg or ui file)
 #, kde-format
 msgid "Space above and below each item with the custom density, in pixels"
-msgstr ""
+msgstr "カスタム密度での各項目の上下の余白 (ピクセル)"
 
+#. i18n: file: src/settings/dolphin_columnsmodesettings.kcfg
 #. i18n: file: src/settings/dolphin_compactmodesettings.kcfg
 #. i18n: file: src/settings/dolphin_detailsmodesettings.kcfg
 #. i18n: file: src/settings/dolphin_iconsmodesettings.kcfg
 #: (rc, kcfg or ui file)
 #, kde-format
-msgid ""
-"Height of a text line with the custom density, in percent of the font's line "
-"height"
-msgstr ""
+msgid "Height of a text line with the custom density, in percent of the font's line height"
+msgstr "カスタム密度でのテキスト行の高さ (フォントの行の高さに対するパーセント)"
 
 #. i18n: file: src/settings/dolphin_detailsmodesettings.kcfg
 #: (rc, kcfg or ui file)
@@ -5196,38 +4956,41 @@ msgstr "行のどこからでもファイルとフォルダをドラッグする
 #. i18n: file: src/settings/dolphin_generalsettings.kcfg
 #: (rc, kcfg or ui file)
 #, kde-format
-msgid ""
-"Should an externally called folder open in a new tab in an existing Orcinus "
-"instance"
-msgstr ""
-"外部から呼び出されたフォルダを、実行中の Orcinus インスタンスの新しいタブで開"
-"くかどうか"
+msgid "Should an externally called folder open in a new tab in an existing Orcinus instance"
+msgstr "外部から呼び出されたフォルダを、実行中の Orcinus インスタンスの新しいタブで開くかどうか"
 
 #. i18n: file: src/settings/dolphin_generalsettings.kcfg
 #: (rc, kcfg or ui file)
 #, kde-format
-msgid ""
-"Should opening a symbolic link to a folder show the folder at its target path"
-msgstr ""
-"フォルダへのシンボリックリンクを開いたときに、リンク先のパスでフォルダを表示"
-"するかどうか"
+msgid "Should opening a symbolic link to a folder show the folder at its target path"
+msgstr "フォルダへのシンボリックリンクを開いたときに、リンク先のパスでフォルダを表示するかどうか"
 
 #. i18n: file: src/settings/dolphin_generalsettings.kcfg
 #: (rc, kcfg or ui file)
 #, kde-format
-msgid ""
-"Internal config version of Orcinus, mainly used to determine whether an "
-"updated version of Orcinus is running, so as to migrate config entries that "
-"were removed/renamed ...etc"
-msgstr ""
-"Orcinus の内部設定バージョン。主に新しいバージョンの Orcinus が実行されている"
-"かを判断し、削除または名前変更された設定項目を移行するために使われます"
+msgid "Internal config version of Orcinus, mainly used to determine whether an updated version of Orcinus is running, so as to migrate config entries that were removed/renamed ...etc"
+msgstr "Orcinus の内部設定バージョン。主に新しいバージョンの Orcinus が実行されているかを判断し、削除または名前変更された設定項目を移行するために使われます"
 
 #. i18n: file: src/settings/dolphin_generalsettings.kcfg
 #: (rc, kcfg or ui file)
 #, kde-format
 msgid "Whether new windows and tabs open with a split view"
 msgstr "新しいウィンドウとタブを分割ビューで開くかどうか"
+
+#, kde-kuit-format
+#~ msgctxt "@info:whatsthis"
+#~ msgid "This opens a window where you can change a multitude of settings for this application. For an explanation of the various settings, consult the <emphasis>Configuring Dolphin</emphasis> chapter in the upstream <interface>Dolphin Handbook</interface>."
+#~ msgstr "このアプリケーションのさまざまな設定を変更できるウィンドウを開きます。各設定の説明は、オリジナルの <interface>Dolphin ハンドブック</interface>の<emphasis>Dolphin の設定</emphasis>の章を参照してください。"
+
+#, kde-kuit-format
+#~ msgctxt "@info:whatsthis handbook"
+#~ msgid "<para>This opens the upstream Dolphin Handbook on which Orcinus is based. It provides explanations for the file manager's features.</para><para>For more elaborate introductions to these features, <link url='https://userbase.kde.org/Dolphin/File_Management'>click here</link>. This opens the dedicated Dolphin page in the KDE UserBase Wiki.</para>"
+#~ msgstr "<para>Orcinus のもとになっている Dolphin のハンドブックを開きます。ファイルマネージャの機能が説明されています。</para><para>これらの機能のより詳しい紹介は<link url='https://userbase.kde.org/Dolphin/File_Management'>こちら</link>をクリックしてください。KDE UserBase Wiki の Dolphin のページが開きます。</para>"
+
+#, kde-kuit-format
+#~ msgctxt "@info:whatsthis whatsthis button"
+#~ msgid "<para>This is the button that invokes the help feature you are using right now! Click it, then click any component of this application to ask \"What's this?\" about it. The mouse cursor will change appearance if no help is available for a spot.</para><para>There are two other ways to get help: The upstream <link url='help:/dolphin/index.html'>Dolphin Handbook</link> and the <link url='https://userbase.kde.org/Dolphin/File_Management'>KDE UserBase Wiki</link>.</para><para>The \"What's this?\" help is missing in most other windows so don't get too used to this.</para>"
+#~ msgstr "<para>これは今あなたが使っているヘルプ機能のボタンです！ これをクリックしてから、このアプリケーションの任意の部分をクリックすると「これは何？」と尋ねられます。ヘルプがない場所では、マウスポインタの形が変わります。</para><para>ヘルプを得る方法はほかに二つあります: オリジナルの <link url='help:/dolphin/index.html'>Dolphin ハンドブック</link>と <link url='https://userbase.kde.org/Dolphin/File_Management'>KDE UserBase Wiki</link> です。</para><para>「これは何？」ヘルプはほとんどのほかのウィンドウにはないので、あまり頼りすぎないでください。</para>"
 
 #, kde-format
 #~ msgctxt "@info about dialog tagline, first line"
@@ -5271,15 +5034,8 @@ msgstr "新しいウィンドウとタブを分割ビューで開くかどうか
 
 #, kde-format
 #~ msgctxt "@info:whatsthis"
-#~ msgid ""
-#~ "A style switches the whole look of the window at once: one or two views, "
-#~ "their view modes, toolbars, panels and the status bar. Give a style a "
-#~ "shortcut in <interface>Configure Keyboard Shortcuts</interface>."
-#~ msgstr ""
-#~ "スタイルはウィンドウ全体の外観を一度に切り替えます: 一つまたは二つの"
-#~ "ビュー、その表示モード、ツールバー、パネル、ステータスバー。スタイルの"
-#~ "ショートカットは<interface>キーボードショートカットを設定</interface>で割"
-#~ "り当てます。"
+#~ msgid "A style switches the whole look of the window at once: one or two views, their view modes, toolbars, panels and the status bar. Give a style a shortcut in <interface>Configure Keyboard Shortcuts</interface>."
+#~ msgstr "スタイルはウィンドウ全体の外観を一度に切り替えます: 一つまたは二つのビュー、その表示モード、ツールバー、パネル、ステータスバー。スタイルのショートカットは<interface>キーボードショートカットを設定</interface>で割り当てます。"
 
 #, kde-format
 #~ msgctxt "@action:inmenu Styles"
@@ -5308,12 +5064,8 @@ msgstr "新しいウィンドウとタブを分割ビューで開くかどうか
 
 #, kde-format
 #~ msgctxt "@info:tooltip"
-#~ msgid ""
-#~ "Apply a style first; this saves the current state of the window as that "
-#~ "style"
-#~ msgstr ""
-#~ "先にスタイルを適用してください。するとウィンドウの現在の状態をそのスタイル"
-#~ "として保存します"
+#~ msgid "Apply a style first; this saves the current state of the window as that style"
+#~ msgstr "先にスタイルを適用してください。するとウィンドウの現在の状態をそのスタイルとして保存します"
 
 #, kde-format
 #~ msgctxt "@info:tooltip"
@@ -5332,12 +5084,8 @@ msgstr "新しいウィンドウとタブを分割ビューで開くかどうか
 
 #, kde-format
 #~ msgctxt "@info"
-#~ msgid ""
-#~ "There is already a style named \"%1\". Replace it with the current state "
-#~ "of the window?"
-#~ msgstr ""
-#~ "「%1」という名前のスタイルはすでにあります。ウィンドウの現在の状態で置き換"
-#~ "えますか？"
+#~ msgid "There is already a style named \"%1\". Replace it with the current state of the window?"
+#~ msgstr "「%1」という名前のスタイルはすでにあります。ウィンドウの現在の状態で置き換えますか？"
 
 #, kde-format
 #~ msgctxt "@title:window"
@@ -5356,16 +5104,13 @@ msgstr "新しいウィンドウとタブを分割ビューで開くかどうか
 
 #, kde-format
 #~ msgctxt "@info:tooltip"
-#~ msgid ""
-#~ "An element without a check mark is left as it is when the style is "
-#~ "applied."
+#~ msgid "An element without a check mark is left as it is when the style is applied."
 #~ msgstr "チェックのない要素は、スタイルを適用してもそのままになります。"
 
 #, kde-format
 #~ msgctxt "@info:tooltip"
 #~ msgid "Apply the style to the window now, as shown here"
-#~ msgstr ""
-#~ "ここに表示されているとおりに、今すぐスタイルをウィンドウに適用します"
+#~ msgstr "ここに表示されているとおりに、今すぐスタイルをウィンドウに適用します"
 
 #, kde-format
 #~ msgctxt "@info"
@@ -5375,26 +5120,17 @@ msgstr "新しいウィンドウとタブを分割ビューで開くかどうか
 #, kde-format
 #~ msgctxt "@info:tooltip"
 #~ msgid "Not part of this style. Capture it again to add it."
-#~ msgstr ""
-#~ "このスタイルに含まれていません。追加するにはもう一度取り込んでください。"
+#~ msgstr "このスタイルに含まれていません。追加するにはもう一度取り込んでください。"
 
 #, kde-format
 #~ msgctxt "@info:tooltip"
-#~ msgid ""
-#~ "Not part of this style, so applied like this. Capture it again to change "
-#~ "it."
-#~ msgstr ""
-#~ "このスタイルに含まれていないため、このように適用されます。変更するにはもう"
-#~ "一度取り込んでください。"
+#~ msgid "Not part of this style, so applied like this. Capture it again to change it."
+#~ msgstr "このスタイルに含まれていないため、このように適用されます。変更するにはもう一度取り込んでください。"
 
 #, kde-format
 #~ msgctxt "@info:tooltip"
-#~ msgid ""
-#~ "Not applied in the current settings (only with one view style for all "
-#~ "folders)."
-#~ msgstr ""
-#~ "現在の設定では適用されません (すべてのフォルダで一つの表示スタイルを使う場"
-#~ "合のみ)。"
+#~ msgid "Not applied in the current settings (only with one view style for all folders)."
+#~ msgstr "現在の設定では適用されません (すべてのフォルダで一つの表示スタイルを使う場合のみ)。"
 
 #, kde-format
 #~ msgctxt "@item name of a new style"
