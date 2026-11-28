@@ -70,4 +70,4 @@ Description: file manager based on KDE Dolphin
  Orcinus is installed next to Dolphin and does not share configuration with
  it; installing it does not change the default file manager.
  .
- This is an alpha release.
+ This is a beta release.
