@@ -786,7 +786,7 @@ QColor KStandardItemListWidget::nameTextColor() const
     return m_nameTextColor;
 }
 
-void KStandardItemListWidget::setOverlays(QHash<Qt::Corner, QString> &overlays)
+void KStandardItemListWidget::setOverlays(const QHash<Qt::Corner, QString> &overlays)
 {
     if (overlays == m_overlays) {
         return;

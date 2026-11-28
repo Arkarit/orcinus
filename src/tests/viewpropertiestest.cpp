@@ -67,11 +67,11 @@ private Q_SLOTS:
     void testSymlinkSharesProperties();
 
 private:
-    bool m_globalViewProps;
+    bool m_globalViewProps = false;
     /** Puts back the global style of both views when the test is done with it. */
     static QScopeGuard<std::function<void()>> keepGlobalStyles();
 
-    TestDir *m_testDir;
+    TestDir *m_testDir = nullptr;
     // These tests write to the downloads folder, which is read from the home directory, so they are
     // given a home directory of their own rather than the one of whoever runs them. It sits in that
     // one, so that the tests keep the file system they would have run on.

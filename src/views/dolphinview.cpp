@@ -1706,8 +1706,8 @@ void DolphinView::slotHeaderContextMenuRequested(const QPointF &pos)
 {
     PropertiesForChange props(this);
 
-    QPointer<QMenu> menu = new QMenu(this);
-    QMenu *const rawMenu = menu;
+    QMenu *const rawMenu = new QMenu(this);
+    QPointer<QMenu> menu = rawMenu;
     rawMenu->setToolTipsVisible(true);
 
     KItemListView *view = m_container->controller()->view();

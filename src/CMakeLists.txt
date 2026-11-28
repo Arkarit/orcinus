@@ -571,9 +571,17 @@ ecm_add_app_icon(dolphin
 install(FILES icons/org.kde.dolphin.svg
         DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps
         RENAME ${WHALE_APP_ID}.svg)
+# Whale: upstream's settings page icons under Orcinus names, so they never collide with Dolphin's.
+install(FILES icons/dolphin-settings-interface.svg
+        DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/categories
+        RENAME orcinus-settings-interface.svg)
+install(FILES icons/dolphin-settings-view.svg
+        DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/categories
+        RENAME orcinus-settings-view.svg)
 
 if(WHALE_INSTALL_DOLPHIN_EXTRAS)
     install(FILES icons/org.kde.dolphin.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/apps)
+    install(FILES icons/dolphin-settings-interface.svg icons/dolphin-settings-view.svg DESTINATION ${KDE_INSTALL_ICONDIR}/hicolor/scalable/categories)
 endif()
 
 target_link_libraries(dolphin

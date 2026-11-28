@@ -183,7 +183,7 @@ protected:
     void setNameTextColor(const QColor &color);
     QColor nameTextColor() const;
 
-    void setOverlays(QHash<Qt::Corner, QString> &overlay);
+    void setOverlays(const QHash<Qt::Corner, QString> &overlay);
     QHash<Qt::Corner, QString> overlays() const;
 
     /**
