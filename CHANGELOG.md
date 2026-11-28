@@ -11,8 +11,35 @@ changes that come from Dolphin itself are not listed here. Versions follow
 
 ## Unreleased
 
+The first beta of 1.0. From 1.0 on, settings and action names stay stable (renames only with
+a migration); the view plugin API stays internal.
+
+### AI support
+
+- An *AI Assistant* panel that talks to an AI agent running on your computer (Claude Code,
+  Codex, OpenCode or any other agent that speaks the Agent Client Protocol). The agent sees the
+  folder and selection of the active view, can open folders, select files, run the window's
+  actions and change a set of settings and profiles. Orcinus itself calls no AI service; nothing is set up by default, and a disclaimer
+  explains the risks before the first use.
+- Agents start in their most restrictive mode and ask in the conversation before they do more;
+  optionally they may run single commands as administrator through `pkexec`.
+- Conversations are saved, can be continued, renamed and exported as PDF, Markdown or text.
+  Agents answer in Orcinus' language or one of your choice.
+- Memory: short notes for all folders or one folder that every agent gets; the agent proposes
+  them, or keeps them itself, or you write them with `/remember`.
+- Slash commands of the agent and of Orcinus with completion, the model's context use, tokens
+  and cost, and suggestions to start a conversation with.
+- Local models: Orcinus finds the models of LM Studio and Strata, adds one as an agent in a few
+  clicks, loads it when a conversation needs it and frees the graphics memory afterwards.
+- The *AI Canvas* panel shows what the agent made or found (images, videos, sounds, texts,
+  before/after comparisons) and hosts small tools the agent builds on request (Qt Quick, with an
+  optional Python program). Example tool: *Photo Triage*. A tool's program starts only after you
+  confirm it.
+
 ### Views
 
+- The Columns view (Miller columns) from Dolphin's development version is a fourth view mode,
+  also in profiles; linked views and the built-in viewer work with it.
 - Information density: the space above and below the items (and between the Compact columns)
   per view mode, Normal (Dolphin's), Compact, Very compact or Custom (padding and line height).
   New users start with Compact. Also an element of profiles.
@@ -22,6 +49,36 @@ changes that come from Dolphin itself are not listed here. Versions follow
 - Bar density: Normal (Dolphin's), Compact or Very compact for the toolbars, location bars,
   filter bar and status bar; the two top bars shrink from 94 to 78 or 61 pixels. New users start
   with Compact. Also an element of profiles.
+- The arrows of the split button point the way the view moves: `<<` opens the second view,
+  `>>` closes it.
+
+### Profiles
+
+- A startup profile, applied to every new window, and profiles can remember the window size.
+- Applying a profile hides panels the profile does not know.
+
+### Handbook
+
+- An Orcinus handbook (*Help → Orcinus Handbook*): Dolphin's handbook plus twelve chapters on
+  what Orcinus adds, with screenshots.
+
+### Smaller changes
+
+- *File → Recent Folders* lists the folders visited recently, from all windows.
+- Files copied or moved from FAT, NTFS or exFAT drives lose the executable bit those file systems
+  fake, unless they are programs or scripts.
+- About Orcinus credits Orcinus' authors next to Dolphin's.
+
+### Fixes
+
+- Crashes: when a preview job timed out with KIO before 6.25, when the paste action was updated
+  before the window had a view, when "View License" was opened in the AI disclaimer, and when a
+  Columns view was destroyed.
+- The version control plugin of a repository is no longer used for folders outside it that only
+  share the path prefix.
+- The "View Settings" menu stays a popup of its own window.
+- Viewer: neighbouring images are preloaded within Qt's default memory limit, and a cached image
+  is shown sharp after moving to a screen with another scale.
 
 ## 0.1.0 (2026-11-11)
 
