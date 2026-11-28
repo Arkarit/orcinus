@@ -38,6 +38,16 @@ Run with: meinproc6 - -stylesheet db5-to-db45.xsl - -stdout input.xml
   <!-- DocBook 5 only. -->
   <xsl:template match="@version|@xl:*|@xml:base"/>
 
+  <!-- Each Orcinus chapter is one HTML page: its sections stay on the chapter page instead
+       of getting a page each (they are short, unlike Dolphin's). -->
+  <xsl:template match="db:chapter">
+    <chapter>
+      <xsl:apply-templates select="@*"/>
+      <xsl:processing-instruction name="dbhtml">stop-chunking</xsl:processing-instruction>
+      <xsl:apply-templates select="node()"/>
+    </chapter>
+  </xsl:template>
+
   <!-- External links: DocBook 4.5 has ulink for them. -->
   <xsl:template match="db:link[@xl:href]">
     <ulink url="{@xl:href}">
