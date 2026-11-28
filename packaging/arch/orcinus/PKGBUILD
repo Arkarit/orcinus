@@ -3,6 +3,8 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 pkgname=orcinus
+# _upver = WHALE_VERSION; pkgver is it without the '-' and the dot of a pre-release (1.0.0beta1)
+_upver=0.1.0
 pkgver=0.1.0
 pkgrel=1
 pkgdesc='File manager based on KDE Dolphin (alpha)'
@@ -28,11 +30,11 @@ optdepends=('dolphin-plugins: version control emblems (Git, SVN, ...)'
             'kdegraphics-thumbnailers: thumbnails for PDF and other documents'
             'ffmpegthumbs: video thumbnails'
             'konsole: terminal panel')
-source=("https://github.com/Arkarit/orcinus/releases/download/v${pkgver}/orcinus-${pkgver}.tar.xz")
+source=("https://github.com/Arkarit/orcinus/releases/download/v${_upver}/orcinus-${_upver}.tar.xz")
 sha256sums=('SKIP')
 
 build() {
-  cmake -B build -S "orcinus-${pkgver}" -G Ninja \
+  cmake -B build -S "orcinus-${_upver}" -G Ninja \
     -DCMAKE_INSTALL_PREFIX=/usr \
     -DCMAKE_BUILD_TYPE=None \
     -DBUILD_TESTING=OFF \
@@ -46,5 +48,5 @@ build() {
 
 package() {
   DESTDIR="${pkgdir}" cmake --install build
-  install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}" "orcinus-${pkgver}"/LICENSES/*
+  install -Dm644 -t "${pkgdir}/usr/share/licenses/${pkgname}" "orcinus-${_upver}"/LICENSES/*
 }

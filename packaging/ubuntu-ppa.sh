@@ -15,6 +15,7 @@
 #
 # REF is a release tag (vX.Y.Z) or any commit; a commit that is not the tag of WHALE_VERSION gets
 # the upstream version X.Y.Z~gitYYYYMMDD.HASH, which sorts before the release X.Y.Z.
+# A pre-release WHALE_VERSION X.Y.Z-beta.N becomes X.Y.Z~beta.N, which sorts before X.Y.Z too.
 # Package version: UPSTREAM-0ppaN~SERIES1 (N = $ORCINUS_PPA_REVISION, default 1).
 # Output: $ORCINUS_PACKAGE_ROOT/ubuntu, by default ../build-packages/ubuntu next to the checkout.
 # Changelog identity: $DEBFULLNAME / $DEBEMAIL, otherwise the Maintainer field of debian/control.
@@ -71,9 +72,9 @@ build_source() {
     [ -n "${version}" ] || die "WHALE_VERSION not found in ${ref}"
     tag_commit="$(git -C "${source_dir}" rev-parse --verify -q "v${version}^{commit}" || true)"
     if [ "${tag_commit}" = "${commit}" ]; then
-        upstream="${version}"
+        upstream="${version//-/\~}"
     else
-        upstream="${version}~git$(git -C "${source_dir}" show -s --format=%cd --date=format:%Y%m%d "${commit}").$(git -C "${source_dir}" rev-parse --short=9 "${commit}")"
+        upstream="${version//-/\~}~git$(git -C "${source_dir}" show -s --format=%cd --date=format:%Y%m%d "${commit}").$(git -C "${source_dir}" rev-parse --short=9 "${commit}")"
     fi
     if [ -n "${DEBFULLNAME:-}" ] && [ -n "${DEBEMAIL:-}" ]; then
         maintainer="${DEBFULLNAME} <${DEBEMAIL}>"

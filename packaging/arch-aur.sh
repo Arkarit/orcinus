@@ -44,7 +44,7 @@ test_package() {
     case "${package}" in
     orcinus)
         local version
-        version="$(pkgbuild_value orcinus pkgver)"
+        version="$(pkgbuild_value orcinus _upver)"
         # makepkg uses a source file that is already there instead of downloading it.
         git -C "${source_dir}" archive --format=tar --prefix="orcinus-${version}/" HEAD \
             | xz -T0 -6 > "${work}/recipe/orcinus-${version}.tar.xz"
@@ -96,15 +96,17 @@ test_package() {
 }
 
 set_release() {
-    local tarball="$1" name version sum
+    local tarball="$1" name version pkgver sum
     [ -f "${tarball}" ] || die "no such file: ${tarball}"
     name="$(basename "${tarball}")"
-    [[ "${name}" =~ ^orcinus-([0-9][0-9A-Za-z.]*)\.tar\.xz$ ]] || die "expected orcinus-X.Y.Z.tar.xz, got ${name}"
+    [[ "${name}" =~ ^orcinus-([0-9][0-9A-Za-z.-]*)\.tar\.xz$ ]] || die "expected orcinus-X.Y.Z.tar.xz, got ${name}"
     version="${BASH_REMATCH[1]}"
     sum="$(sha256sum "${tarball}" | cut -d' ' -f1)"
-    sed -i -e "s/^pkgver=.*/pkgver=${version}/" -e "s/^pkgrel=.*/pkgrel=1/" \
+    # pacman sorts 1.0.0beta1 before 1.0.0 (but 1.0.0.beta1 after it), and pkgver has no '-'.
+    pkgver="$(sed 's/-\([a-z]*\)\.\{0,1\}\([0-9]*\)$/\1\2/' <<< "${version}")"
+    sed -i -e "s/^_upver=.*/_upver=${version}/" -e "s/^pkgver=.*/pkgver=${pkgver}/" -e "s/^pkgrel=.*/pkgrel=1/" \
         -e "s/^sha256sums=.*/sha256sums=('${sum}')/" "${here}/arch/orcinus/PKGBUILD"
-    echo "orcinus ${version}, sha256 ${sum}"
+    echo "orcinus ${version} (pkgver ${pkgver}), sha256 ${sum}"
 }
 
 write_srcinfo() {

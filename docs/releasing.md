@@ -31,11 +31,14 @@ Upstream is merged every two to four weeks and always before a release:
 ## Release checklist
 
 1. **Upstream:** merge as above, unless the last merge is less than a week old.
-2. **Strings:** the string freeze applies from the first beta. Run
-   `po-orcinus/update-catalogs.sh`; every catalog must be complete
-   (`msgfmt --statistics po-orcinus/*/orcinus.po`).
+2. **Strings:** run `po-orcinus/update-catalogs.sh`; every catalog must be complete
+   (`msgfmt --statistics po-orcinus/*/orcinus.po`). Betas may still add features and strings;
+   the string freeze applies from the first release candidate.
 3. **Version:** set `WHALE_VERSION` in the top-level `CMakeLists.txt` (semantic versioning:
-   bug fixes raise the patch level, new features the minor version).
+   bug fixes raise the patch level, new features the minor version). Pre-releases are
+   `X.Y.Z-beta.N` and `X.Y.Z-rc.N`, tagged `vX.Y.Z-beta.N`; the packaging scripts derive the
+   versions that sort before `X.Y.Z` (Ubuntu `X.Y.Z~beta.N`, Arch `pkgver=X.Y.ZbetaN`), and the
+   metainfo `<release>` uses the Ubuntu form with `type="development"`.
 4. **Changelog:** move the entries of the release in `CHANGELOG.md` under the new version with
    its date.
 5. **Metainfo:** add a `<release version="…" date="…">` entry with a short description to
@@ -48,7 +51,7 @@ Upstream is merged every two to four weeks and always before a release:
    plus `sha256sum orcinus-X.Y.Z.tar.xz > orcinus-X.Y.Z.tar.xz.sha256`; optionally sign it
    (`gpg --armor --detach-sign`).
 9. **GitHub release:** create it from the tag with the changelog section as text and the tarball,
-   checksum (and signature) attached.
+   checksum (and signature) attached; mark betas and release candidates as pre-releases.
 10. **Packages:** Ubuntu PPA: `packaging/ubuntu-ppa.sh source vX.Y.Z`, `packaging/ubuntu-ppa.sh test`,
     then `packaging/ubuntu-ppa.sh upload ppa:arkarit/orcinus` (signs with debsign, uploads with dput).
     AUR: `packaging/arch-aur.sh release orcinus-X.Y.Z.tar.xz` (pkgver and checksum),

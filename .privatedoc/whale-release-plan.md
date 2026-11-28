@@ -15,6 +15,7 @@ are translated to English as part of RL1 (decision D3).
 | D3 | Language of `.privatedoc/` | **English.** All remaining documents are translated before the repo goes public. |
 | D4 | History rewrite? | **Only for gross findings** in the audit: insults or personal data. Everything else stays in the history. |
 | D5 | Version of the first release? (2026-10-29) | **0.1.0, an alpha.** The user still sees rough edges (startup layout glitch, Styles data and naming, a mass-rename wish) that are no blockers for an alpha but need a decision before beta or 1.0. The B3 stability promises apply from **1.0**; in 0.x settings are still migrated where possible, action names and the plugin API may change. Follow-ups (user decisions 2026-10-29): D1 applies only to the next release, so features may come between releases in 0.x; no beta, but a release candidate before 1.0 (RL7); package formats for the alpha see RL5. |
+| D6 | Version after 0.1.0? (2026-11-28) | **1.0.0-beta.1** (user). Replaces D5's "no beta": a beta before the release candidate. Features are still allowed in the beta phase; the string freeze starts with the first release candidate. The Orcinus handbook chapters are translated (German) already for the beta. Tag `v1.0.0-beta.1`, Ubuntu `1.0.0~beta.1`, Arch `pkgver=1.0.0beta1`. |
 
 ## Blockers (handled first, before RL1)
 
