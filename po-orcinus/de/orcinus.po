@@ -3317,7 +3317,7 @@ msgstr "Administratorrechte"
 #, kde-format
 msgctxt "@option:check"
 msgid "Let agents ask for administrator rights"
-msgstr "Agenten dürfen Administratorrechte anfordern"
+msgstr "Agenten dürfen nach Administratorrechten fragen"
 
 #: whale/ai/whaleaisettingspage.cpp:189
 #, kde-format

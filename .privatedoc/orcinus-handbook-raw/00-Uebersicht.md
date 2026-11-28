@@ -69,3 +69,7 @@ Several Orcinus strings are not translated in `po-orcinus/de/orcinus.po` yet. Th
 
 The English chapters are converted to `doc/orcinus/*.adoc` (one file per chapter, explicit chapter and section IDs, cross-references as xrefs, the profile table as a variable list); the screenshots are copied to `doc/orcinus/`. Edit the `.adoc` files from now on; the Markdown files here stay the German review base.
 
+
+## German AsciiDoc (2026-11-28)
+
+The German chapters are now `doc/orcinus/de/*.adoc` (same names and IDs as the English ones, checked by the test `whale_handbook_translation_de`). From now on edit both `.adoc` versions; the Markdown files here are history. `KI-Agenten-einrichten.md` was not reviewed by the user before the conversion.

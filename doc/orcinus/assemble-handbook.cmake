@@ -5,7 +5,7 @@
 # Assembles the Orcinus handbook (.privatedoc/handbook-plan.md), run with cmake -P:
 #
 #   -DMEINPROC=<meinproc6> -DXSL=<db5-to-db45.xsl> -DPARTS5=<Asciidoctor's DocBook 5 output>
-#   -DPARTS=<converted parts, written> -DFRAME=<index.docbook.in> -DDOLPHIN=<doc/index.docbook>
+#   -DPARTS=<converted parts, written> -DFRAME=<index.docbook.in> -DDOLPHIN=<doc/index.docbook or a translation of it>
 #   -DOUTPUT=<assembled index.docbook, written> -DVERSION=<Orcinus version>
 #
 # 1. Converts Orcinus' parts from DocBook 5 into KDE's DocBook 4.5 dialect (XSLT via meinproc6).
@@ -21,6 +21,7 @@
 #   <!-- orcinus:dolphin-chapters [except ID…] --> all Dolphin chapters in their order
 #   <!-- orcinus:dolphin-sect1 ID -->            a Dolphin section
 #   <!-- orcinus:dolphin-authors -->             the <author>s of Dolphin's handbook
+#   <!-- orcinus:dolphin-othercredits -->        the <othercredit>s (translators) of Dolphin's handbook
 #   <!-- orcinus:dolphin-copyright -->           the <copyright>s of Dolphin's handbook
 # @WHALE_VERSION@ and @WHALE_HANDBOOK_DATE@ in the frame are replaced as well.
 #
@@ -44,6 +45,8 @@ endif()
 
 file(READ "${PARTS}" parts)
 file(READ "${DOLPHIN}" dolphin)
+# KDE's translated handbooks break end tags across lines ("</othercredit" + newline + ">").
+string(REGEX REPLACE "</([A-Za-z]+)[ \t\r\n]+>" "</\\1>" dolphin "${dolphin}")
 file(READ "${FRAME}" frame)
 
 # All elements <tag …>…</tag> of `content` (whose start tag begins with `start`), as a list of
@@ -170,6 +173,8 @@ while(TRUE)
         endforeach()
     elseif(command STREQUAL "dolphin-authors")
         all_elements("${dolphin_bookinfo}" author "<author>" text)
+    elseif(command STREQUAL "dolphin-othercredits")
+        all_elements("${dolphin_bookinfo}" othercredit "<othercredit" text)
     elseif(command STREQUAL "dolphin-copyright")
         all_elements("${dolphin_bookinfo}" copyright "<copyright>" text)
     else()

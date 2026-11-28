@@ -1,0 +1,35 @@
+// SPDX-FileCopyrightText: 2026 Orcinus contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// German translation of ../orcinus.adoc: Orcinus' own chapters of the German handbook. Every
+// file here translates the file of the same name one folder up and keeps its IDs, cross-
+// references and images (checked by the test whale_handbook_translations). The German raw
+// drafts are in .privatedoc/orcinus-handbook-raw/. See .privatedoc/handbook-plan.md.
+= Das Handbuch zu Orcinus
+:doctype: book
+:idprefix:
+:idseparator: -
+
+include::introduction.adoc[]
+
+include::orcinus-and-dolphin.adoc[]
+
+include::toolbars.adoc[]
+
+include::split-view.adoc[]
+
+include::views.adoc[]
+
+include::treemap.adoc[]
+
+include::profiles.adoc[]
+
+include::viewer.adoc[]
+
+include::name-highlighting.adoc[]
+
+include::ai-support.adoc[]
+
+include::ai-agents.adoc[]
+
+include::little-things.adoc[]

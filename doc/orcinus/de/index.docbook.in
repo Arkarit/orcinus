@@ -1,0 +1,98 @@
+<?xml version="1.0" ?>
+<!DOCTYPE book PUBLIC "-//KDE//DTD DocBook XML V4.5-Based Variant V1.1//EN" "dtd/kdedbx45.dtd" [
+  <!ENTITY % addindex "IGNORE">
+  <!ENTITY % German "INCLUDE"><!-- change language only here -->
+]>
+<!--
+SPDX-FileCopyrightText: 2026 Orcinus contributors
+SPDX-License-Identifier: GPL-2.0-or-later
+
+German frame of the Orcinus handbook: the same as ../index.docbook.in, with German texts.
+Orcinus' chapters come from de/orcinus.adoc, Dolphin's from KDE's German translation of
+Dolphin's handbook (po/de/docs/dolphin/index.docbook). Keep the markers in step with the
+English frame.
+-->
+
+<book id="orcinus" lang="&language;">
+
+<bookinfo>
+<title>Das Handbuch zu Orcinus</title>
+
+<authorgroup>
+<author>
+<firstname>Heiko</firstname>
+<surname>Achilles</surname>
+<othername>Arkarit</othername>
+</author>
+<!-- The authors of Dolphin's handbook, whose chapters this book contains. -->
+<!-- orcinus:dolphin-authors -->
+<!-- The translators of Dolphin's handbook. -->
+<!-- orcinus:dolphin-othercredits -->
+</authorgroup>
+
+<copyright>
+<year>2026</year>
+<holder>Orcinus contributors</holder>
+</copyright>
+<!-- orcinus:dolphin-copyright -->
+
+<legalnotice>&FDLNotice;</legalnotice>
+
+<date>@WHALE_HANDBOOK_DATE@</date>
+<releaseinfo>Orcinus @WHALE_VERSION@</releaseinfo>
+
+<abstract>
+<para>
+Orcinus ist ein Dateimanager für Power-User auf der Grundlage von &dolphin;. Dieses Handbuch
+beschreibt die eigenen Funktionen von Orcinus und enthält das Handbuch zu &dolphin;.
+</para>
+</abstract>
+
+<keywordset>
+<keyword>Orcinus</keyword>
+<keyword>Dolphin</keyword>
+<keyword>Dateiverwaltung</keyword>
+<keyword>KDE</keyword>
+</keywordset>
+</bookinfo>
+
+<!-- orcinus:chapter orcinus-introduction -->
+
+<!-- orcinus:dolphin-chapters except credits -->
+
+<!-- orcinus:chapter orcinus-and-dolphin -->
+
+<!-- orcinus:chapter orcinus-toolbars -->
+
+<!-- orcinus:chapter orcinus-split-view -->
+
+<!-- orcinus:chapter orcinus-views -->
+
+<!-- orcinus:chapter orcinus-treemap -->
+
+<!-- orcinus:chapter orcinus-profiles -->
+
+<!-- orcinus:chapter orcinus-viewer -->
+
+<!-- orcinus:chapter orcinus-name-highlighting -->
+
+<!-- orcinus:chapter orcinus-ai-support -->
+
+<!-- orcinus:chapter orcinus-ai-agents -->
+
+<!-- orcinus:chapter orcinus-little-things -->
+
+<chapter id="credits">
+<title>Danksagungen und Lizenz</title>
+
+<para>
+Orcinus
+</para>
+<para>
+Copyright für das Programm 2026 Orcinus contributors. Orcinus beruht auf &dolphin;.
+</para>
+
+<!-- orcinus:dolphin-chapter-body credits -->
+</chapter>
+
+</book>

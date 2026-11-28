@@ -1,0 +1,53 @@
+// SPDX-FileCopyrightText: 2026 Orcinus contributors
+// SPDX-License-Identifier: GPL-2.0-or-later
+//
+// German translation of ../name-highlighting.adoc (source: .privatedoc/orcinus-handbook-raw/Dateinamen-Hervorhebung.md).
+// Keep IDs, cross-references and images in step with the English file.
+
+[#orcinus-name-highlighting]
+== Dateinamen hervorheben
+
+[#highlighting-intro]
+=== Bunt ist das neue Übersichtlich
+
+Wer viel im Terminal arbeitet, kennt das farbige `+ls+`: Programme grün, Verknüpfungen türkis, Archive rot. Nach ein paar Tagen liest Du die Farben, ohne nachzudenken. Ein grüner Name? Ausführbar. Kursiv? Eine Verknüpfung.
+
+Orcinus kann das auch. Unter _Ansicht → Hervorhebung → Dateinamen_ färbst Du Dateinamen ein, machst sie *fett* oder _kursiv_, und zwar nach Regeln, die Du selbst bestimmst. Für neue Benutzer ist die Hervorhebung bereits eingeschaltet.
+
+.Hervorgehobene Dateinamen: Skripte, Verknüpfungen und Mediendateien
+image::orcinus-name-highlighting.png["Hervorgehobene Dateinamen: Skripte, Verknüpfungen und Mediendateien"]
+
+[#highlighting-rules]
+=== Regeln
+
+Eine Regel trifft zu auf
+
+* *Ausführbare Dateien*,
+* *Symbolische Verknüpfungen*,
+* bestimmte *MIME-Typen*, z. B. `+image/*+` oder `+text/x-python+`,
+* oder *Dateinamenmuster*, z. B. `+*.bak+` oder `+Makefile+` (ohne Beachtung der Groß-/Kleinschreibung, außer Du willst es anders).
+
+Jede Regel gilt für Dateien, Ordner oder beides und legt Textfarbe, Fett und Kursiv fest. Jedes davon kannst Du auch auf _Unverändert_ lassen.
+
+.Eine Regel bearbeiten
+image::orcinus-name-highlighting-rule.png["Eine Regel bearbeiten"]
+
+[#highlighting-who-wins]
+==== Wer gewinnt?
+
+Die Regeln werden von oben nach unten abgearbeitet. *Für Farbe, Fett und Kursiv gewinnt jeweils die erste Regel, die es festlegt.* Eine Regel weiter oben, die nur „fett“ sagt, und eine darunter, die „rot“ sagt, ergeben also zusammen einen fetten roten Namen. Mit _Nach oben_ und _Nach unten_ bringst Du die Regeln in die richtige Reihenfolge.
+
+[#highlighting-colors]
+==== Farben
+
+Farben kannst Du *aus dem Farbschema* nehmen oder *frei wählen*. Farben aus dem Farbschema passen sich hellen und dunklen Schemata an, Du musst also nach einem Wechsel auf ein dunkles Schema nichts nachjustieren. Frei gewählte Farben hält Orcinus lesbar, auch wenn Du Dich in einer schwachen Minute für Hellgelb auf Weiß entscheidest.
+
+[#highlighting-executable]
+==== Was heißt eigentlich „ausführbar“?
+
+„Ausführbar“ bedeutet: Die Datei hat das Ausführbar-Bit auf einem Dateisystem, auf dem das etwas bedeutet. Auf FAT, exFAT und NTFS wird es ignoriert. Dort ist wegen der Einhänge-Optionen nämlich gern mal _alles_ ausführbar, und Dein USB-Stick würde aussehen wie ein Weihnachtsbaum. Außerdem zählen `+.exe+`-Dateien als ausführbar.
+
+[#highlighting-defaults]
+=== Die mitgelieferten Regeln
+
+Ab Werk gibt es Regeln für ausführbare Dateien, symbolische Verknüpfungen (kursiv, wie in Dolphin) und Mediendateien. Hast Du Dich beim Herumspielen verrannt, holt _Voreinstellungen_ sie zurück.

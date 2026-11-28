@@ -104,3 +104,14 @@ C. **Assembled book: works.** Orcinus intro, Dolphin chapters, an Orcinus chapte
     the pages in the browser (style sheets copied next to them, `browser-html.cmake`).
 - HB3 HTML for the website.
 - HB4 Translations (po4a for the AsciiDoc parts; Dolphin's parts from `po/<lang>/docs/dolphin`).
+  - Done for German (2026-11-28, for 1.0.0-beta.1, decision D6): no po4a (not installed, and
+    German is the original text anyway). `doc/orcinus/de/` holds translated AsciiDoc files of
+    the same names and IDs plus a German frame `de/index.docbook.in`; Dolphin's chapters come
+    from KDE's `po/de/docs/dolphin/index.docbook` (its split end tags are normalized in
+    `assemble-handbook.cmake`, translators via the marker `dolphin-othercredits`). CMake
+    function `whale_add_handbook()` builds each language (`WHALE_HANDBOOK_TRANSLATIONS`),
+    installs to `share/doc/HTML/<lang>/orcinus` with only KDE's translated Dolphin images
+    (KHelpCenter falls back to `en/` for the rest, as for Dolphin itself). Test
+    `whale_handbook_translation_de` (`check-translations.cmake`) fails when IDs, xrefs,
+    images or files of a translation differ from the English ones. Preview:
+    `./show-handbook.sh de`. Screenshots stay English for now. Further languages: po4a.
