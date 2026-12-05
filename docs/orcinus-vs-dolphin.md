@@ -139,10 +139,15 @@ A typical use: the Cushion Treemap on the left, the file list on the right.
 ### 4.1 View plugins
 
 Besides Icons, Compact, Details and Columns (4.7), Orcinus can show a folder with other views
-provided by plugins. Orcinus 0.1 comes with one, the Cushion Treemap. All views are listed together in
+provided by plugins. Orcinus comes with one, the Cushion Treemap. All views are listed together in
 the View menu and in the view mode button of the file view toolbar; with more than five,
 they move into a *View Modes* submenu. Options a view does not support stay visible but
 disabled.
+
+> **Note:** The view plugin API (`liborcinusviewapi`) is internal for now. Orcinus installs no
+> headers for it and does not keep it stable, so there are no third-party view plugins and no
+> place to get them from. New views come with Orcinus releases. Third-party plugins may become
+> possible once the API has settled.
 
 The view chosen for a location is remembered for that location only (not for its
 subfolders), and in the history and the session. The display style saved for the folder is
