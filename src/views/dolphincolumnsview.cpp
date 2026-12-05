@@ -60,20 +60,18 @@ DolphinColumnsView::DolphinColumnsView(const QUrl &url, QWidget *parent, std::op
 
 DolphinColumnsView::~DolphinColumnsView()
 {
-    // The columns are deleted with the widgets, after this view's own members: their dir listers
-    // still signal when they stop, and the slots would read the destroyed view.
-    for (DolphinColumnPane *pane : std::as_const(m_columns)) {
-        disconnectPane(pane);
-    }
-    // The models of the columns are deleted with them.
-    setBaseModel(m_baseModel);
-}
+    // First release the active column.
+    connectActivePane(nullptr);
 
-void DolphinColumnsView::disconnectPane(DolphinColumnPane *pane)
-{
-    disconnect(pane, nullptr, this, nullptr);
-    disconnect(pane->controller(), nullptr, this, nullptr);
-    disconnect(pane->model(), nullptr, this, nullptr);
+    // Second take the columns out for the event filter.
+    m_pendingAutoSelect = nullptr;
+    const QList<DolphinColumnPane *> columns = std::exchange(m_columns, {});
+
+    // Third disconnect and destroy them.
+    for (DolphinColumnPane *pane : columns) {
+        disconnect(pane, nullptr, this, nullptr);
+        delete pane;
+    }
 }
 
 void DolphinColumnsView::initColumnsUi()
@@ -192,28 +190,28 @@ int DolphinColumnsView::horizontalScrollBarHeight() const
 int DolphinColumnsView::verticalScrollBarWidth() const
 {
     // Each column has its own scroll bar. This is the room from the right edge, or the left edge
-    // in a right-to-left layout, to the far side of the scroll bar of the column nearest to it.
+    // in a right-to-left layout, to the far side of the scroll bar of the last column on screen,
+    // which is the column at that edge.
     if (!m_scrollArea || m_scrollArea->isHidden()) {
         return DolphinView::verticalScrollBarWidth();
     }
     const QWidget *viewport = m_scrollArea->viewport();
-    const bool rightToLeft = layoutDirection() == Qt::RightToLeft;
-    int room = -1;
-    for (DolphinColumnPane *pane : std::as_const(m_columns)) {
+    for (auto it = m_columns.crbegin(); it != m_columns.crend(); ++it) {
+        const DolphinColumnPane *pane = *it;
+        if (QRect(pane->mapTo(viewport, QPoint(0, 0)), pane->size()).intersected(viewport->rect()).isEmpty()) {
+            continue;
+        }
         const QScrollBar *scrollBar = pane->container()->verticalScrollBar();
         if (!scrollBar->isVisible()) {
-            continue;
+            return 0;
         }
         const QRect shownRect = QRect(scrollBar->mapTo(viewport, QPoint(0, 0)), scrollBar->size()).intersected(viewport->rect());
         if (shownRect.isEmpty()) {
-            continue;
+            return 0;
         }
-        const int roomToEdge = rightToLeft ? shownRect.right() + 1 : viewport->width() - shownRect.left();
-        if (room < 0 || roomToEdge < room) {
-            room = roomToEdge;
-        }
+        return layoutDirection() == Qt::RightToLeft ? shownRect.right() + 1 : viewport->width() - shownRect.left();
     }
-    return qMax(0, room);
+    return 0;
 }
 
 void DolphinColumnsView::setStatusBarOffset(int offset)
@@ -460,7 +458,7 @@ void DolphinColumnsView::slotFileActivated(const KFileItem &item)
 void DolphinColumnsView::slotPaneItemsInserted()
 {
     for (DolphinColumnPane *pane : std::as_const(m_columns)) {
-        if (pane->model() == sender()) {
+        if (pane == sender()) {
             // Not a selection by the user, so it must not navigate.
             QScopedValueRollback<bool> navigationGuard(m_blockNavigation, true);
             pane->reapplyActiveChildMark();
@@ -814,7 +812,7 @@ void DolphinColumnsView::popAfter(int columnIndex)
             m_pendingAutoSelect = nullptr;
         }
         pane->setParent(nullptr);
-        disconnectPane(pane);
+        disconnect(pane, nullptr, this, nullptr);
         KItemListController::deleteLaterAfterDrag(pane, pane->controller());
     }
 
@@ -865,39 +863,39 @@ DolphinColumnPane *DolphinColumnsView::insertPane(int index, const QUrl &dirUrl)
     auto showsTheViewUrl = [this, pane]() {
         return pane->dirUrl().matches(url(), QUrl::StripTrailingSlash);
     };
-    connect(model, &KFileItemModel::directoryLoadingStarted, this, [this, showsTheViewUrl]() {
+    connect(pane, &DolphinColumnPane::directoryLoadingStarted, this, [this, showsTheViewUrl]() {
         if (showsTheViewUrl()) {
             Q_EMIT directoryLoadingStarted();
         }
     });
-    connect(model, &KFileItemModel::directoryLoadingCanceled, this, [this, showsTheViewUrl]() {
+    connect(pane, &DolphinColumnPane::directoryLoadingCanceled, this, [this, showsTheViewUrl]() {
         if (showsTheViewUrl()) {
             Q_EMIT directoryLoadingCanceled();
         }
     });
-    connect(model, &KFileItemModel::directoryLoadingProgress, this, [this, showsTheViewUrl](int percent) {
+    connect(pane, &DolphinColumnPane::directoryLoadingProgress, this, [this, showsTheViewUrl](int percent) {
         if (showsTheViewUrl()) {
             Q_EMIT directoryLoadingProgress(percent);
         }
     });
     // A folder that cannot be listed, such as a mount point of a share that is not mounted, would
     // otherwise show as an empty column.
-    connect(model, &KFileItemModel::errorMessage, this, [this, showsTheViewUrl](const QString &message, int kioErrorCode) {
+    connect(pane, &DolphinColumnPane::listingErrorMessage, this, [this, showsTheViewUrl](const QString &message, int kioErrorCode) {
         if (showsTheViewUrl()) {
             Q_EMIT errorMessage(message, kioErrorCode);
         }
     });
-    connect(model, &KFileItemModel::urlIsFileError, this, [this, showsTheViewUrl](const QUrl &fileUrl) {
+    connect(pane, &DolphinColumnPane::urlIsFileError, this, [this, showsTheViewUrl](const QUrl &fileUrl) {
         if (showsTheViewUrl()) {
             Q_EMIT urlIsFileError(fileUrl);
         }
     });
-    connect(model, &KFileItemModel::currentDirectoryRemoved, this, [this, showsTheViewUrl]() {
+    connect(pane, &DolphinColumnPane::currentDirectoryRemoved, this, [this, showsTheViewUrl]() {
         if (showsTheViewUrl()) {
             Q_EMIT currentDirectoryRemoved();
         }
     });
-    connect(model, &KFileItemModel::directoryRedirection, this, [this](const QUrl &oldUrl, const QUrl &newUrl) {
+    connect(pane, &DolphinColumnPane::directoryRedirection, this, [this](const QUrl &oldUrl, const QUrl &newUrl) {
         if (oldUrl.matches(url(), QUrl::StripTrailingSlash)) {
             updateUrl(newUrl);
             Q_EMIT redirection(oldUrl, newUrl);
@@ -915,22 +913,8 @@ DolphinColumnPane *DolphinColumnsView::insertPane(int index, const QUrl &dirUrl)
         closeColumnsAfter(m_columns.indexOf(pane));
     });
     connect(pane, &DolphinColumnPane::directoryLoadingCompleted, this, &DolphinColumnsView::slotPaneLoadingCompleted);
-    connect(model, &KFileItemModel::itemsInserted, this, &DolphinColumnsView::slotPaneItemsInserted);
-
-    // A rename arrives as a "text" change from KIO, or as a remove and an insert from disk.
-    // A closed column still lists until it is deleted.
-    const auto refitForPane = [this, pane]() {
-        if (m_columns.contains(pane)) {
-            refitColumnsToContent();
-        }
-    };
-    connect(model, &KFileItemModel::itemsInserted, this, refitForPane);
-    connect(model, &KFileItemModel::itemsRemoved, this, refitForPane);
-    connect(model, &KFileItemModel::itemsChanged, this, [refitForPane](const KItemRangeList &, const QSet<QByteArray> &changedRoles) {
-        if (changedRoles.contains("text")) {
-            refitForPane();
-        }
-    });
+    connect(pane, &DolphinColumnPane::itemsInserted, this, &DolphinColumnsView::slotPaneItemsInserted);
+    connect(pane, &DolphinColumnPane::namesChanged, this, &DolphinColumnsView::refitColumnsToContent);
 
     connect(pane, &DolphinColumnPane::infoMessage, this, &DolphinView::infoMessage);
     connect(pane, &DolphinColumnPane::errorMessage, this, [this](const QString &msg) {
@@ -952,8 +936,7 @@ DolphinColumnPane *DolphinColumnsView::insertPane(int index, const QUrl &dirUrl)
         }
     }
 
-    auto controller = pane->controller();
-    connect(controller, &KItemListController::itemDropEvent, this, [this, pane](int index, QGraphicsSceneDragDropEvent *event) {
+    connect(pane, &DolphinColumnPane::itemDropEvent, this, [this, pane](int index, QGraphicsSceneDragDropEvent *event) {
         // Dropped into the folder of the last column, which becomes active so that the dropped items are
         // selected in it. A column with columns after it keeps its selection and the folder it shows.
         const int colIndex = m_columns.indexOf(pane);
@@ -965,22 +948,21 @@ DolphinColumnPane *DolphinColumnsView::insertPane(int index, const QUrl &dirUrl)
         handleItemDropEvent(pane->model(), pane->dirUrl(), index, event, !showsAFolder);
     });
 
-    connect(controller, &KItemListController::mouseButtonReleased, this, [this, pane](int itemIndex, Qt::MouseButtons buttons) {
-        Q_UNUSED(buttons) // what is still held, which is nothing after a click
+    connect(pane, &DolphinColumnPane::mouseButtonReleased, this, [this, pane](int itemIndex) {
         handleMouseButtonReleased(pane, itemIndex);
     });
-    connect(controller, &KItemListController::draggingStarted, this, [this]() {
+    connect(pane, &DolphinColumnPane::draggingStarted, this, [this]() {
         m_pressedPane = nullptr;
         m_pressedItemIndex = -1;
     });
-    connect(controller, &KItemListController::mouseButtonPressed, this, [this, pane](int itemIndex, Qt::MouseButtons buttons) {
+    connect(pane, &DolphinColumnPane::mouseButtonPressed, this, [this, pane](int itemIndex, Qt::MouseButtons buttons) {
         handleMouseButtonPressed(pane, itemIndex, buttons);
     });
 
-    connect(controller, &KItemListController::itemHovered, this, [this, pane](int index) {
+    connect(pane, &DolphinColumnPane::itemHovered, this, [this, pane](int index) {
         showHoveredItem(pane->container(), pane->model()->fileItem(index), index);
     });
-    connect(controller, &KItemListController::itemUnhovered, this, &DolphinColumnsView::slotItemUnhovered);
+    connect(pane, &DolphinColumnPane::itemUnhovered, this, &DolphinColumnsView::slotItemUnhovered);
 
     return pane;
 }
@@ -1116,7 +1098,7 @@ void DolphinColumnsView::resizeEvent(QResizeEvent *event)
 void DolphinColumnsView::layoutToTheRightEdge(QList<int> sizes)
 {
     // The same width always gives the same layout, whichever way the view was resized: the last
-    // column ends at the right edge, and the first column shown starts at its left edge.
+    // column ends at the right edge, and the first columns slide out on the left a pixel at a time.
     const int numColumns = m_columns.size();
     if (!m_scrollArea || numColumns == 0 || sizes.size() != numColumns) {
         return;
@@ -1128,27 +1110,8 @@ void DolphinColumnsView::layoutToTheRightEdge(QList<int> sizes)
     };
     const int totalWidth = leftOf(numColumns);
 
-    int scrollValue = qMax(0, totalWidth - viewportWidth);
+    const int scrollValue = qMax(0, totalWidth - viewportWidth);
     int filler = qMax(0, viewportWidth - totalWidth);
-    if (scrollValue > 0) {
-        int firstShown = 0;
-        while (firstShown < numColumns - 1 && leftOf(firstShown) < scrollValue) {
-            ++firstShown;
-        }
-        int room = leftOf(firstShown) - scrollValue;
-        scrollValue = leftOf(firstShown);
-        // The columns shown that elide their names take the room, from the last one.
-        for (int column = numColumns - 1; column >= firstShown && room > 0; --column) {
-            if (!ColumnsModeSettings::self()->dynamicColumnWidth() || m_customColumnWidths.contains(column) || m_columns.at(column)->isWidthPending()) {
-                continue;
-            }
-            const int content = qMin(viewportWidth, m_columns.at(column)->calculateOptimalWidth());
-            const int growth = qMin(room, qMax(0, content - sizes.at(column)));
-            sizes[column] += growth;
-            room -= growth;
-        }
-        filler = room;
-    }
     // A gap narrower than a scrollbar would only show a sliver of the window background.
     if (filler > 0 && filler < style()->pixelMetric(QStyle::PM_ScrollBarExtent, nullptr, this)) {
         sizes[numColumns - 1] += filler;
@@ -1434,8 +1397,16 @@ void DolphinColumnsView::autoSelectFirstItem(int columnIndex)
 
 void DolphinColumnsView::refitColumnsToContent()
 {
-    if (ColumnsModeSettings::self()->dynamicColumnWidth()) {
-        recalculateColumnWidths();
+    if (!ColumnsModeSettings::self()->dynamicColumnWidth()) {
+        return;
+    }
+    // Names that fit the widths the columns have leave the columns and the scroll position as they are.
+    const QList<int> sizes = columnWidths(WidthPolicy::GrowOnly);
+    for (int i = 0; i < sizes.size(); ++i) {
+        if (sizes.at(i) != m_columns.at(i)->appliedWidth()) {
+            applyColumnSizes(sizes);
+            return;
+        }
     }
 }
 

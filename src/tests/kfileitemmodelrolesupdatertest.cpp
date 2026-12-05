@@ -25,10 +25,17 @@
 #endif
 
 #include "kitemviews/private/kdirectorycontentscounterworker.h"
+#include "testenvironment.h"
 
 class KFileItemModelRolesUpdaterTest : public QObject
 {
     Q_OBJECT
+
+public:
+    static void initMain()
+    {
+        TestEnvironment::isolate();
+    }
 
 private Q_SLOTS:
     void testSharesChangedUpdatesOverlays();

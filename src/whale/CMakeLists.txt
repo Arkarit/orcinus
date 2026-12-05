@@ -156,12 +156,10 @@ target_sources(dolphinstatic PRIVATE
 )
 target_include_directories(dolphinstatic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/menubar)
 
-########### Executable scripts in a terminal, part of the application ###############
+########### Executable scripts in a terminal ###############
 
-target_sources(dolphinstatic PRIVATE
-    scripts/whalescriptlauncher.cpp
-)
-target_include_directories(dolphinstatic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/scripts)
+# scripts/whalescriptlauncher.cpp is built into dolphinsettingsshared (src/CMakeLists.txt): the
+# confirmations settings page uses it, and dolphinstatic links that library.
 
 ########### Built-in viewer, part of the application ###############
 

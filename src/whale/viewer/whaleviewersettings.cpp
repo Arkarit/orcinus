@@ -23,14 +23,14 @@ const char VideoAutoplayKey[] = "VideoAutoplay";
 const char VideoSoundKey[] = "VideoSound";
 const char VideoLoopKey[] = "VideoLoop";
 
-KConfigGroup group()
+KConfigGroup configGroup()
 {
     return KConfigGroup(KSharedConfig::openConfig(), GroupName);
 }
 
 void writeBool(const char *key, bool value)
 {
-    KConfigGroup viewerGroup = group();
+    KConfigGroup viewerGroup = configGroup();
     viewerGroup.writeEntry(key, value);
     viewerGroup.sync();
 }
@@ -44,12 +44,12 @@ QStringList mimeTypes()
     if (videoSupported()) {
         defaults.append(QStringLiteral("video/*"));
     }
-    return group().readEntry(MimeTypesKey, defaults);
+    return configGroup().readEntry(MimeTypesKey, defaults);
 }
 
 void setMimeTypes(const QStringList &mimeTypes)
 {
-    KConfigGroup viewerGroup = group();
+    KConfigGroup viewerGroup = configGroup();
     viewerGroup.writeEntry(MimeTypesKey, mimeTypes);
     viewerGroup.sync();
 }
@@ -61,7 +61,7 @@ bool videoSupported()
 
 bool videoAutoplay()
 {
-    return group().readEntry(VideoAutoplayKey, true);
+    return configGroup().readEntry(VideoAutoplayKey, true);
 }
 
 void setVideoAutoplay(bool autoplay)
@@ -71,7 +71,7 @@ void setVideoAutoplay(bool autoplay)
 
 bool videoSound()
 {
-    return group().readEntry(VideoSoundKey, true);
+    return configGroup().readEntry(VideoSoundKey, true);
 }
 
 void setVideoSound(bool sound)
@@ -81,7 +81,7 @@ void setVideoSound(bool sound)
 
 bool videoLoop()
 {
-    return group().readEntry(VideoLoopKey, true);
+    return configGroup().readEntry(VideoLoopKey, true);
 }
 
 void setVideoLoop(bool loop)
@@ -91,49 +91,49 @@ void setVideoLoop(bool loop)
 
 bool wrapAround()
 {
-    return group().readEntry(WrapAroundKey, false);
+    return configGroup().readEntry(WrapAroundKey, false);
 }
 
 void setWrapAround(bool wrapAround)
 {
-    KConfigGroup viewerGroup = group();
+    KConfigGroup viewerGroup = configGroup();
     viewerGroup.writeEntry(WrapAroundKey, wrapAround);
     viewerGroup.sync();
 }
 
 bool upscale()
 {
-    return group().readEntry(UpscaleKey, false);
+    return configGroup().readEntry(UpscaleKey, false);
 }
 
 void setUpscale(bool upscale)
 {
-    KConfigGroup viewerGroup = group();
+    KConfigGroup viewerGroup = configGroup();
     viewerGroup.writeEntry(UpscaleKey, upscale);
     viewerGroup.sync();
 }
 
 bool smoothZoom()
 {
-    return group().readEntry(SmoothZoomKey, false);
+    return configGroup().readEntry(SmoothZoomKey, false);
 }
 
 void setSmoothZoom(bool smoothZoom)
 {
-    KConfigGroup viewerGroup = group();
+    KConfigGroup viewerGroup = configGroup();
     viewerGroup.writeEntry(SmoothZoomKey, smoothZoom);
     viewerGroup.sync();
 }
 
 MultiSelection multiSelection()
 {
-    const QString value = group().readEntry(MultiSelectionKey, QString());
+    const QString value = configGroup().readEntry(MultiSelectionKey, QString());
     return value == QLatin1String("MoveSelection") ? MultiSelection::MoveSelection : MultiSelection::KeepSelection;
 }
 
 void setMultiSelection(MultiSelection multiSelection)
 {
-    KConfigGroup viewerGroup = group();
+    KConfigGroup viewerGroup = configGroup();
     if (multiSelection == MultiSelection::KeepSelection) {
         viewerGroup.deleteEntry(MultiSelectionKey);
     } else {

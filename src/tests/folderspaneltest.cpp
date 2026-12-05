@@ -14,6 +14,7 @@
 #include "kitemviews/kitemlistview.h"
 
 #include "testdir.h"
+#include "testenvironment.h"
 
 #include <KCoreDirLister>
 
@@ -21,7 +22,6 @@
 #include <QFileInfo>
 #include <QScrollBar>
 #include <QSignalSpy>
-#include <QStandardPaths>
 #include <QTest>
 
 // Loading the folders from / down to a deep test folder takes long while many tests run in parallel.
@@ -31,8 +31,14 @@ class FoldersPanelTest : public QObject
 {
     Q_OBJECT
 
+public:
+    static void initMain()
+    {
+        TestEnvironment::isolate();
+    }
+
 private Q_SLOTS:
-    void initTestCase();
+    void cleanup();
     void testCurrentFolderIsSelected();
     void testCurrentFolderNameIsShown();
     void testNameWiderThanThePanelIsShownFromItsStart();
@@ -46,9 +52,10 @@ private:
     static qreal nameStart(const KItemListView *view, const KFileItemModel *model, int index);
 };
 
-void FoldersPanelTest::initTestCase()
+void FoldersPanelTest::cleanup()
 {
-    QStandardPaths::setTestModeEnabled(true);
+    GeneralSettings::self()->setDefaults();
+    FoldersPanelSettings::self()->setDefaults();
 }
 
 qreal FoldersPanelTest::nameEnd(const KItemListView *view, int index)
@@ -86,11 +93,24 @@ QUrl createNestedFolders(TestDir &testDir, const QString &name, int levels)
     return QUrl::fromLocalFile(testDir.path() + QLatin1Char('/') + path);
 }
 
+/** On Windows the way from the home or root folder to the temporary folder
+ * passes the hidden AppData folder, which the tree does not show. */
+void startTheTreeNextTo(const TestDir &testDir)
+{
+    GeneralSettings::setHomeUrl(QFileInfo(testDir.path()).absolutePath());
+    FoldersPanelSettings::setLimitFoldersPanelToHome(true);
+}
+
+QUrl withoutTrailingSlash(const QUrl &url)
+{
+    return url.adjusted(QUrl::StripTrailingSlash);
+}
+
 /** Shows the panel, points it at @p url and hands back the container it has
  * built. */
-KItemListContainer *showPanelAt(FoldersPanel &panel, const QUrl &url)
+KItemListContainer *showPanelAt(FoldersPanel &panel, const QUrl &url, int width = 200)
 {
-    panel.resize(200, 400);
+    panel.resize(width, 400);
     panel.show();
     if (!QTest::qWaitForWindowExposed(&panel)) {
         return nullptr;
@@ -106,6 +126,7 @@ void FoldersPanelTest::testCurrentFolderIsSelected()
     // each of them completes. The panel selects the folder once it is there.
     TestDir testDir;
     const QUrl deepUrl = createNestedFolders(testDir, QStringLiteral("folder"), 8);
+    startTheTreeNextTo(testDir);
 
     FoldersPanel panel;
     KItemListContainer *container = showPanelAt(panel, deepUrl);
@@ -123,6 +144,7 @@ void FoldersPanelTest::testCurrentFolderNameIsShown()
     // scrolls to it.
     TestDir testDir;
     const QUrl deepUrl = createNestedFolders(testDir, QStringLiteral("folder"), 8);
+    startTheTreeNextTo(testDir);
 
     FoldersPanel panel;
     KItemListContainer *container = showPanelAt(panel, deepUrl);
@@ -159,10 +181,12 @@ void FoldersPanelTest::testCurrentFolderNameIsShown()
 void FoldersPanelTest::testNameWiderThanThePanelIsShownFromItsStart()
 {
     TestDir testDir;
-    const QUrl deepUrl = createNestedFolders(testDir, QStringLiteral("a-folder-with-quite-a-long-name"), 5);
+    const QString name = QStringLiteral("a-folder-with-quite-a-long-name");
+    const QUrl deepUrl = createNestedFolders(testDir, name, 5);
+    startTheTreeNextTo(testDir);
 
     FoldersPanel panel;
-    KItemListContainer *container = showPanelAt(panel, deepUrl);
+    KItemListContainer *container = showPanelAt(panel, deepUrl, panel.fontMetrics().horizontalAdvance(name) / 2);
     QVERIFY(container);
     KItemListView *view = container->controller()->view();
     auto *model = static_cast<KFileItemModel *>(container->controller()->model());
@@ -186,6 +210,8 @@ void FoldersPanelTest::testLimitToHomeFollowsTheSettings()
     const QUrl rootUrl = QUrl::fromLocalFile(QDir::rootPath());
     GeneralSettings::setHomeUrl(testDir.path());
     FoldersPanelSettings::setLimitFoldersPanelToHome(true);
+    // On Windows the way from the root folder to the test folder passes the hidden AppData folder.
+    FoldersPanelSettings::setHiddenFilesShown(true);
 
     FoldersPanel panel;
     QSignalSpy folderActivatedSpy(&panel, &FoldersPanel::folderActivated);
@@ -197,7 +223,7 @@ void FoldersPanelTest::testLimitToHomeFollowsTheSettings()
 
     FoldersPanelSettings::setLimitFoldersPanelToHome(false);
     panel.readSettings();
-    QTRY_COMPARE(model->directory(), rootUrl);
+    QTRY_COMPARE(withoutTrailingSlash(model->directory()), withoutTrailingSlash(rootUrl));
     QTRY_VERIFY_WITH_TIMEOUT(model->index(testDir.url()) >= 0, LoadTimeout);
     QTRY_VERIFY_WITH_TIMEOUT(model->index(deepUrl) >= 0, LoadTimeout);
     QTRY_COMPARE(container->controller()->selectionManager()->currentItem(), model->index(deepUrl));
@@ -210,13 +236,10 @@ void FoldersPanelTest::testLimitToHomeFollowsTheSettings()
     // Outside the home folder the tree starts at the root folder, and the view stays where it is.
     const QUrl outsideHomeUrl = QUrl::fromLocalFile(QDir::tempPath());
     panel.setUrl(outsideHomeUrl);
-    QTRY_COMPARE(model->directory(), rootUrl);
+    QTRY_COMPARE(withoutTrailingSlash(model->directory()), withoutTrailingSlash(rootUrl));
     panel.readSettings();
-    QCOMPARE(model->directory(), rootUrl);
+    QCOMPARE(withoutTrailingSlash(model->directory()), withoutTrailingSlash(rootUrl));
     QCOMPARE(folderActivatedSpy.count(), 0);
-
-    GeneralSettings::self()->setDefaults();
-    FoldersPanelSettings::self()->setDefaults();
 }
 
 QTEST_MAIN(FoldersPanelTest)

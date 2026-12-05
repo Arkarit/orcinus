@@ -28,7 +28,11 @@ class DOLPHIN_EXPORT DolphinColumnsView : public DolphinView
 {
     Q_OBJECT
 
-    friend class DolphinColumnsViewTest;
+    friend class DolphinColumnsViewTestBase;
+    friend class DolphinColumnsViewNavigationTest;
+    friend class DolphinColumnsViewSelectionTest;
+    friend class DolphinColumnsViewLayoutTest;
+    friend class DolphinColumnsViewContentTest;
     friend class DolphinViewContainerTest;
     friend class DolphinMainWindowTest;
 
@@ -114,8 +118,6 @@ private:
     /// Creates the column for @p dirUrl and adds it after the last one.
     DolphinColumnPane *appendPane(const QUrl &dirUrl);
     DolphinColumnPane *insertPane(int index, const QUrl &dirUrl);
-    /// Disconnects the column, its controller and its model from the view before the column goes.
-    void disconnectPane(DolphinColumnPane *pane);
     DolphinColumnPane *activePane() const;
 
     void handleKeyLeft(int sourceColumn);
@@ -135,7 +137,7 @@ private:
     void ensureColumnVisible(int index);
     /// Whether the focus is on this view or one of its columns.
     bool hasFocusInside() const;
-    /// Applies @p sizes with the last column at the right edge and the first column shown at its left edge.
+    /// Applies @p sizes with the last column at the right edge, scrolled by the pixel.
     void layoutToTheRightEdge(QList<int> sizes);
     void autoSelectFirstItem(int columnIndex);
     /// Refit may narrow a column, which only a request by the user does.

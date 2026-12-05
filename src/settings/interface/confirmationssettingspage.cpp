@@ -8,6 +8,7 @@
 
 #include "admin/workerintegration.h"
 #include "dolphin_generalsettings.h"
+#include "dolphinconfigsync.h"
 #include "global.h"
 #include "whalescriptlauncher.h"
 
@@ -189,7 +190,7 @@ void ConfirmationsSettingsPage::applySettings()
         scriptExecutionGroup.writeEntry("behaviourOnLaunch", "execute");
         break;
     }
-    kioConfig->sync();
+    Dolphin::syncConfig(*kioConfig);
     // Whale: the terminal is Whale's own; KIO's choice stays for other applications.
     switch (index) {
     case ScriptExecution::ExecuteInTerminal:
@@ -254,7 +255,7 @@ void ConfirmationsSettingsPage::loadSettings()
     // TODO remove long after KF 6.30
     if (!confirmationGroup.hasKey("ConfirmRenameFileType")) {
         confirmationGroup.writeEntry("ConfirmRenameFileType", GeneralSettings::confirmRenameFileType());
-        kioConfig->sync();
+        Dolphin::syncConfig(*kioConfig);
     }
     m_confirmRenameFileType->setChecked(confirmationGroup.readEntry("ConfirmRenameFileType", ConfirmRenameFileType));
     m_confirmHide->setChecked(confirmationGroup.readEntry("ConfirmHide", ConfirmHide));
