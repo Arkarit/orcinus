@@ -6,6 +6,8 @@
 
 #include "whalescriptlauncher.h"
 
+#include "dolphinconfigsync.h"
+
 #include <KAuthorized>
 #include <KConfigGroup>
 #include <KFileItem>
@@ -219,7 +221,7 @@ void setMode(Mode mode)
         group.writeEntry(ModeKey, QStringLiteral("minimizedCloseOnSuccess"));
         break;
     }
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 bool isScript(const KFileItem &item)

@@ -6,6 +6,8 @@
 
 #include "whaleaiagents.h"
 
+#include "dolphinconfigsync.h"
+
 #include <KConfigGroup>
 #include <KLocalizedString>
 #include <KSharedConfig>
@@ -175,7 +177,7 @@ void setAgents(const QList<WhaleAiAgent> &agents)
     if (!ids.contains(group.readEntry(DefaultAgentKey, QString()))) {
         group.deleteEntry(DefaultAgentKey);
     }
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 QString defaultAgentId()
@@ -197,7 +199,7 @@ void setDefaultAgentId(const QString &id)
     } else {
         group.writeEntry(DefaultAgentKey, id);
     }
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 WhaleAiAgent agent(const QString &id)
@@ -280,7 +282,7 @@ void setKnownModes(const QString &id, const WhaleAcpConfigOption &modes)
     agentGroup.writeEntry(ModeIdsKey, ids);
     agentGroup.writeEntry(ModeNamesKey, names);
     agentGroup.writeEntry(ModeDescriptionsKey, descriptions);
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 QList<WhaleAiAgentPreset> presets(const QStringList &searchPaths)
@@ -552,7 +554,7 @@ void setFreeDelaySeconds(const QString &provider, double seconds)
     } else {
         group.writeEntry(QStringLiteral("FreeDelay_") + provider, seconds);
     }
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 int defaultContextLength(const WhaleAiLocalModel &model)
@@ -712,14 +714,14 @@ void setSystemPrompt(const QString &text)
 {
     KConfigGroup group = aiGroup();
     group.writeEntry(SystemPromptKey, text);
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 void setCustomSystemPrompt(bool custom)
 {
     KConfigGroup group = aiGroup();
     group.writeEntry(CustomSystemPromptKey, custom);
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 bool showActions()
@@ -731,7 +733,7 @@ void setShowActions(bool show)
 {
     KConfigGroup group = aiGroup();
     group.writeEntry(ShowActionsKey, show);
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 bool showTimestamps()
@@ -743,7 +745,7 @@ void setShowTimestamps(bool show)
 {
     KConfigGroup group = aiGroup();
     group.writeEntry(ShowTimestampsKey, show);
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 int inputHeight()
@@ -755,7 +757,7 @@ void setInputHeight(int height)
 {
     KConfigGroup group = aiGroup();
     group.writeEntry(InputHeightKey, std::max(0, height));
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 bool saveConversations()
@@ -767,7 +769,7 @@ void setSaveConversations(bool save)
 {
     KConfigGroup group = aiGroup();
     group.writeEntry(SaveConversationsKey, save);
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 int keepConversationsDays()
@@ -779,7 +781,7 @@ void setKeepConversationsDays(int days)
 {
     KConfigGroup group = aiGroup();
     group.writeEntry(KeepConversationsDaysKey, std::max(0, days));
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 bool exportActions()
@@ -791,7 +793,7 @@ void setExportActions(bool on)
 {
     KConfigGroup group = aiGroup();
     group.writeEntry(ExportActionsKey, on);
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 MemoryMode memoryMode()
@@ -820,7 +822,7 @@ void setMemoryMode(MemoryMode mode)
                      mode == MemoryMode::Automatic    ? QStringLiteral("automatic")
                          : mode == MemoryMode::Manual ? QStringLiteral("manual")
                                                       : QStringLiteral("off"));
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 bool allowAdmin()
@@ -832,7 +834,7 @@ void setAllowAdmin(bool allow)
 {
     KConfigGroup group = aiGroup();
     group.writeEntry(AllowAdminKey, allow);
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 QString adminGuidance(bool allow)
@@ -868,7 +870,7 @@ void setConversationLanguage(const QString &language)
     } else {
         group.writeEntry(ConversationLanguageKey, language);
     }
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 QStringList availableConversationLanguages()
@@ -955,7 +957,7 @@ void setExportTimes(bool on)
 {
     KConfigGroup group = aiGroup();
     group.writeEntry(ExportTimesKey, on);
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 bool disclaimerAccepted()
@@ -967,6 +969,6 @@ void setDisclaimerAccepted(bool accepted)
 {
     KConfigGroup group = aiGroup();
     group.writeEntry(DisclaimerAcceptedKey, accepted);
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 }

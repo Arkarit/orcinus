@@ -182,7 +182,7 @@ KConfigGroup recentFoldersGroup()
 void saveRecentFolders(KRecentFilesAction *recentFolders, KConfigGroup group)
 {
     recentFolders->saveEntries(group);
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 }
 

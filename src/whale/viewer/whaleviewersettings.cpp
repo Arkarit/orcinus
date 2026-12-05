@@ -6,6 +6,8 @@
 
 #include "whaleviewersettings.h"
 
+#include "dolphinconfigsync.h"
+
 #include "config-dolphin.h"
 
 #include <KConfigGroup>
@@ -32,7 +34,7 @@ void writeBool(const char *key, bool value)
 {
     KConfigGroup viewerGroup = configGroup();
     viewerGroup.writeEntry(key, value);
-    viewerGroup.sync();
+    Dolphin::syncConfig(viewerGroup);
 }
 }
 
@@ -51,7 +53,7 @@ void setMimeTypes(const QStringList &mimeTypes)
 {
     KConfigGroup viewerGroup = configGroup();
     viewerGroup.writeEntry(MimeTypesKey, mimeTypes);
-    viewerGroup.sync();
+    Dolphin::syncConfig(viewerGroup);
 }
 
 bool videoSupported()
@@ -98,7 +100,7 @@ void setWrapAround(bool wrapAround)
 {
     KConfigGroup viewerGroup = configGroup();
     viewerGroup.writeEntry(WrapAroundKey, wrapAround);
-    viewerGroup.sync();
+    Dolphin::syncConfig(viewerGroup);
 }
 
 bool upscale()
@@ -110,7 +112,7 @@ void setUpscale(bool upscale)
 {
     KConfigGroup viewerGroup = configGroup();
     viewerGroup.writeEntry(UpscaleKey, upscale);
-    viewerGroup.sync();
+    Dolphin::syncConfig(viewerGroup);
 }
 
 bool smoothZoom()
@@ -122,7 +124,7 @@ void setSmoothZoom(bool smoothZoom)
 {
     KConfigGroup viewerGroup = configGroup();
     viewerGroup.writeEntry(SmoothZoomKey, smoothZoom);
-    viewerGroup.sync();
+    Dolphin::syncConfig(viewerGroup);
 }
 
 MultiSelection multiSelection()
@@ -139,6 +141,6 @@ void setMultiSelection(MultiSelection multiSelection)
     } else {
         viewerGroup.writeEntry(MultiSelectionKey, QStringLiteral("MoveSelection"));
     }
-    viewerGroup.sync();
+    Dolphin::syncConfig(viewerGroup);
 }
 }

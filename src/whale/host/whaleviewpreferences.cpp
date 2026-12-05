@@ -6,6 +6,8 @@
 
 #include "whaleviewpreferences.h"
 
+#include "dolphinconfigsync.h"
+
 #include "config-dolphin.h"
 
 #include "whaleviewdebug.h"
@@ -201,7 +203,7 @@ void WhaleViewPreferences::write()
 {
     // KConfig merges the entries written here into the file as it is on disk, so entries
     // that another process wrote in the meantime survive.
-    if (!m_config->sync()) {
+    if (!Dolphin::syncConfig(*m_config)) {
         qCWarning(WhaleViewDebug) << "Cannot write the preferred views to" << m_filePath;
     }
     m_fileModified = QFileInfo(m_filePath).lastModified();

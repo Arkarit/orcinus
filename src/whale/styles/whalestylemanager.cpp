@@ -6,6 +6,8 @@
 
 #include "whalestylemanager.h"
 
+#include "dolphinconfigsync.h"
+
 #include "whaledefaultstyles.h"
 
 #include "dolphinmainwindow.h"
@@ -197,7 +199,7 @@ void WhaleStyleManager::setLastStyle(const QString &id)
     m_lastStyleId = id;
     KConfigGroup state = KSharedConfig::openStateConfig()->group(StateGroup);
     state.writeEntry(LastStyleKey, id);
-    state.sync();
+    Dolphin::syncConfig(state);
     updateSaveLastAction();
 }
 

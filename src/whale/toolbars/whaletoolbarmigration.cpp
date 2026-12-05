@@ -6,6 +6,8 @@
 
 #include "whaletoolbarmigration.h"
 
+#include "dolphinconfigsync.h"
+
 #include "whalefileviewtoolbarclient.h"
 #include "whalelocationbar.h"
 #include "whaletoolbarsettings.h"
@@ -237,7 +239,7 @@ void run(WhaleToolbarSettings *settings, const QString &file)
         group.writeEntry(visibilityMarker(), true);
         changed = true;
     }
-    if (changed && !settings->config()->sync()) {
+    if (changed && !Dolphin::syncConfig(*settings->config())) {
         qCWarning(WhaleViewDebug) << "Could not save the state of the toolbar migration";
     }
 }

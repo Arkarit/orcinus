@@ -6,6 +6,8 @@
 
 #include "whaleaitoolstore.h"
 
+#include "dolphinconfigsync.h"
+
 #include "whaleaitoolbackend.h"
 
 #include <KConfigGroup>
@@ -199,7 +201,7 @@ void WhaleAiToolStore::pin(const QString &id)
     }
     config.writeEntry("Pinned", ids);
     config.writeEntry(QStringLiteral("Trusted_%1").arg(id), fingerprint(id));
-    config.sync();
+    Dolphin::syncConfig(config);
 }
 
 void WhaleAiToolStore::unpin(const QString &id)
@@ -209,7 +211,7 @@ void WhaleAiToolStore::unpin(const QString &id)
     ids.removeAll(id);
     config.writeEntry("Pinned", ids);
     config.deleteEntry(QStringLiteral("Trusted_%1").arg(id));
-    config.sync();
+    Dolphin::syncConfig(config);
 }
 
 bool WhaleAiToolStore::isTrusted(const QString &id) const
@@ -241,7 +243,7 @@ void WhaleAiToolStore::setOpenTabs(const QStringList &ids, const QString &curren
     }
     config.writeEntry("OpenTabs", ids);
     config.writeEntry("CurrentTab", current);
-    config.sync();
+    Dolphin::syncConfig(config);
 }
 
 bool WhaleAiToolStore::isKeepHintDismissed(const QString &id) const
@@ -256,7 +258,7 @@ void WhaleAiToolStore::dismissKeepHint(const QString &id)
     if (!ids.contains(id)) {
         ids.append(id);
         config.writeEntry("KeepHintDismissed", ids);
-        config.sync();
+        Dolphin::syncConfig(config);
     }
 }
 
@@ -266,7 +268,7 @@ void WhaleAiToolStore::resetKeepHint(const QString &id)
     QStringList ids = config.readEntry("KeepHintDismissed", QStringList());
     if (ids.removeAll(id) > 0) {
         config.writeEntry("KeepHintDismissed", ids);
-        config.sync();
+        Dolphin::syncConfig(config);
     }
 }
 
@@ -274,7 +276,7 @@ void WhaleAiToolStore::allowBackend(const QString &id)
 {
     KConfigGroup config = group();
     config.writeEntry(QStringLiteral("BackendAllowed_%1").arg(id), backendFingerprint(id));
-    config.sync();
+    Dolphin::syncConfig(config);
 }
 
 bool WhaleAiToolStore::isBackendAllowed(const QString &id) const

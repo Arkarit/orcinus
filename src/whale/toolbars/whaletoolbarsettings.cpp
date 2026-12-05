@@ -6,6 +6,8 @@
 
 #include "whaletoolbarsettings.h"
 
+#include "dolphinconfigsync.h"
+
 #include <KConfigGroup>
 
 namespace
@@ -51,7 +53,7 @@ void WhaleToolbarSettings::setFileViewToolBarsVisible(bool visible)
     KConfigGroup group = m_config->group(groupName());
     group.writeEntry(showFileViewToolBarsKey, visible);
     // At once: a window opened later in another process reads it.
-    m_config->sync();
+    Dolphin::syncConfig(*m_config);
     Q_EMIT fileViewToolBarsVisibleChanged(visible);
 }
 
@@ -87,7 +89,7 @@ void WhaleToolbarSettings::setToolbarDensity(Density density)
     }
     KConfigGroup group = m_config->group(groupName());
     group.writeEntry(toolbarDensityKey, value);
-    m_config->sync();
+    Dolphin::syncConfig(*m_config);
     if (changed) {
         Q_EMIT toolbarDensityChanged(density);
     }

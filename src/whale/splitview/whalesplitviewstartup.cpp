@@ -6,6 +6,8 @@
 
 #include "whalesplitviewstartup.h"
 
+#include "dolphinconfigsync.h"
+
 #include "dolphin_generalsettings.h"
 
 #include <KConfigGroup>
@@ -49,6 +51,6 @@ void WhaleSplitViewStartup::rememberSplitView(bool enabled)
     KConfigGroup state = KSharedConfig::openStateConfig()->group(StateGroup);
     if (state.readEntry(StateKey, false) != enabled || !state.hasKey(StateKey)) {
         state.writeEntry(StateKey, enabled);
-        state.sync();
+        Dolphin::syncConfig(state);
     }
 }

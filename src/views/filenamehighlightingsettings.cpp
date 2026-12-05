@@ -6,6 +6,8 @@
 
 #include "filenamehighlightingsettings.h"
 
+#include "dolphinconfigsync.h"
+
 #include <KConfigGroup>
 #include <KLocalizedString>
 
@@ -180,7 +182,7 @@ void FileNameHighlightingSettings::save(const KSharedConfigPtr &config) const
         writeOptionalBool(ruleGroup, "Italic", rule.style.italic);
     }
 
-    config->sync();
+    Dolphin::syncConfig(*config);
 }
 
 QString FileNameHighlightingSettings::conditionName(FileNameHighlightRule::Condition condition)

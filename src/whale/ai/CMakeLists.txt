@@ -43,6 +43,8 @@ ecm_qt_declare_logging_category(whaleai
 )
 
 target_include_directories(whaleai PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+# Only for dolphinconfigsync.h (Dolphin::syncConfig()), which needs nothing but KConfig.
+target_include_directories(whaleai PRIVATE ${PROJECT_SOURCE_DIR}/src)
 
 find_package(Qt6 ${QT_MIN_VERSION} CONFIG REQUIRED COMPONENTS Network)
 target_link_libraries(whaleai PUBLIC

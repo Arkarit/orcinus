@@ -6,6 +6,8 @@
 
 #include "expansiontintsettings.h"
 
+#include "dolphinconfigsync.h"
+
 #include <KColorUtils>
 #include <KConfigGroup>
 
@@ -167,7 +169,7 @@ void ExpansionTintSettings::save(const KSharedConfigPtr &config, View view) cons
     group.writeEntry("ShowNames", showNames);
     group.writeEntry("NameOpacity", nameOpacity);
 
-    config->sync();
+    Dolphin::syncConfig(*config);
 }
 
 QString ExpansionTintSettings::presetName(Preset preset)

@@ -6,6 +6,8 @@
 
 #include "whalestylestore.h"
 
+#include "dolphinconfigsync.h"
+
 #include "config-dolphin.h"
 
 #include <KConfigGroup>
@@ -163,7 +165,7 @@ void WhaleStyleStore::save()
     } else {
         general.writeEntry(StartupKey, m_startupStyleId);
     }
-    m_config->sync();
+    Dolphin::syncConfig(*m_config);
 }
 
 int WhaleStyleStore::fileVersion() const

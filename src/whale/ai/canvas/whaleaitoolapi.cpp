@@ -6,6 +6,8 @@
 
 #include "whaleaitoolapi.h"
 
+#include "dolphinconfigsync.h"
+
 #include "views/syntheticexecutablebits.h"
 #include "whaleaicanvasmedia.h"
 
@@ -660,7 +662,7 @@ void WhaleAiToolApi::setSetting(const QString &key, const QVariant &value)
     const QByteArray text = QJsonDocument(QJsonArray{json}).toJson(QJsonDocument::Compact);
     // "[...]" around it: the value alone.
     group.writeEntry(key, text.mid(1, text.size() - 2));
-    group.sync();
+    Dolphin::syncConfig(group);
 }
 
 #include "moc_whaleaitoolapi.cpp"
