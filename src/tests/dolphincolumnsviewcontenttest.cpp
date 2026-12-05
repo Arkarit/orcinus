@@ -22,6 +22,8 @@
 #include "views/viewproperties.h"
 #include "views/zoomlevelinfo.h"
 
+#include <KIO/DeleteJob>
+
 #include <QDir>
 #include <QFile>
 #include <QLabel>
@@ -617,7 +619,9 @@ void DolphinColumnsViewContentTest::testTheItemCountFollowsTheActiveColumn()
     QTRY_VERIFY_WITH_TIMEOUT(itemCountChanged.count() > 0, 5000);
 
     itemCountChanged.clear();
-    m_testDir->removeFile(QStringLiteral("alpha/new-file.txt"));
+    // Whale: through KIO, KDirWatch can miss a removal right after the file appeared (issue #25).
+    KIO::DeleteJob *removal = KIO::del(urlOf(QStringLiteral("alpha/new-file.txt")), KIO::HideProgressInfo);
+    QVERIFY2(removal->exec(), qPrintable(removal->errorString()));
     QTRY_VERIFY_WITH_TIMEOUT(itemCountChanged.count() > 0, 5000);
 
     itemCountChanged.clear();

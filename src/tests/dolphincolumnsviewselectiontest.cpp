@@ -23,6 +23,7 @@
 #include "views/zoomlevelinfo.h"
 
 #include <KConfigGroup>
+#include <KIO/DeleteJob>
 #include <KSharedConfig>
 
 #include <QDir>
@@ -320,7 +321,10 @@ void DolphinColumnsViewSelectionTest::testAFolderCreatedBeforeAColumnClickIsNotS
     QTRY_VERIFY_WITH_TIMEOUT(childPane && indexOfName(childPane, QStringLiteral("created")) >= 0, 10000);
     QVERIFY(childPane->controller()->selectionManager()->selectedItems().isEmpty());
 
-    QVERIFY(QDir(createdUrl.toLocalFile()).removeRecursively());
+    // Whale: through KIO, which tells the listers. KDirWatch can miss a removal done from outside
+    // right after the folder appeared (KIO 6.24 to 6.31 at least, issue #25).
+    KIO::DeleteJob *removal = KIO::del(createdUrl, KIO::HideProgressInfo);
+    QVERIFY2(removal->exec(), qPrintable(removal->errorString()));
     QTRY_VERIFY_WITH_TIMEOUT(childPane && indexOfName(childPane, QStringLiteral("created")) == -1, 10000);
     activateColumn(2);
     m_testDir->createDir("alpha/alpha-child/created");
