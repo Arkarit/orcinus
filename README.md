@@ -12,8 +12,9 @@ at home right away.
 > Orcinus to the Orcinus issue tracker, not to KDE. KDE® is a registered
 > trademark of KDE e.V.
 
-**Status: alpha (0.1.0).** Orcinus is used every day by its developer, but rough edges remain,
-and until 1.0 settings and internals may still change (settings are migrated where possible).
+**Status: beta (1.0.0-beta.1).** Orcinus is used every day by its developer; the remaining
+rough edges are fixed until 1.0. From 1.0 on, settings and action names stay stable (renames
+only with a migration).
 
 ## What Orcinus adds
 

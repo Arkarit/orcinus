@@ -9,10 +9,11 @@ All notable changes to Orcinus. Orcinus is based on KDE Dolphin and follows its 
 changes that come from Dolphin itself are not listed here. Versions follow
 [semantic versioning](https://semver.org/).
 
-## Unreleased
+## 1.0.0-beta.1 (2026-12-08)
 
 The first beta of 1.0. From 1.0 on, settings and action names stay stable (renames only with
-a migration); the view plugin API stays internal.
+a migration); the view plugin API stays internal. Based on Dolphin's development state of
+2026-12-05 (27.03), which brings the Columns view and Dolphin's own fixes.
 
 ### AI support
 
