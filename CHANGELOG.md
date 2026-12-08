@@ -9,6 +9,8 @@ All notable changes to Orcinus. Orcinus is based on KDE Dolphin and follows its 
 changes that come from Dolphin itself are not listed here. Versions follow
 [semantic versioning](https://semver.org/).
 
+## Unreleased
+
 ## 1.0.0-beta.1 (2026-12-08)
 
 The first beta of 1.0. From 1.0 on, settings and action names stay stable (renames only with

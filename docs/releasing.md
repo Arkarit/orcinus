@@ -47,7 +47,8 @@ Upstream is merged every two to four weeks and always before a release:
    `cmake -DBUILD_DIR=<release build> -P cmake/WhaleReleaseCheck.cmake` passes; `reuse lint`
    passes.
 7. **Tag:** `git tag -a vX.Y.Z -m "Orcinus X.Y.Z"` on `master`, push the tag.
-8. **Source tarball:** `git archive --prefix=orcinus-X.Y.Z/ -o orcinus-X.Y.Z.tar.xz vX.Y.Z`,
+8. **Source tarball:** `git archive --format=tar --prefix=orcinus-X.Y.Z/ vX.Y.Z | xz -9 > orcinus-X.Y.Z.tar.xz`
+   (`git archive -o` does not compress `.tar.xz`),
    plus `sha256sum orcinus-X.Y.Z.tar.xz > orcinus-X.Y.Z.tar.xz.sha256`; optionally sign it
    (`gpg --armor --detach-sign`).
 9. **GitHub release:** create it from the tag with the changelog section as text and the tarball,
