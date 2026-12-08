@@ -115,7 +115,7 @@ msgstr "Orcinus ist eine inoffizielle Abspaltung von Dolphin und ist weder mit K
 #, kde-kuit-format
 msgctxt "@info:whatsthis"
 msgid "This opens a window where you can change a multitude of settings for this application. For an explanation of the various settings, consult the <emphasis>Configuring Dolphin</emphasis> chapter in the <interface>Orcinus Handbook</interface>."
-msgstr "Hiermit wird ein Fenster geöffnet, in dem Sie viele Einstellungen dieser Anwendung ändern können. Erklärungen zu den einzelnen Einstellungen finden Sie im Kapitel <emphasis>Dolphin einrichten</emphasis> im <interface>Orcinus-Handbuch</interface>."
+msgstr "Hiermit wird ein Fenster geöffnet, in dem Sie die Einstellungen dieser Anwendung ändern können. Erklärungen zu den einzelnen Einstellungen finden Sie im Kapitel <emphasis>Dolphin einrichten</emphasis> im <interface>Orcinus-Handbuch</interface>."
 
 #. i18n: If the external link isn't available in your language it might make
 #. sense to state the external link's language in brackets to not
@@ -209,7 +209,7 @@ msgstr "Arkarit (Heiko Achilles)"
 #, kde-format
 msgctxt "@info:credit"
 msgid "Maintainer and developer"
-msgstr "Betreuer und Entwickler"
+msgstr "Maintainer und Entwickler"
 
 #: main.cpp:173
 #, kde-format
@@ -1067,7 +1067,7 @@ msgstr "Werkzeuge"
 #, kde-kuit-format
 msgctxt "@info"
 msgid "<para>Keep the tool <emphasis>%1</emphasis> on the canvas?</para><para>It then starts by itself with Orcinus, also without the AI agent. A tool works with your files through Orcinus, so its changes can be undone, but like any program it is not locked in: keep only tools you trust.</para>"
-msgstr "<para>Das Werkzeug <emphasis>%1</emphasis> auf der Leinwand behalten?</para><para>Es startet dann von selbst mit Orcinus, auch ohne den KI-Agenten. Ein Werkzeug bearbeitet Ihre Dateien über Orcinus, seine Änderungen lassen sich also rückgängig machen, aber wie jedes Programm ist es nicht eingesperrt: Behalten Sie nur Werkzeuge, denen Sie vertrauen.</para>"
+msgstr "<para>Das Werkzeug <emphasis>%1</emphasis> auf der Leinwand behalten?</para><para>Es startet dann von selbst mit Orcinus, auch ohne den KI-Agenten. Ein Werkzeug bearbeitet Ihre Dateien über Orcinus, seine Änderungen lassen sich also rückgängig machen, aber wie jedes Programm ist es nur durch Ihre Benutzerrechte begrenzt: Behalten Sie nur Werkzeuge, denen Sie vertrauen.</para>"
 
 #: whale/ai/canvas/whaleaicanvaspanel.cpp:148
 #, kde-format
@@ -1429,7 +1429,7 @@ msgstr "Wird von Stratas Einstellungen für dieses Modell festgelegt."
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "How much of the conversation the model keeps in mind. More takes more memory of the graphics card."
-msgstr "Wie viel vom Gespräch das Modell im Blick behält. Mehr braucht mehr Speicher der Grafikkarte."
+msgstr "Wie viel vom Gespräch das Modell im Blick behält. Je länger dies ist, desto mehr Grafikkarten-Speicher wird belegt."
 
 #: whale/ai/whaleaiagentdialog.cpp:261 whale/ai/whaleailocalruntime.cpp:707
 #, kde-format
@@ -2957,7 +2957,7 @@ msgstr "Vorschläge"
 #, kde-format
 msgctxt "@info:tooltip"
 msgid "Puts a request into the input, for you to complete and send"
-msgstr "Setzt eine Anfrage in die Eingabe, die du ergänzen und abschicken kannst"
+msgstr "Setzt eine Anfrage in die Eingabe, die Sie ergänzen und abschicken können"
 
 #: whale/ai/whaleaipanel.cpp:2028
 #, kde-format
