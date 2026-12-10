@@ -47,7 +47,13 @@ ecm_generate_headers(dolphinvcs_LIB_HEADERS
     RELATIVE "views/versioncontrol"
     REQUIRED_HEADERS dolphinvcs_LIB_HEADERS
 )
-target_include_directories(dolphinvcs INTERFACE "$<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}>")
+if(WHALE_INSTALL_PLUGIN_SDK AND NOT WHALE_INSTALL_DOLPHIN_EXTRAS)
+    # Whale (#35, D2): plugins built against Orcinus' SDK include <Dolphin/KVersionControlPlugin> from
+    # include/Orcinus, as with Dolphin's own headers, and link the private copy.
+    target_include_directories(dolphinvcs INTERFACE "$<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}/Orcinus>")
+else()
+    target_include_directories(dolphinvcs INTERFACE "$<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}>")
+endif()
 
 if(WHALE_INSTALL_DOLPHIN_EXTRAS)
     install(TARGETS dolphinvcs EXPORT DolphinVcsTargets ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
@@ -57,7 +63,14 @@ else()
     # Whale (B2): a private copy under Dolphin's SONAME, found through the RUNPATH of the private
     # library, so no Dolphin package is needed. Dolphin's VCS plugins, if installed, use this copy:
     # they need a loaded libdolphinvcs.so.6, and plugin loading casts to this very class.
-    install(TARGETS dolphinvcs LIBRARY DESTINATION ${WHALE_PRIVATE_LIBDIR} NAMELINK_SKIP)
+    if(WHALE_INSTALL_PLUGIN_SDK)
+        # Part of the OrcinusPlugins package (target Orcinus::DolphinVcs), see src/pluginapi.
+        install(TARGETS dolphinvcs EXPORT OrcinusPluginsTargets LIBRARY DESTINATION ${WHALE_PRIVATE_LIBDIR})
+        install(FILES ${CMAKE_CURRENT_BINARY_DIR}/dolphinvcs_export.h DESTINATION ${KDE_INSTALL_INCLUDEDIR}/Orcinus COMPONENT Devel)
+        install(FILES ${dolphinvcs_LIB_HEADERS} DESTINATION "${KDE_INSTALL_INCLUDEDIR}/Orcinus/Dolphin" COMPONENT Devel)
+    else()
+        install(TARGETS dolphinvcs LIBRARY DESTINATION ${WHALE_PRIVATE_LIBDIR} NAMELINK_SKIP)
+    endif()
 endif()
 
 ########### next target ###############

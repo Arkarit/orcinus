@@ -10,5 +10,9 @@ find_dependency(KF6KIO @KF6_MIN_VERSION@)
 
 include("${CMAKE_CURRENT_LIST_DIR}/OrcinusPluginsTargets.cmake")
 
-# Plugins install into this namespace below the Qt plugin directory.
+# Targets: Orcinus::Plugins (the plugin API) and Orcinus::DolphinVcs (Dolphin's
+# KVersionControlPlugin, <Dolphin/KVersionControlPlugin>, in Orcinus' private copy).
+
+# Plugins install into these namespaces below the Qt plugin directory.
 set(ORCINUS_VIEW_PLUGIN_NAMESPACE "orcinus/views")
+set(ORCINUS_VCS_PLUGIN_NAMESPACE "orcinus/vcs")
