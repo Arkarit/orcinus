@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#ifndef WHALEVIEWCONTEXT_H
-#define WHALEVIEWCONTEXT_H
+#ifndef ORCINUS_VIEWCONTEXT_H
+#define ORCINUS_VIEWCONTEXT_H
 
-#include "whaleselection.h"
+#include "orcinus/selection.h"
 #include "whaleviewapi_export.h"
 
 #include <QObject>
@@ -16,11 +16,13 @@
 
 #include <memory>
 
-class WhaleFileOperations;
-class WhaleItemList;
-class WhalePreviewProvider;
-class WhaleTreeScanner;
-class WhaleViewContextPrivate;
+namespace Orcinus
+{
+class FileOperations;
+class ItemList;
+class PreviewProvider;
+class TreeScanner;
+class ViewContextPrivate;
 
 /**
  * @brief The host as seen by a view plugin.
@@ -31,12 +33,12 @@ class WhaleViewContextPrivate;
  *
  * The interface is intentionally small and grows with the API version.
  */
-class WHALEVIEWAPI_EXPORT WhaleViewContext : public QObject
+class WHALEVIEWAPI_EXPORT ViewContext : public QObject
 {
     Q_OBJECT
 
 public:
-    ~WhaleViewContext() override;
+    ~ViewContext() override;
 
     /**
      * @return The location shown in the view area.
@@ -48,7 +50,7 @@ public:
      *         the context and lives as long as it. It is created on the first call,
      *         so a view that does not need the items does not cost their upkeep.
      */
-    virtual WhaleItemList *items() const = 0;
+    virtual ItemList *items() const = 0;
 
     /**
      * @return True while the host loads the location (between loadingStarted() and
@@ -60,7 +62,7 @@ public:
      * @return The selection of the view area. The host keeps it, so it is the same
      *         in every view of the area and survives switching views.
      */
-    virtual WhaleSelection selection() const = 0;
+    virtual Selection selection() const = 0;
 
     /**
      * Replaces the selection of the view area, e.g. after the user changed it in the
@@ -68,7 +70,7 @@ public:
      * current item. selectionChanged() follows only if the resulting selection
      * differs from @p selection, e.g. because URLs were ignored.
      */
-    virtual void setSelection(const WhaleSelection &selection) = 0;
+    virtual void setSelection(const Selection &selection) = 0;
 
     /**
      * Opens items as the user does with Enter or a double click: folders are entered,
@@ -105,13 +107,13 @@ public:
      * @return The thumbnails of files for this view. The provider belongs to the
      *         context and lives as long as it. It is created on the first call.
      */
-    virtual WhalePreviewProvider *previews() const = 0;
+    virtual PreviewProvider *previews() const = 0;
 
     /**
      * @return The file operations of this view (drag and drop). They belong to the
      *         context and live as long as it.
      */
-    virtual WhaleFileOperations *fileOperations() const = 0;
+    virtual FileOperations *fileOperations() const = 0;
 
     /**
      * @return A scanner of local folder trees with sizes, e.g. for a view that shows
@@ -119,7 +121,7 @@ public:
      *         lives as long as it and runs one scan at a time; a scan still running when
      *         the context goes is canceled. It is created on the first call.
      */
-    virtual WhaleTreeScanner *treeScanner() const = 0;
+    virtual TreeScanner *treeScanner() const = 0;
 
 Q_SIGNALS:
     /**
@@ -150,13 +152,14 @@ Q_SIGNALS:
      * collected and reported once the event loop is idle, so items() is up to date
      * when the signal arrives.
      */
-    void selectionChanged(const WhaleSelection &selection);
+    void selectionChanged(const Selection &selection);
 
 protected:
-    explicit WhaleViewContext(QObject *parent = nullptr);
+    explicit ViewContext(QObject *parent = nullptr);
 
 private:
-    const std::unique_ptr<WhaleViewContextPrivate> d;
+    const std::unique_ptr<ViewContextPrivate> d;
 };
+}
 
 #endif

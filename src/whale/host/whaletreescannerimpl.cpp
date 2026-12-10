@@ -12,7 +12,7 @@
 #include <KLocalizedString>
 
 WhaleTreeScannerImpl::WhaleTreeScannerImpl(WhaleTreeCache *cache, QObject *parent)
-    : WhaleTreeScanner(parent)
+    : Orcinus::TreeScanner(parent)
     , m_cache(cache)
 {
 }
@@ -51,7 +51,7 @@ bool WhaleTreeScannerImpl::scan(const QUrl &root, const Options &options)
         m_job = new WhaleTreeScanJob(root, options, 0, {}, this);
     }
     m_job->addConsumer();
-    connect(m_job, &WhaleTreeScanJob::progress, this, &WhaleTreeScanner::progress);
+    connect(m_job, &WhaleTreeScanJob::progress, this, &Orcinus::TreeScanner::progress);
     connect(m_job, &WhaleTreeScanJob::done, this, [this]() {
         const WhaleTreeWalker::Outcome outcome = m_job->outcome();
         m_job->disconnect(this);

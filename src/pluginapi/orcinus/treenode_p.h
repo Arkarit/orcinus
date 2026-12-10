@@ -4,16 +4,18 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#ifndef WHALETREENODE_P_H
-#define WHALETREENODE_P_H
+#ifndef ORCINUS_TREENODE_P_H
+#define ORCINUS_TREENODE_P_H
 
-#include "whaletreenode.h"
+#include "orcinus/treenode.h"
 
 #include <QByteArray>
 #include <QSharedData>
 
+namespace Orcinus
+{
 /**
- * The data of a WhaleTreeNode. Not part of the plugin API: only Whale's scanner fills
+ * The data of a TreeNode. Not part of the plugin API: only Whale's scanner fills
  * it, before the node is handed out; afterwards it is never changed.
  *
  * Compact on purpose: a node stores its name, and its folder's path as an implicitly
@@ -21,7 +23,7 @@
  * per folder, not once per entry, and no node refers to its parent. Names and paths
  * are in the local 8-bit encoding of the file system, as fts(3) returns them.
  */
-class WhaleTreeNodeData : public QSharedData
+class TreeNodeData : public QSharedData
 {
 public:
     /// The path of the folder that contains this entry; empty for the root.
@@ -33,8 +35,8 @@ public:
     int directoryCount = 0;
     qint64 size = 0;
     qint64 totalSize = 0;
-    QList<WhaleTreeNode> children;
-    WhaleTreeNode::Type type = WhaleTreeNode::Type::File;
+    QList<TreeNode> children;
+    TreeNode::Type type = TreeNode::Type::File;
     bool complete = true;
 
     /// @return The encoded full path.
@@ -49,5 +51,6 @@ public:
         return QByteArray(parentPath + '/' + name);
     }
 };
+}
 
 #endif

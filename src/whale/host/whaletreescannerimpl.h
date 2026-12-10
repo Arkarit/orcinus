@@ -7,7 +7,7 @@
 #ifndef WHALETREESCANNERIMPL_H
 #define WHALETREESCANNERIMPL_H
 
-#include "whaletreescanner.h"
+#include "orcinus/treescanner.h"
 
 #include <QPointer>
 
@@ -21,7 +21,7 @@ struct Outcome;
 }
 
 /**
- * @brief The WhaleTreeScanner of a view: a consumer of the scans of a WhaleTreeCache.
+ * @brief The Orcinus::TreeScanner of a view: a consumer of the scans of a WhaleTreeCache.
  *
  * With a cache, scan() hands out a kept tree, or joins a running scan for the same root
  * and options, or starts one; cancel() only leaves that scan, which goes on for its
@@ -32,7 +32,7 @@ struct Outcome;
  * scan() (a kept tree is delivered once the event loop runs), canceled() comes within
  * cancel(). progress() only comes while a scan really runs.
  */
-class WhaleTreeScannerImpl : public WhaleTreeScanner
+class WhaleTreeScannerImpl : public Orcinus::TreeScanner
 {
     Q_OBJECT
 

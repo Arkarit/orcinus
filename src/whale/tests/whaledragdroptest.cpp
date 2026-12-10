@@ -14,12 +14,12 @@
 #include "kitemviews/kfileitemmodel.h"
 #include "kitemviews/kitemlistcontainer.h"
 #include "kitemviews/kitemlistcontroller.h"
+#include "orcinus/fileoperations.h"
+#include "orcinus/view.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
-#include "whalefileoperations.h"
 #include "whalefileoperationsimpl.h"
-#include "whaleview.h"
 #include "whaleviewactions.h"
 #include "whaleviewcontextimpl.h"
 #include "whaleviewhost.h"
@@ -173,7 +173,7 @@ QWidget *fileListEventWidget(DolphinView *view)
 }
 
 /**
- * M7: drag and drop of plugin views (the test list) through WhaleFileOperations, with
+ * M7: drag and drop of plugin views (the test list) through Orcinus::FileOperations, with
  * real file operations in temporary folders. Only the transport of a drag (QDrag::exec(),
  * which needs a real pointer) is replaced by delivering the drag events to the target.
  */
@@ -325,7 +325,7 @@ std::pair<DolphinViewContainer *, DolphinViewContainer *> WhaleDragDropTest::sho
 
 QListView *WhaleDragDropTest::showTestList(DolphinViewContainer *container)
 {
-    WhaleViewPlugin *plugin = m_registry.plugin(testListId);
+    Orcinus::ViewPlugin *plugin = m_registry.plugin(testListId);
     if (!plugin || !container->viewHost()->showPluginView(testListId, plugin)) {
         return nullptr;
     }
@@ -348,7 +348,7 @@ void WhaleDragDropTest::testDragDataOfOneItem()
     QVERIFY2(container, qPrintable(m_setupFailure));
     QListView *listView = showTestList(container);
     QVERIFY(listView);
-    container->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("b.txt"))}, url(QStringLiteral("b.txt"))));
+    container->viewHost()->bridge()->setSelection(Orcinus::Selection({url(QStringLiteral("b.txt"))}, url(QStringLiteral("b.txt"))));
     QTRY_COMPARE(listView->selectionModel()->selectedIndexes().count(), 1);
 
     int drags = 0;
@@ -392,7 +392,7 @@ void WhaleDragDropTest::testDragDataOfSeveralItems()
     QListView *listView = showTestList(container);
     QVERIFY(listView);
     const QList<QUrl> selection = {url(QStringLiteral("c.txt")), url(QStringLiteral("sub")), url(QStringLiteral("a.txt"))};
-    container->viewHost()->bridge()->setSelection(WhaleSelection(selection, url(QStringLiteral("a.txt"))));
+    container->viewHost()->bridge()->setSelection(Orcinus::Selection(selection, url(QStringLiteral("a.txt"))));
     QTRY_COMPARE(listView->selectionModel()->selectedIndexes().count(), 3);
 
     QList<QUrl> urls;
@@ -405,7 +405,7 @@ void WhaleDragDropTest::testDragDataOfSeveralItems()
     QCOMPARE(names(urls), QStringList({QStringLiteral("sub"), QStringLiteral("a.txt"), QStringLiteral("c.txt")}));
 
     // URLs outside the listing are no part of a drag.
-    WhaleFileOperations *operations = container->viewHost()->pluginContext()->fileOperations();
+    Orcinus::FileOperations *operations = container->viewHost()->pluginContext()->fileOperations();
     urls.clear();
     operations->startDrag({url(QStringLiteral("sub/inner.txt")), url(QStringLiteral("b.txt"))});
     QCOMPARE(names(urls), QStringList({QStringLiteral("b.txt")}));
@@ -424,7 +424,7 @@ void WhaleDragDropTest::testDropTargetRules()
     QTRY_COMPARE(container->view()->itemsCount(), 5);
     QListView *listView = showTestList(container);
     QVERIFY(listView);
-    WhaleFileOperations *operations = container->viewHost()->pluginContext()->fileOperations();
+    Orcinus::FileOperations *operations = container->viewHost()->pluginContext()->fileOperations();
 
     auto accepts = [operations](const QList<QUrl> &dragged, const QUrl &target) {
         QMimeData data;
@@ -494,7 +494,8 @@ void WhaleDragDropTest::testDropOntoFolder()
     QVERIFY(listView);
 
     // The test list's own items onto its folder row: moved into the folder.
-    container->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))}, url(QStringLiteral("a.txt"))));
+    container->viewHost()->bridge()->setSelection(
+        Orcinus::Selection({url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))}, url(QStringLiteral("a.txt"))));
     QTRY_COMPARE(listView->selectionModel()->selectedIndexes().count(), 2);
     Qt::DropAction result = Qt::IgnoreAction;
     DragRunner runner([&](QDrag *drag) {
@@ -558,8 +559,8 @@ void WhaleDragDropTest::testSplitTestListToTestList()
     QListView *rightList = showTestList(right);
     QVERIFY(leftList && rightList);
     left->setActive(true);
-    left->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("a.txt"))}, url(QStringLiteral("a.txt"))));
-    right->viewHost()->bridge()->setSelection(WhaleSelection({QUrl::fromLocalFile(targetPath(QStringLiteral("existing.txt")))}, {}));
+    left->viewHost()->bridge()->setSelection(Orcinus::Selection({url(QStringLiteral("a.txt"))}, url(QStringLiteral("a.txt"))));
+    right->viewHost()->bridge()->setSelection(Orcinus::Selection({QUrl::fromLocalFile(targetPath(QStringLiteral("existing.txt")))}, {}));
     QTRY_COMPARE(leftList->selectionModel()->selectedIndexes().count(), 1);
 
     DragRunner runner([&](QDrag *drag) {
@@ -584,7 +585,7 @@ void WhaleDragDropTest::testSplitTestListToFileList()
     QListView *leftList = showTestList(left);
     QVERIFY(leftList);
     left->setActive(true);
-    left->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("b.txt")), url(QStringLiteral("c.txt"))}, url(QStringLiteral("b.txt"))));
+    left->viewHost()->bridge()->setSelection(Orcinus::Selection({url(QStringLiteral("b.txt")), url(QStringLiteral("c.txt"))}, url(QStringLiteral("b.txt"))));
     QTRY_COMPARE(leftList->selectionModel()->selectedIndexes().count(), 2);
 
     // The file list of the right half gets the drag on its own item view.
@@ -634,7 +635,7 @@ void WhaleDragDropTest::testSelectionAndFocusAfterDrop()
     QVERIFY(leftList && rightList);
     leftList->setFocus();
     QTRY_VERIFY(left->isActive());
-    left->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("a.txt")), url(QStringLiteral("c.txt"))}, url(QStringLiteral("a.txt"))));
+    left->viewHost()->bridge()->setSelection(Orcinus::Selection({url(QStringLiteral("a.txt")), url(QStringLiteral("c.txt"))}, url(QStringLiteral("a.txt"))));
     QTRY_COMPARE(leftList->selectionModel()->selectedIndexes().count(), 2);
     auto viewActions = m_mainWindow->findChild<WhaleViewActions *>();
     QVERIFY(viewActions);

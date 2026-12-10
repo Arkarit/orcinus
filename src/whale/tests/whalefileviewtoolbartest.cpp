@@ -14,6 +14,8 @@
 #include "dolphinviewcontainer.h"
 #include "filterbar/filterbar.h"
 #include "global.h"
+#include "orcinus/selection.h"
+#include "orcinus/view.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
@@ -23,11 +25,9 @@
 #include "whalefileoperationsimpl.h"
 #include "whalefileviewtoolbarclient.h"
 #include "whalelocationbar.h"
-#include "whaleselection.h"
 #include "whalesplitviewbutton.h"
 #include "whaletoolbarmanager.h"
 #include "whaletoolbarsettings.h"
-#include "whaleview.h"
 #include "whaleviewactions.h"
 #include "whaleviewcommandscope.h"
 #include "whaleviewhost.h"
@@ -390,12 +390,12 @@ void WhaleFileViewToolBarTest::select(DolphinViewContainer *container, const QSt
     for (const QString &path : paths) {
         urls.append(QUrl::fromLocalFile(path));
     }
-    container->viewHost()->bridge()->setSelection(WhaleSelection(urls, urls.isEmpty() ? QUrl() : urls.first()));
+    container->viewHost()->bridge()->setSelection(Orcinus::Selection(urls, urls.isEmpty() ? QUrl() : urls.first()));
 }
 
 QWidget *WhaleFileViewToolBarTest::showTreemap(DolphinViewContainer *container)
 {
-    WhaleViewPlugin *plugin = WhaleViewServices::of(m_mainWindow.data())->registry()->plugin(treemapId);
+    Orcinus::ViewPlugin *plugin = WhaleViewServices::of(m_mainWindow.data())->registry()->plugin(treemapId);
     if (!plugin || !container->viewHost()->showPluginView(treemapId, plugin)) {
         return nullptr;
     }
@@ -699,7 +699,7 @@ void WhaleFileViewToolBarTest::testViewSettingsPerView()
         return; // no window to test with (e.g. not activated under Wayland)
     }
     m_left->view()->setViewMode(DolphinView::DetailsView);
-    WhaleViewPlugin *treemap = WhaleViewServices::of(m_mainWindow.data())->registry()->plugin(treemapId);
+    Orcinus::ViewPlugin *treemap = WhaleViewServices::of(m_mainWindow.data())->registry()->plugin(treemapId);
     QVERIFY(treemap);
     QPointer<WhaleFileViewToolBar> rightBar = toolBar(m_right);
     QVERIFY(m_right->viewHost()->showPluginView(treemapId, treemap));
@@ -1255,7 +1255,7 @@ void WhaleFileViewToolBarTest::testDeepSelection()
     // Move to Trash in the treemap's toolbar: the deep item, not the file list's selection.
     // (A treemap asks before it removes items; answered here.)
     QList<QUrl> confirmed;
-    WhaleFileOperationsImpl::setConfirmationRunner([&confirmed](WhaleFileOperations::Operation, const QList<QUrl> &urls) {
+    WhaleFileOperationsImpl::setConfirmationRunner([&confirmed](Orcinus::FileOperations::Operation, const QList<QUrl> &urls) {
         confirmed = urls;
         return true;
     });

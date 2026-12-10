@@ -12,9 +12,9 @@
 #include "kitemviews/kitemlistcontroller.h"
 #include "kitemviews/kitemlistselectionmanager.h"
 #include "kitemviews/kitemlistview.h"
+#include "orcinus/itemlist.h"
 #include "views/dolphinview.h"
 #include "views/draganddrophelper.h"
-#include "whaleitemlist.h"
 #include "whaleviewdebug.h"
 
 #include <KCoreDirLister>
@@ -32,17 +32,17 @@
 namespace
 {
 /**
- * A WhaleItemList that follows the KFileItemModel of a DolphinView.
+ * A Orcinus::ItemList that follows the KFileItemModel of a DolphinView.
  *
  * Every range of a model signal becomes one step of the list, so the list never
  * passes model ranges or roles on. A step that does not fit the list (which would
  * mean that the list missed a change) replaces the whole content instead.
  */
-class MirroredItemList : public WhaleItemList
+class MirroredItemList : public Orcinus::ItemList
 {
 public:
     MirroredItemList(KItemListController *controller, QObject *parent)
-        : WhaleItemList(parent)
+        : Orcinus::ItemList(parent)
     {
         connect(controller, &KItemListController::modelChanged, this, [this](KItemModelBase *current) {
             setModel(current);
@@ -343,7 +343,7 @@ QWidget *DolphinViewBridge::fileListDragWidget() const
     return graphicsView ? graphicsView->viewport() : nullptr;
 }
 
-WhaleItemList *DolphinViewBridge::createItemList(QObject *parent) const
+Orcinus::ItemList *DolphinViewBridge::createItemList(QObject *parent) const
 {
     return new MirroredItemList(controller(), parent);
 }
@@ -363,7 +363,7 @@ void DolphinViewBridge::requestContextMenu(const QPoint &globalPos, const QUrl &
     if (index >= 0) {
         KItemListSelectionManager *selectionManager = itemListController->selectionManager();
         if (!selectionManager->isSelected(index)) {
-            setSelection(WhaleSelection({url}, url));
+            setSelection(Orcinus::Selection({url}, url));
         }
         // Request signals of the controller (plan 3.2): the DolphinView first sends a
         // pending selection change, so the actions in the menu are up to date, then
@@ -442,7 +442,7 @@ void DolphinViewBridge::showItemInFolder(const QUrl &url)
     if (folder.matches(m_dolphinView->url(), QUrl::StripTrailingSlash)) {
         m_revealUrl.clear();
         if (const int index = model()->index(url); index >= 0) {
-            setSelection(WhaleSelection({url}, url));
+            setSelection(Orcinus::Selection({url}, url));
             // Selecting does not scroll (the marks below do).
             controller()->view()->scrollToItem(index);
         } else {
@@ -487,7 +487,7 @@ void DolphinViewBridge::slotLoadingCompletedForReveal()
     // as the user asked for it.
     const int index = model()->index(url);
     if (index >= 0 && !controller()->selectionManager()->isSelected(index)) {
-        setSelection(WhaleSelection({url}, url));
+        setSelection(Orcinus::Selection({url}, url));
         controller()->view()->scrollToItem(index);
     }
 }
@@ -618,7 +618,7 @@ KFileItemModel *DolphinViewBridge::model() const
     return qobject_cast<KFileItemModel *>(controller()->model());
 }
 
-WhaleSelection DolphinViewBridge::selection() const
+Orcinus::Selection DolphinViewBridge::selection() const
 {
     const KFileItemModel *fileItemModel = model();
     const KItemListSelectionManager *selectionManager = controller()->selectionManager();
@@ -629,7 +629,7 @@ WhaleSelection DolphinViewBridge::selection() const
         urls.append(fileItemModel->fileItem(index).url());
     }
     const int current = selectionManager->currentItem();
-    return WhaleSelection(urls, current >= 0 ? fileItemModel->fileItem(current).url() : QUrl());
+    return Orcinus::Selection(urls, current >= 0 ? fileItemModel->fileItem(current).url() : QUrl());
 }
 
 bool DolphinViewBridge::hasSelection() const
@@ -637,7 +637,7 @@ bool DolphinViewBridge::hasSelection() const
     return controller()->selectionManager()->hasSelection();
 }
 
-WhaleSelection DolphinViewBridge::setSelection(const WhaleSelection &selection)
+Orcinus::Selection DolphinViewBridge::setSelection(const Orcinus::Selection &selection)
 {
     const KFileItemModel *fileItemModel = model();
     KItemListSelectionManager *selectionManager = controller()->selectionManager();
@@ -666,7 +666,7 @@ WhaleSelection DolphinViewBridge::setSelection(const WhaleSelection &selection)
 
 void DolphinViewBridge::reportSelection()
 {
-    const WhaleSelection current = selection();
+    const Orcinus::Selection current = selection();
     if (m_reportedSelection && *m_reportedSelection == current) {
         return;
     }

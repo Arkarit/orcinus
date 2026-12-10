@@ -11,11 +11,11 @@
 #include "dolphintabpage.h"
 #include "dolphintabwidget.h"
 #include "dolphinviewcontainer.h"
+#include "orcinus/treenode.h"
+#include "orcinus/treescanner.h"
+#include "orcinus/view.h"
 #include "testhelpers.h"
-#include "whaletreenode.h"
-#include "whaletreescanner.h"
 #include "whaletreescannerimpl.h"
-#include "whaleview.h"
 #include "whaleviewactions.h"
 #include "whaleviewcontextimpl.h"
 #include "whaleviewhost.h"
@@ -54,10 +54,10 @@ void appendToFile(const QString &path, qint64 size)
     file.write(QByteArray(size, 'y'));
 }
 
-WhaleTreeNode child(const WhaleTreeNode &node, const QString &name)
+Orcinus::TreeNode child(const Orcinus::TreeNode &node, const QString &name)
 {
-    const QList<WhaleTreeNode> children = node.children();
-    for (const WhaleTreeNode &entry : children) {
+    const QList<Orcinus::TreeNode> children = node.children();
+    for (const Orcinus::TreeNode &entry : children) {
         if (entry.name() == name) {
             return entry;
         }
@@ -65,11 +65,11 @@ WhaleTreeNode child(const WhaleTreeNode &node, const QString &name)
     return {};
 }
 
-QStringList dump(const WhaleTreeNode &node)
+QStringList dump(const Orcinus::TreeNode &node)
 {
     QStringList lines = {QStringLiteral("%1 %2 %3 %4 %5").arg(node.path()).arg(int(node.type())).arg(node.size()).arg(node.totalSize()).arg(node.isComplete())};
-    const QList<WhaleTreeNode> children = node.children();
-    for (const WhaleTreeNode &entry : children) {
+    const QList<Orcinus::TreeNode> children = node.children();
+    for (const Orcinus::TreeNode &entry : children) {
         lines += dump(entry);
     }
     return lines;
@@ -113,28 +113,28 @@ struct Result {
     bool finished = false;
     bool canceled = false;
     bool failed = false;
-    WhaleTreeNode root;
+    Orcinus::TreeNode root;
     qint64 elapsed = 0;
     bool finishedWithinScan = false;
 };
 
-Result scanAndWait(WhaleTreeScanner *scanner, const QString &path, const WhaleTreeScanner::Options &options = {})
+Result scanAndWait(Orcinus::TreeScanner *scanner, const QString &path, const Orcinus::TreeScanner::Options &options = {})
 {
     Result result;
     QEventLoop loop;
     QObject guard;
     bool inScan = true;
-    QObject::connect(scanner, &WhaleTreeScanner::finished, &guard, [&](const WhaleTreeNode &root) {
+    QObject::connect(scanner, &Orcinus::TreeScanner::finished, &guard, [&](const Orcinus::TreeNode &root) {
         result.finished = true;
         result.finishedWithinScan = inScan;
         result.root = root;
         loop.quit();
     });
-    QObject::connect(scanner, &WhaleTreeScanner::canceled, &guard, [&]() {
+    QObject::connect(scanner, &Orcinus::TreeScanner::canceled, &guard, [&]() {
         result.canceled = true;
         loop.quit();
     });
-    QObject::connect(scanner, &WhaleTreeScanner::failed, &guard, [&]() {
+    QObject::connect(scanner, &Orcinus::TreeScanner::failed, &guard, [&]() {
         result.failed = true;
         loop.quit();
     });
@@ -254,8 +254,8 @@ void WhaleTreeCacheTest::testHit()
     // One watch per folder of the tree.
     QCOMPARE(cache.statistics().watchedFolders, 1 + 30 + 300);
 
-    QSignalSpy started(&scanner, &WhaleTreeScanner::started);
-    QSignalSpy progress(&scanner, &WhaleTreeScanner::progress);
+    QSignalSpy started(&scanner, &Orcinus::TreeScanner::started);
+    QSignalSpy progress(&scanner, &Orcinus::TreeScanner::progress);
     const Result second = scanAndWait(&scanner, m_big.path());
     QVERIFY(second.finished);
     // The same signals as a scan: started() within scan(), finished() afterwards.
@@ -275,15 +275,15 @@ void WhaleTreeCacheTest::testOptionsAreKeys()
 {
     WhaleTreeCache cache(limits());
     WhaleTreeScannerImpl scanner(&cache);
-    WhaleTreeScanner::Options shallow;
+    Orcinus::TreeScanner::Options shallow;
     shallow.maxDepth = 1;
-    WhaleTreeScanner::Options visible;
+    Orcinus::TreeScanner::Options visible;
     visible.includeHidden = false;
-    WhaleTreeScanner::Options crossing;
+    Orcinus::TreeScanner::Options crossing;
     crossing.stayOnFilesystem = false;
 
-    const QList<WhaleTreeScanner::Options> all = {WhaleTreeScanner::Options(), shallow, visible, crossing};
-    for (const WhaleTreeScanner::Options &options : all) {
+    const QList<Orcinus::TreeScanner::Options> all = {Orcinus::TreeScanner::Options(), shallow, visible, crossing};
+    for (const Orcinus::TreeScanner::Options &options : all) {
         QVERIFY(scanAndWait(&scanner, m_dir->path(), options).finished);
     }
     QCOMPARE(cache.statistics().misses, 4);
@@ -295,7 +295,7 @@ void WhaleTreeCacheTest::testOptionsAreKeys()
 
     // A trailing slash is the same root; any negative depth means no limit.
     QVERIFY(scanAndWait(&scanner, m_dir->path() + QLatin1Char('/')).finished);
-    WhaleTreeScanner::Options unlimited;
+    Orcinus::TreeScanner::Options unlimited;
     unlimited.maxDepth = -7;
     QVERIFY(scanAndWait(&scanner, m_dir->path(), unlimited).finished);
     QCOMPARE(cache.statistics().misses, 4);
@@ -309,8 +309,8 @@ void WhaleTreeCacheTest::testTwoScannersShareOneScan()
     WhaleTreeScannerImpl b(&cache);
     ScanCounter counter(20);
     counter.watchRoot(m_big.path());
-    QSignalSpy finishedA(&a, &WhaleTreeScanner::finished);
-    QSignalSpy finishedB(&b, &WhaleTreeScanner::finished);
+    QSignalSpy finishedA(&a, &Orcinus::TreeScanner::finished);
+    QSignalSpy finishedB(&b, &Orcinus::TreeScanner::finished);
     QVERIFY(a.scan(QUrl::fromLocalFile(m_big.path())));
     QVERIFY(b.scan(QUrl::fromLocalFile(m_big.path())));
     QTRY_VERIFY_WITH_TIMEOUT(finishedA.count() == 1 && finishedB.count() == 1, 30000);
@@ -318,7 +318,7 @@ void WhaleTreeCacheTest::testTwoScannersShareOneScan()
     QCOMPARE(counter.scans(), 1);
     QCOMPARE(cache.statistics().misses, 1);
     QCOMPARE(cache.statistics().joins, 1);
-    QCOMPARE(dump(finishedA.first().at(0).value<WhaleTreeNode>()), dump(finishedB.first().at(0).value<WhaleTreeNode>()));
+    QCOMPARE(dump(finishedA.first().at(0).value<Orcinus::TreeNode>()), dump(finishedB.first().at(0).value<Orcinus::TreeNode>()));
     // A third one later gets the kept tree.
     WhaleTreeScannerImpl c(&cache);
     QVERIFY(scanAndWait(&c, m_big.path()).finished);
@@ -333,9 +333,9 @@ void WhaleTreeCacheTest::testCancelOneConsumer()
     WhaleTreeScannerImpl b(&cache);
     ScanCounter counter(50);
     counter.watchRoot(m_big.path());
-    QSignalSpy finishedA(&a, &WhaleTreeScanner::finished);
-    QSignalSpy canceledA(&a, &WhaleTreeScanner::canceled);
-    QSignalSpy finishedB(&b, &WhaleTreeScanner::finished);
+    QSignalSpy finishedA(&a, &Orcinus::TreeScanner::finished);
+    QSignalSpy canceledA(&a, &Orcinus::TreeScanner::canceled);
+    QSignalSpy finishedB(&b, &Orcinus::TreeScanner::finished);
     QVERIFY(a.scan(QUrl::fromLocalFile(m_big.path())));
     QVERIFY(b.scan(QUrl::fromLocalFile(m_big.path())));
     QTest::qWait(50);
@@ -348,7 +348,7 @@ void WhaleTreeCacheTest::testCancelOneConsumer()
     QVERIFY(b.isRunning());
     QTRY_COMPARE_WITH_TIMEOUT(finishedB.count(), 1, 30000);
     QCOMPARE(finishedA.count(), 0);
-    QCOMPARE(finishedB.first().at(0).value<WhaleTreeNode>().fileCount(), 6000);
+    QCOMPARE(finishedB.first().at(0).value<Orcinus::TreeNode>().fileCount(), 6000);
     QCOMPARE(counter.scans(), 1);
     QCOMPARE(cache.statistics().entries, 1);
 }
@@ -360,7 +360,7 @@ void WhaleTreeCacheTest::testCancelAllConsumers()
     WhaleTreeScannerImpl b(&cache);
     ScanCounter counter(200);
     counter.watchRoot(m_big.path());
-    QSignalSpy finishedB(&b, &WhaleTreeScanner::finished);
+    QSignalSpy finishedB(&b, &Orcinus::TreeScanner::finished);
     QVERIFY(a.scan(QUrl::fromLocalFile(m_big.path())));
     QVERIFY(b.scan(QUrl::fromLocalFile(m_big.path())));
     QTest::qWait(50);
@@ -379,7 +379,7 @@ void WhaleTreeCacheTest::testCancelAllConsumers()
     QCOMPARE(statistics.watchedFolders, 0);
 
     // The next request scans anew.
-    WhaleTreeScanner::Options options;
+    Orcinus::TreeScanner::Options options;
     QVERIFY(scanAndWait(&a, m_dir->path(), options).finished);
     QCOMPARE(cache.statistics().misses, 2);
 }
@@ -405,7 +405,7 @@ void WhaleTreeCacheTest::testInvalidation()
     QFETCH(QStringList, expectedAfter);
     WhaleTreeCache cache(limits());
     WhaleTreeScannerImpl scanner(&cache);
-    const WhaleTreeNode before = scanAndWait(&scanner, m_dir->path()).root;
+    const Orcinus::TreeNode before = scanAndWait(&scanner, m_dir->path()).root;
     QCOMPARE(before.totalSize(), 607);
     QCOMPARE(cache.statistics().entries, 1);
 
@@ -431,13 +431,13 @@ void WhaleTreeCacheTest::testInvalidation()
     QCOMPARE(cache.statistics().invalidations, 1);
     QCOMPARE(cache.statistics().watchedFolders, 0);
 
-    const WhaleTreeNode after = scanAndWait(&scanner, m_dir->path()).root;
+    const Orcinus::TreeNode after = scanAndWait(&scanner, m_dir->path()).root;
     QCOMPARE(cache.statistics().misses, 2);
     const QString root = QDir::cleanPath(m_dir->path()) + QLatin1Char('/');
     QStringList paths;
-    std::function<void(const WhaleTreeNode &)> collect = [&](const WhaleTreeNode &node) {
+    std::function<void(const Orcinus::TreeNode &)> collect = [&](const Orcinus::TreeNode &node) {
         paths.append(node.path().mid(root.size()));
-        for (const WhaleTreeNode &entry : node.children()) {
+        for (const Orcinus::TreeNode &entry : node.children()) {
             collect(entry);
         }
     };
@@ -508,7 +508,7 @@ void WhaleTreeCacheTest::testEviction()
 
 void WhaleTreeCacheTest::testSnapshotOutlivesEviction()
 {
-    WhaleTreeNode held;
+    Orcinus::TreeNode held;
     {
         WhaleTreeCache cache(limits());
         WhaleTreeScannerImpl scanner(&cache);
@@ -518,7 +518,7 @@ void WhaleTreeCacheTest::testSnapshotOutlivesEviction()
     }
     // Cache and scanner are gone; the tree handed out is whole.
     QCOMPARE(held.totalSize(), 607);
-    const WhaleTreeNode deeper = child(child(held, QStringLiteral("sub")), QStringLiteral("deeper"));
+    const Orcinus::TreeNode deeper = child(child(held, QStringLiteral("sub")), QStringLiteral("deeper"));
     QCOMPARE(deeper.path(), QDir::cleanPath(path(QStringLiteral("sub/deeper"))));
     QCOMPARE(child(deeper, QStringLiteral("c.txt")).url(), QUrl::fromLocalFile(path(QStringLiteral("sub/deeper/c.txt"))));
     QCOMPARE(child(deeper, QStringLiteral("c.txt")).name(), QStringLiteral("c.txt"));
@@ -557,7 +557,7 @@ void WhaleTreeCacheTest::testChangeRightAfterScan()
     for (int round = 0; round < 20; ++round) {
         WhaleTreeCache cache(limits());
         WhaleTreeScannerImpl scanner(&cache);
-        QSignalSpy finished(&scanner, &WhaleTreeScanner::finished);
+        QSignalSpy finished(&scanner, &Orcinus::TreeScanner::finished);
         const QString file = path(QStringLiteral("sub/round%1.txt").arg(round));
         QVERIFY(scanner.scan(QUrl::fromLocalFile(m_dir->path())));
         // Wait for the worker, but not for its outcome to arrive (generously: while many tests
@@ -566,7 +566,7 @@ void WhaleTreeCacheTest::testChangeRightAfterScan()
         writeFile(file, 1);
         QTRY_COMPARE(finished.count(), 1);
         QTest::qWait(20);
-        const WhaleTreeNode again = scanAndWait(&scanner, m_dir->path()).root;
+        const Orcinus::TreeNode again = scanAndWait(&scanner, m_dir->path()).root;
         QVERIFY2(!child(child(again, QStringLiteral("sub")), QFileInfo(file).fileName()).isNull(), qPrintable(QString::number(round)));
     }
 }
@@ -579,13 +579,13 @@ void WhaleTreeCacheTest::testOneScanPerScanner()
     QVERIFY(scanner.scan(QUrl::fromLocalFile(m_big.path())));
     QVERIFY(!scanner.scan(QUrl::fromLocalFile(m_dir->path())));
     // Also not for a kept tree.
-    QSignalSpy finished(&scanner, &WhaleTreeScanner::finished);
+    QSignalSpy finished(&scanner, &Orcinus::TreeScanner::finished);
     QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 30000);
     QVERIFY(scanner.scan(QUrl::fromLocalFile(m_big.path())));
     QVERIFY(scanner.isRunning());
     QVERIFY(!scanner.scan(QUrl::fromLocalFile(m_dir->path())));
     // Canceling a kept tree's delivery: canceled, no finished.
-    QSignalSpy canceled(&scanner, &WhaleTreeScanner::canceled);
+    QSignalSpy canceled(&scanner, &Orcinus::TreeScanner::canceled);
     scanner.cancel();
     QCOMPARE(canceled.count(), 1);
     QTest::qWait(50);
@@ -617,7 +617,7 @@ void WhaleTreeCacheTest::testNotKept()
 {
     WhaleTreeCache cache(limits());
     WhaleTreeScannerImpl scanner(&cache);
-    QSignalSpy failed(&scanner, &WhaleTreeScanner::failed);
+    QSignalSpy failed(&scanner, &Orcinus::TreeScanner::failed);
     // Failures are not kept.
     QVERIFY(scanner.scan(QUrl(QStringLiteral("sftp://example.org/home"))));
     QVERIFY(failed.wait());
@@ -666,7 +666,7 @@ void WhaleTreeCacheTest::testContextsOfAWindowShareTheCache()
     window.actionCollection()->action(QStringLiteral("split_view"))->trigger();
     DolphinTabPage *page = window.findChild<DolphinTabWidget *>(QStringLiteral("tabWidget"))->currentTabPage();
     WhaleViewRegistry registry;
-    WhaleViewPlugin *plugin = registry.plugin(testListId);
+    Orcinus::ViewPlugin *plugin = registry.plugin(testListId);
     QVERIFY(plugin);
     WhaleViewHost *left = page->primaryViewContainer()->viewHost();
     WhaleViewHost *right = page->secondaryViewContainer()->viewHost();
@@ -675,11 +675,11 @@ void WhaleTreeCacheTest::testContextsOfAWindowShareTheCache()
 
     WhaleTreeCache *cache = window.findChild<WhaleViewActions *>()->treeCache();
     QVERIFY(cache);
-    WhaleTreeScanner *a = left->pluginContext()->treeScanner();
-    WhaleTreeScanner *b = right->pluginContext()->treeScanner();
+    Orcinus::TreeScanner *a = left->pluginContext()->treeScanner();
+    Orcinus::TreeScanner *b = right->pluginContext()->treeScanner();
     QVERIFY(a != b);
-    QSignalSpy finishedA(a, &WhaleTreeScanner::finished);
-    QSignalSpy finishedB(b, &WhaleTreeScanner::finished);
+    QSignalSpy finishedA(a, &Orcinus::TreeScanner::finished);
+    QSignalSpy finishedB(b, &Orcinus::TreeScanner::finished);
     QVERIFY(a->scan(QUrl::fromLocalFile(m_big.path())));
     QVERIFY(b->scan(QUrl::fromLocalFile(m_big.path())));
     QTRY_VERIFY_WITH_TIMEOUT(finishedA.count() == 1 && finishedB.count() == 1, 30000);

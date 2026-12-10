@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#ifndef WHALEPREVIEWPROVIDER_H
-#define WHALEPREVIEWPROVIDER_H
+#ifndef ORCINUS_PREVIEWPROVIDER_H
+#define ORCINUS_PREVIEWPROVIDER_H
 
 #include "whaleviewapi_export.h"
 
@@ -19,7 +19,9 @@
 
 #include <memory>
 
-class WhalePreviewProviderPrivate;
+namespace Orcinus
+{
+class PreviewProviderPrivate;
 
 /**
  * @brief Thumbnails of files for a view, made by KDE's preview system.
@@ -34,19 +36,19 @@ class WhalePreviewProviderPrivate;
  * canceled first. Several requests may run at the same time; nothing blocks the GUI.
  *
  * Previews are only made while isEnabled(): the user wants previews at the location
- * ("Show Previews") and the view declares WhaleViewCapability::Previews. When that
+ * ("Show Previews") and the view declares ViewCapability::Previews. When that
  * ends, all requests are canceled; when it changes, enabledChanged() is emitted.
  * Changing the location cancels all requests, too.
  *
  * The provider belongs to the view's context and lives as long as it; requests still
  * running when it is destroyed are canceled.
  */
-class WHALEVIEWAPI_EXPORT WhalePreviewProvider : public QObject
+class WHALEVIEWAPI_EXPORT PreviewProvider : public QObject
 {
     Q_OBJECT
 
 public:
-    ~WhalePreviewProvider() override;
+    ~PreviewProvider() override;
 
     /**
      * @return True if the view should show previews; requests are only served then.
@@ -97,10 +99,11 @@ Q_SIGNALS:
     void enabledChanged(bool enabled);
 
 protected:
-    explicit WhalePreviewProvider(QObject *parent = nullptr);
+    explicit PreviewProvider(QObject *parent = nullptr);
 
 private:
-    const std::unique_ptr<WhalePreviewProviderPrivate> d;
+    const std::unique_ptr<PreviewProviderPrivate> d;
 };
+}
 
 #endif

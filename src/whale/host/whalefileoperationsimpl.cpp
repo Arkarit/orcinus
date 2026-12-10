@@ -56,7 +56,7 @@ QPointer<QMimeData> &dragData()
 }
 
 WhaleFileOperationsImpl::WhaleFileOperationsImpl(DolphinViewBridge *bridge, QObject *parent)
-    : WhaleFileOperations(parent)
+    : Orcinus::FileOperations(parent)
     , m_bridge(bridge)
 {
 }
@@ -171,7 +171,7 @@ bool WhaleFileOperationsImpl::removesLocation(const QList<QUrl> &urls) const
     });
 }
 
-WhaleFileOperations::Operations WhaleFileOperationsImpl::supportedOperations(const QList<QUrl> &urls) const
+Orcinus::FileOperations::Operations WhaleFileOperationsImpl::supportedOperations(const QList<QUrl> &urls) const
 {
     Operations operations;
     if (urls.isEmpty() || std::any_of(urls.cbegin(), urls.cend(), [](const QUrl &url) {

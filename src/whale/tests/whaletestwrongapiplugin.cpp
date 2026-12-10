@@ -8,7 +8,7 @@
 // provide. The registry must reject it from its metadata alone. If the library
 // gets loaded anyway, its static initializer marks that in the environment.
 
-#include "whaleviewplugin.h"
+#include "orcinus/viewplugin.h"
 
 #include <KPluginFactory>
 
@@ -17,17 +17,17 @@ namespace
 [[maybe_unused]] const bool s_markLoaded = qputenv("WHALE_TEST_WRONGAPI_LOADED", "1");
 }
 
-class WhaleTestWrongApiPlugin : public WhaleViewPlugin
+class WhaleTestWrongApiPlugin : public Orcinus::ViewPlugin
 {
     Q_OBJECT
 
 public:
     explicit WhaleTestWrongApiPlugin(QObject *parent)
-        : WhaleViewPlugin(parent)
+        : Orcinus::ViewPlugin(parent)
     {
     }
 
-    WhaleView *createView(WhaleViewContext *, QObject *) override
+    Orcinus::View *createView(Orcinus::ViewContext *, QObject *) override
     {
         return nullptr;
     }

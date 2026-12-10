@@ -46,7 +46,7 @@ int systemWatchLimit()
 }
 
 WhaleTreeScanJob::WhaleTreeScanJob(const QUrl &root,
-                                   const WhaleTreeScanner::Options &options,
+                                   const Orcinus::TreeScanner::Options &options,
                                    quint64 owner,
                                    const std::function<bool(const QByteArray &)> &watchFolder,
                                    QObject *parent)
@@ -154,14 +154,14 @@ size_t qHash(const WhaleTreeCache::Key &key, size_t seed)
     return qHashMulti(seed, key.root, key.maxDepth, key.stayOnFilesystem, key.includeHidden);
 }
 
-WhaleTreeCache::Key WhaleTreeCache::keyOf(const QUrl &root, const WhaleTreeScanner::Options &options)
+WhaleTreeCache::Key WhaleTreeCache::keyOf(const QUrl &root, const Orcinus::TreeScanner::Options &options)
 {
     // Only options that change the tree; a negative depth always means "no limit".
     const QString path = root.isLocalFile() ? QDir::cleanPath(root.toLocalFile()) : root.toString();
     return Key{path, std::max(-1, options.maxDepth), options.stayOnFilesystem, options.includeHidden};
 }
 
-std::optional<WhaleTreeWalker::Outcome> WhaleTreeCache::lookup(const QUrl &root, const WhaleTreeScanner::Options &options)
+std::optional<WhaleTreeWalker::Outcome> WhaleTreeCache::lookup(const QUrl &root, const Orcinus::TreeScanner::Options &options)
 {
     // Changes that happened before this request (e.g. by a file operation that has just
     // finished) must drop their trees first, even if their report is still queued.
@@ -175,7 +175,7 @@ std::optional<WhaleTreeWalker::Outcome> WhaleTreeCache::lookup(const QUrl &root,
     return entry->outcome;
 }
 
-WhaleTreeScanJob *WhaleTreeCache::job(const QUrl &root, const WhaleTreeScanner::Options &options)
+WhaleTreeScanJob *WhaleTreeCache::job(const QUrl &root, const Orcinus::TreeScanner::Options &options)
 {
     const Key key = keyOf(root, options);
     if (WhaleTreeScanJob *running = m_running.value(key)) {

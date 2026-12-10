@@ -6,9 +6,9 @@
 
 #include "whaleviewregistry.h"
 
+#include "orcinus/viewplugin.h"
 #include "whaleviewapiversion.h"
 #include "whaleviewdebug.h"
-#include "whaleviewplugin.h"
 
 #include <KPluginFactory>
 
@@ -87,13 +87,13 @@ KPluginMetaData WhaleViewRegistry::pluginMetaData(const QString &pluginId)
     return {};
 }
 
-WhaleViewPlugin *WhaleViewRegistry::plugin(const QString &pluginId)
+Orcinus::ViewPlugin *WhaleViewRegistry::plugin(const QString &pluginId)
 {
     if (m_unavailablePluginIds.contains(pluginId)) {
         qCDebug(WhaleViewDebug) << "The view plugin" << pluginId << "is made unavailable";
         return nullptr;
     }
-    if (WhaleViewPlugin *instance = m_instances.value(pluginId)) {
+    if (Orcinus::ViewPlugin *instance = m_instances.value(pluginId)) {
         return instance;
     }
     if (m_failedPluginIds.contains(pluginId)) {
@@ -106,7 +106,7 @@ WhaleViewPlugin *WhaleViewRegistry::plugin(const QString &pluginId)
         return nullptr;
     }
 
-    const auto result = KPluginFactory::instantiatePlugin<WhaleViewPlugin>(metaData, this);
+    const auto result = KPluginFactory::instantiatePlugin<Orcinus::ViewPlugin>(metaData, this);
     if (!result) {
         qCWarning(WhaleViewDebug).noquote() << "Could not load view plugin" << pluginId << "from" << metaData.fileName() << ":" << result.errorText;
         m_failedPluginIds.insert(pluginId);

@@ -19,7 +19,7 @@ Comment: Built into libdolphinvcs.so.6, which Orcinus installs as a private copy
  /usr/lib/<arch>/orcinus so that Dolphin's version control plugins can load.
 License: LGPL-2.0-only
 
-Files: src/dolphinpart.* src/dolphinpart_ext.* src/whale/api/*
+Files: src/dolphinpart.* src/dolphinpart_ext.* src/pluginapi/*
 Copyright: The Dolphin authors (see the SPDX headers of the files)
  2026 Orcinus contributors
 License: LGPL-2.0-or-later

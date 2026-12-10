@@ -7,8 +7,8 @@
 #include "whalecommandrouter.h"
 
 #include "dolphinviewbridge.h"
+#include "orcinus/view.h"
 #include "views/dolphinview.h"
-#include "whaleview.h"
 #include "whaleviewcontextimpl.h"
 #include "whaleviewdebug.h"
 #include "whaleviewhost.h"
@@ -25,7 +25,7 @@ WhaleCommandRouter::Source WhaleCommandRouter::source(const DolphinView *view)
     if (!host || host->isDolphinViewShown()) {
         return Source::FileList;
     }
-    return (host->currentView()->capabilities() & WhaleViewCapability::RecursiveContent) ? Source::PluginView : Source::MirroredPluginView;
+    return (host->currentView()->capabilities() & Orcinus::ViewCapability::RecursiveContent) ? Source::PluginView : Source::MirroredPluginView;
 }
 
 QString WhaleCommandRouter::sourceName(Source source)
@@ -69,9 +69,9 @@ KFileItemList WhaleCommandRouter::selectedItems(const DolphinView *view)
     return items;
 }
 
-bool WhaleCommandRouter::perform(DolphinView *view, WhaleFileOperations::Operation operation)
+bool WhaleCommandRouter::perform(DolphinView *view, Orcinus::FileOperations::Operation operation)
 {
-    using Operation = WhaleFileOperations::Operation;
+    using Operation = Orcinus::FileOperations::Operation;
     if (!routes(view)) {
         return false;
     }
@@ -81,7 +81,7 @@ bool WhaleCommandRouter::perform(DolphinView *view, WhaleFileOperations::Operati
         // The actions are disabled then; Properties shows the location's, as in the file list.
         return operation != Operation::Properties;
     }
-    WhaleFileOperations *operations = host->pluginContext()->fileOperations();
+    Orcinus::FileOperations *operations = host->pluginContext()->fileOperations();
     if (!(operations->supportedOperations(urls) & operation)) {
         qCDebug(WhaleViewDebug) << "Not carried out (not supported for the selection):" << operation << urls;
         return true;

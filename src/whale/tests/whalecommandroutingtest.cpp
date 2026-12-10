@@ -12,17 +12,17 @@
 #include "dolphinviewbridge.h"
 #include "dolphinviewcontainer.h"
 #include "kitemviews/private/kitemlistroleeditor.h"
+#include "orcinus/fileoperations.h"
+#include "orcinus/view.h"
+#include "orcinus/viewcontext.h"
+#include "orcinus/viewplugin.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
 #include "whalecommandrouter.h"
-#include "whalefileoperations.h"
 #include "whalefileoperationsimpl.h"
-#include "whaleview.h"
 #include "whaleviewactions.h"
-#include "whaleviewcontext.h"
 #include "whaleviewhost.h"
-#include "whaleviewplugin.h"
 #include "whaleviewregistry.h"
 
 #include <KActionCollection>
@@ -90,11 +90,11 @@ T *visibleDialog()
  * A view with a selection of its own that the test sets (like the treemap's, but any URLs,
  * also the location or several items).
  */
-class OwnSelectionView : public WhaleView
+class OwnSelectionView : public Orcinus::View
 {
 public:
-    explicit OwnSelectionView(WhaleViewContext *context)
-        : WhaleView(context)
+    explicit OwnSelectionView(Orcinus::ViewContext *context)
+        : Orcinus::View(context)
         , m_widget(new QLineEdit)
     {
         m_widget->setObjectName(QStringLiteral("ownSelectionView"));
@@ -107,9 +107,9 @@ public:
     {
         return m_widget;
     }
-    WhaleViewCapabilities capabilities() const override
+    Orcinus::ViewCapabilities capabilities() const override
     {
-        return WhaleViewCapability::Selection | WhaleViewCapability::RecursiveContent;
+        return Orcinus::ViewCapability::Selection | Orcinus::ViewCapability::RecursiveContent;
     }
     QList<QUrl> selectedItems() const override
     {
@@ -126,10 +126,10 @@ private:
     QList<QUrl> m_selected;
 };
 
-class OwnSelectionPlugin : public WhaleViewPlugin
+class OwnSelectionPlugin : public Orcinus::ViewPlugin
 {
 public:
-    WhaleView *createView(WhaleViewContext *context, QObject *parent) override
+    Orcinus::View *createView(Orcinus::ViewContext *context, QObject *parent) override
     {
         Q_UNUSED(parent)
         view = new OwnSelectionView(context);
@@ -197,7 +197,7 @@ private:
     QTemporaryDir m_tmpHome;
     QString m_openerLog;
     QScopedPointer<TestDir> m_dir;
-    QList<WhaleFileOperations::Operation> m_confirmed;
+    QList<Orcinus::FileOperations::Operation> m_confirmed;
     QScopedPointer<DolphinMainWindow> m_mainWindow;
     OwnSelectionPlugin m_ownPlugin;
 };
@@ -264,7 +264,7 @@ void WhaleCommandRoutingTest::init()
     GeneralSettings::setRenameInline(true);
     // Removing and cutting in a treemap are always confirmed: confirmed here, recorded.
     m_confirmed.clear();
-    WhaleFileOperationsImpl::setConfirmationRunner([this](WhaleFileOperations::Operation operation, const QList<QUrl> &) {
+    WhaleFileOperationsImpl::setConfirmationRunner([this](Orcinus::FileOperations::Operation operation, const QList<QUrl> &) {
         m_confirmed.append(operation);
         return true;
     });
@@ -317,7 +317,7 @@ DolphinViewContainer *WhaleCommandRoutingTest::showMainWindow()
 
 QWidget *WhaleCommandRoutingTest::showTreemap(DolphinViewContainer *container)
 {
-    WhaleViewPlugin *plugin = viewActions()->registry()->plugin(treemapId);
+    Orcinus::ViewPlugin *plugin = viewActions()->registry()->plugin(treemapId);
     if (!plugin || !container->viewHost()->showPluginView(treemapId, plugin)) {
         return nullptr;
     }
@@ -429,13 +429,13 @@ void WhaleCommandRoutingTest::testFileListIsTheSource()
     DolphinView *view = container->view();
     QCOMPARE(WhaleCommandRouter::source(view), Source::FileList);
     QVERIFY(!WhaleCommandRouter::routes(view));
-    container->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("root/top.txt"))}, url(QStringLiteral("root/top.txt"))));
+    container->viewHost()->bridge()->setSelection(Orcinus::Selection({url(QStringLiteral("root/top.txt"))}, url(QStringLiteral("root/top.txt"))));
     QCOMPARE(WhaleCommandRouter::selectedUrls(view), QList<QUrl>({url(QStringLiteral("root/top.txt"))}));
     // Not routed: Dolphin's slots do their own work.
     QVERIFY(!viewActions()->routeAction(view, KStandardAction::name(KStandardAction::MoveToTrash)));
 
     // A plugin view that shows Whale's selection: the same selection, Dolphin's path.
-    WhaleViewPlugin *testList = viewActions()->registry()->plugin(testListId);
+    Orcinus::ViewPlugin *testList = viewActions()->registry()->plugin(testListId);
     QVERIFY(testList && container->viewHost()->showPluginView(testListId, testList));
     QCOMPARE(WhaleCommandRouter::source(view), Source::MirroredPluginView);
     QCOMPARE(WhaleCommandRouter::selectedUrls(view), QList<QUrl>({url(QStringLiteral("root/top.txt"))}));
@@ -471,7 +471,7 @@ void WhaleCommandRoutingTest::testActivePaneDecides()
     QVERIFY(treemap);
     DolphinViewContainer *right = openSplit(url(QStringLiteral("target")));
     QVERIFY(right);
-    right->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("target/existing.txt"))}, url(QStringLiteral("target/existing.txt"))));
+    right->viewHost()->bridge()->setSelection(Orcinus::Selection({url(QStringLiteral("target/existing.txt"))}, url(QStringLiteral("target/existing.txt"))));
 
     // Left: the treemap's deep selection.
     const QUrl deep = url(QStringLiteral("root/deep/copy-me.txt"));
@@ -642,7 +642,7 @@ void WhaleCommandRoutingTest::testNoFallbackToTheHiddenSelection()
     OwnSelectionView *view = showOwnSelectionView(container);
     QVERIFY(view);
     // The hidden DolphinView has a selection of its own (top.txt), the view another one.
-    container->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("root/top.txt"))}, url(QStringLiteral("root/top.txt"))));
+    container->viewHost()->bridge()->setSelection(Orcinus::Selection({url(QStringLiteral("root/top.txt"))}, url(QStringLiteral("root/top.txt"))));
     view->select({url(QStringLiteral("root/deep/trash-me.txt"))});
     action(KStandardAction::name(KStandardAction::MoveToTrash))->trigger();
     QTRY_VERIFY(!QFile::exists(path(QStringLiteral("root/deep/trash-me.txt"))));
@@ -868,7 +868,7 @@ void WhaleCommandRoutingTest::testCopyAndMoveToOtherPane()
     QVERIFY(treemap);
     DolphinViewContainer *right = openSplit(url(QStringLiteral("target")));
     QVERIFY(right);
-    right->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("target/existing.txt"))}, url(QStringLiteral("target/existing.txt"))));
+    right->viewHost()->bridge()->setSelection(Orcinus::Selection({url(QStringLiteral("target/existing.txt"))}, url(QStringLiteral("target/existing.txt"))));
     QAction *copyTo = action(QStringLiteral("copy_to_inactive_split_view"));
     QAction *moveTo = action(QStringLiteral("move_to_inactive_split_view"));
 
@@ -895,7 +895,7 @@ void WhaleCommandRoutingTest::testCopyAndMoveToOtherPane()
     // Right active: nothing goes into the treemap on the left, it has no destination folder.
     right->setActive(true);
     QTRY_COMPARE(m_mainWindow->activeViewContainer(), right);
-    right->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("target/existing.txt"))}, url(QStringLiteral("target/existing.txt"))));
+    right->viewHost()->bridge()->setSelection(Orcinus::Selection({url(QStringLiteral("target/existing.txt"))}, url(QStringLiteral("target/existing.txt"))));
     QTRY_VERIFY(!copyTo->isEnabled());
     QVERIFY(!moveTo->isEnabled());
     QSignalSpy messages(left->viewHost(), &WhaleViewHost::messageRequested);
@@ -932,7 +932,7 @@ void WhaleCommandRoutingTest::testFileListUnchanged()
     container->setSelectionModeEnabled(false);
     QTRY_VERIFY(!container->isSelectionModeEnabled());
     // F2 with a selection: Dolphin's inline editor.
-    container->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("root/top.txt"))}, url(QStringLiteral("root/top.txt"))));
+    container->viewHost()->bridge()->setSelection(Orcinus::Selection({url(QStringLiteral("root/top.txt"))}, url(QStringLiteral("root/top.txt"))));
     QTRY_COMPARE(view->selectedItems().count(), 1);
     action(KStandardAction::name(KStandardAction::RenameFile))->trigger();
     QTRY_VERIFY(view->findChild<KItemListRoleEditor *>() && view->findChild<KItemListRoleEditor *>()->isVisible());

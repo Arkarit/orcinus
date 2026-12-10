@@ -5,14 +5,14 @@
  */
 
 #include "whaleviewregistry.h"
-#include "whalefileoperations.h"
-#include "whaleitemlist.h"
-#include "whalepreviewprovider.h"
-#include "whaletreescanner.h"
-#include "whaleview.h"
+#include "orcinus/fileoperations.h"
+#include "orcinus/itemlist.h"
+#include "orcinus/previewprovider.h"
+#include "orcinus/treescanner.h"
+#include "orcinus/view.h"
+#include "orcinus/viewcontext.h"
+#include "orcinus/viewplugin.h"
 #include "whaleviewapiversion.h"
-#include "whaleviewcontext.h"
-#include "whaleviewplugin.h"
 
 #include <QJsonObject>
 #include <QPointer>
@@ -25,20 +25,20 @@ namespace
 const QString helloId = QStringLiteral("whale_hello");
 const QString wrongApiId = QStringLiteral("whale_test_wrongapi");
 
-class EmptyItemList : public WhaleItemList
+class EmptyItemList : public Orcinus::ItemList
 {
 public:
     explicit EmptyItemList(QObject *parent)
-        : WhaleItemList(parent)
+        : Orcinus::ItemList(parent)
     {
     }
 };
 
-class NoPreviews : public WhalePreviewProvider
+class NoPreviews : public Orcinus::PreviewProvider
 {
 public:
     explicit NoPreviews(QObject *parent)
-        : WhalePreviewProvider(parent)
+        : Orcinus::PreviewProvider(parent)
     {
     }
     bool isEnabled() const override
@@ -60,11 +60,11 @@ public:
     }
 };
 
-class NoFileOperations : public WhaleFileOperations
+class NoFileOperations : public Orcinus::FileOperations
 {
 public:
     explicit NoFileOperations(QObject *parent)
-        : WhaleFileOperations(parent)
+        : Orcinus::FileOperations(parent)
     {
     }
     Qt::DropAction startDrag(const QList<QUrl> &, const QPixmap &) override
@@ -118,11 +118,11 @@ public:
     }
 };
 
-class NoTreeScanner : public WhaleTreeScanner
+class NoTreeScanner : public Orcinus::TreeScanner
 {
 public:
     explicit NoTreeScanner(QObject *parent)
-        : WhaleTreeScanner(parent)
+        : Orcinus::TreeScanner(parent)
     {
     }
     bool scan(const QUrl &, const Options &) override
@@ -138,7 +138,7 @@ public:
     }
 };
 
-class TestContext : public WhaleViewContext
+class TestContext : public Orcinus::ViewContext
 {
 public:
     QUrl url() const override
@@ -146,7 +146,7 @@ public:
         return m_url;
     }
 
-    WhaleItemList *items() const override
+    Orcinus::ItemList *items() const override
     {
         return m_items;
     }
@@ -156,12 +156,12 @@ public:
         return false;
     }
 
-    WhaleSelection selection() const override
+    Orcinus::Selection selection() const override
     {
         return m_selection;
     }
 
-    void setSelection(const WhaleSelection &selection) override
+    void setSelection(const Orcinus::Selection &selection) override
     {
         m_selection = selection;
     }
@@ -187,17 +187,17 @@ public:
         Q_UNUSED(url)
     }
 
-    WhalePreviewProvider *previews() const override
+    Orcinus::PreviewProvider *previews() const override
     {
         return m_previews;
     }
 
-    WhaleFileOperations *fileOperations() const override
+    Orcinus::FileOperations *fileOperations() const override
     {
         return m_fileOperations;
     }
 
-    WhaleTreeScanner *treeScanner() const override
+    Orcinus::TreeScanner *treeScanner() const override
     {
         return m_treeScanner;
     }
@@ -214,7 +214,7 @@ private:
     NoPreviews *const m_previews = new NoPreviews(this);
     NoFileOperations *const m_fileOperations = new NoFileOperations(this);
     NoTreeScanner *const m_treeScanner = new NoTreeScanner(this);
-    WhaleSelection m_selection;
+    Orcinus::Selection m_selection;
 };
 
 bool containsPlugin(const QList<KPluginMetaData> &plugins, const QString &pluginId)
@@ -355,7 +355,7 @@ void WhaleViewRegistryTest::testInstantiation()
 {
     WhaleViewRegistry registry;
     ignoreWrongApiWarning();
-    WhaleViewPlugin *plugin = registry.plugin(helloId);
+    Orcinus::ViewPlugin *plugin = registry.plugin(helloId);
     QVERIFY(plugin);
     QCOMPARE(plugin->parent(), &registry);
     QVERIFY(plugin->supportsUrl(QUrl::fromLocalFile(QStringLiteral("/"))));
@@ -368,15 +368,15 @@ void WhaleViewRegistryTest::testCreateViewAndWidget()
 {
     WhaleViewRegistry registry;
     ignoreWrongApiWarning();
-    WhaleViewPlugin *plugin = registry.plugin(helloId);
+    Orcinus::ViewPlugin *plugin = registry.plugin(helloId);
     QVERIFY(plugin);
 
     TestContext context;
     QObject owner;
-    WhaleView *view = plugin->createView(&context, &owner);
+    Orcinus::View *view = plugin->createView(&context, &owner);
     QVERIFY(view);
     QCOMPARE(view->parent(), &owner);
-    QCOMPARE(view->capabilities(), WhaleViewCapabilities());
+    QCOMPARE(view->capabilities(), Orcinus::ViewCapabilities());
     QVERIFY(view->saveState().isEmpty());
 
     QPointer<QWidget> widget = view->widget();

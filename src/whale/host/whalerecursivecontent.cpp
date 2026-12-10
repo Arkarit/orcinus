@@ -69,8 +69,8 @@ void WhaleRecursiveContent::setTreeCache(WhaleTreeCache *cache)
     cancel();
     m_cache = cache;
     m_scanner = std::make_unique<WhaleTreeScannerImpl>(cache);
-    connect(m_scanner.get(), &WhaleTreeScanner::finished, this, &WhaleRecursiveContent::slotScanFinished);
-    connect(m_scanner.get(), &WhaleTreeScanner::failed, this, &WhaleRecursiveContent::slotScanFailed);
+    connect(m_scanner.get(), &Orcinus::TreeScanner::finished, this, &WhaleRecursiveContent::slotScanFinished);
+    connect(m_scanner.get(), &Orcinus::TreeScanner::failed, this, &WhaleRecursiveContent::slotScanFailed);
     if (cache) {
         connect(cache, &WhaleTreeCache::treeChanged, this, &WhaleRecursiveContent::slotTreeChanged);
     }
@@ -85,7 +85,7 @@ void WhaleRecursiveContent::setEnabled(bool enabled)
         return;
     }
 
-    const WhaleSelection selection = m_bridge->selection();
+    const Orcinus::Selection selection = m_bridge->selection();
     if (enabled) {
         if (!m_bridge->isLoading()) {
             // The location is shown already: load it again, so the file list goes through
@@ -200,7 +200,7 @@ void WhaleRecursiveContent::startScan()
         return;
     }
 
-    WhaleTreeScanner::Options options;
+    Orcinus::TreeScanner::Options options;
     options.includeHidden = m_includeHidden;
     m_clock.start();
     m_scanner->scan(m_root, options);
@@ -223,7 +223,7 @@ void WhaleRecursiveContent::cancel()
     }
 }
 
-void WhaleRecursiveContent::slotScanFinished(const WhaleTreeNode &root)
+void WhaleRecursiveContent::slotScanFinished(const Orcinus::TreeNode &root)
 {
     m_timing.scanMs = m_clock.restart();
     auto canceled = std::make_shared<std::atomic_bool>(false);

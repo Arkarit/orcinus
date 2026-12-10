@@ -15,7 +15,7 @@
 /**
  * @brief Which view a view area shows at a location, and the states of its views.
  *
- * The states are the opaque WhaleView::saveState() blobs, kept per view ID, so a view
+ * The states are the opaque Orcinus::View::saveState() blobs, kept per view ID, so a view
  * never gets the state of another one. A state is kept even while its view is not
  * shown or its plugin is missing, so it survives until the plugin comes back.
  */

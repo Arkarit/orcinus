@@ -7,7 +7,7 @@
 #ifndef WHALERECURSIVECONTENT_H
 #define WHALERECURSIVECONTENT_H
 
-#include "whaletreescanner.h"
+#include "orcinus/treescanner.h"
 
 #include <KFileItem>
 
@@ -24,7 +24,10 @@ class DolphinViewBridge;
 class QMimeData;
 class QTimer;
 class WhaleTreeCache;
-class WhaleTreeNode;
+namespace Orcinus
+{
+class TreeNode;
+}
 class WhaleTreeScannerImpl;
 template<typename T>
 class QFutureWatcher;
@@ -42,7 +45,7 @@ struct Result;
  * the DolphinView's model takes its items from here (KFileItemModel external items)
  * instead of the location's listing:
  *
- *   WhaleTreeScanner (shared cache, M8b) -> WhaleRecursiveProjection (worker) -> model
+ *   Orcinus::TreeScanner (shared cache, M8b) -> WhaleRecursiveProjection (worker) -> model
  *
  * - Files only, no folder rows; local folders only (the host enables it for those).
  * - Hidden files follow "Show Hidden Files": without them the scan leaves out hidden
@@ -152,7 +155,7 @@ protected:
 private:
     void startScan();
     void cancel();
-    void slotScanFinished(const WhaleTreeNode &root);
+    void slotScanFinished(const Orcinus::TreeNode &root);
     void slotScanFailed();
     void slotProjected();
     void apply(const KFileItemList &items);

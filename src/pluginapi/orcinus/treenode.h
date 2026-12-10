@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#ifndef WHALETREENODE_H
-#define WHALETREENODE_H
+#ifndef ORCINUS_TREENODE_H
+#define ORCINUS_TREENODE_H
 
 #include "whaleviewapi_export.h"
 
@@ -15,10 +15,12 @@
 #include <QString>
 #include <QUrl>
 
-class WhaleTreeNodeData;
+namespace Orcinus
+{
+class TreeNodeData;
 
 /**
- * @brief One entry of a scanned folder tree (WhaleTreeScanner), with its sizes.
+ * @brief One entry of a scanned folder tree (TreeScanner), with its sizes.
  *
  * A node is an immutable snapshot: once a scan has delivered it, it never changes,
  * and it can be read in any thread. Copies are cheap; a node and its children stay
@@ -32,7 +34,7 @@ class WhaleTreeNodeData;
  * - totalSize(): size() plus the totalSize() of everything below, including what lies
  *   beyond the scan's depth limit.
  */
-class WHALEVIEWAPI_EXPORT WhaleTreeNode
+class WHALEVIEWAPI_EXPORT TreeNode
 {
 public:
     enum class Type {
@@ -45,10 +47,10 @@ public:
     };
 
     /// A null node.
-    WhaleTreeNode();
-    ~WhaleTreeNode();
-    WhaleTreeNode(const WhaleTreeNode &other);
-    WhaleTreeNode &operator=(const WhaleTreeNode &other);
+    TreeNode();
+    ~TreeNode();
+    TreeNode(const TreeNode &other);
+    TreeNode &operator=(const TreeNode &other);
 
     bool isNull() const;
 
@@ -86,15 +88,16 @@ public:
      * @return The entries of a folder, sorted by name (byte order). Empty below the
      *         scan's depth limit, even if the folder has content (see totalSize()).
      */
-    QList<WhaleTreeNode> children() const;
+    QList<TreeNode> children() const;
 
     /// For Whale's scanner: a node from its data (whaletreenode_p.h).
-    explicit WhaleTreeNode(const QExplicitlySharedDataPointer<const WhaleTreeNodeData> &data);
+    explicit TreeNode(const QExplicitlySharedDataPointer<const TreeNodeData> &data);
 
 private:
-    QExplicitlySharedDataPointer<const WhaleTreeNodeData> d;
+    QExplicitlySharedDataPointer<const TreeNodeData> d;
 };
+}
 
-Q_DECLARE_METATYPE(WhaleTreeNode)
+Q_DECLARE_METATYPE(Orcinus::TreeNode)
 
 #endif

@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#ifndef WHALEITEMLIST_H
-#define WHALEITEMLIST_H
+#ifndef ORCINUS_ITEMLIST_H
+#define ORCINUS_ITEMLIST_H
 
 #include "whaleviewapi_export.h"
 
@@ -16,7 +16,9 @@
 
 #include <memory>
 
-class WhaleItemListPrivate;
+namespace Orcinus
+{
+class ItemListPrivate;
 
 /**
  * @brief The items of the location shown in a view area, in the host's order.
@@ -31,12 +33,12 @@ class WhaleItemListPrivate;
  * new state while the signal is delivered. The indexes of a signal refer to the
  * list as it was right before that step.
  */
-class WHALEVIEWAPI_EXPORT WhaleItemList : public QObject
+class WHALEVIEWAPI_EXPORT ItemList : public QObject
 {
     Q_OBJECT
 
 public:
-    ~WhaleItemList() override;
+    ~ItemList() override;
 
     int count() const;
     bool isEmpty() const;
@@ -86,7 +88,7 @@ protected:
     /**
      * Creates an empty list. Only the host fills a list.
      */
-    explicit WhaleItemList(QObject *parent = nullptr);
+    explicit ItemList(QObject *parent = nullptr);
 
     /**
      * The modifiers for the host. Each one changes the list and emits the
@@ -99,7 +101,8 @@ protected:
     void changeItems(int index, const KFileItemList &items);
 
 private:
-    const std::unique_ptr<WhaleItemListPrivate> d;
+    const std::unique_ptr<ItemListPrivate> d;
 };
+}
 
 #endif

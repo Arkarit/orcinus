@@ -7,16 +7,16 @@
 #ifndef TREEMAPLAYOUT_H
 #define TREEMAPLAYOUT_H
 
-#include "whaletreenode.h"
+#include "orcinus/treenode.h"
 
 #include <QList>
 #include <QRectF>
 
 /**
- * @brief Squarified treemap layout (Bruls, Huizing, van Wijk 2000) of a WhaleTreeNode tree.
+ * @brief Squarified treemap layout (Bruls, Huizing, van Wijk 2000) of a Orcinus::TreeNode tree.
  *
  * Every entry with a size gets a rectangle whose area is proportional to its
- * WhaleTreeNode::totalSize(), inside the rectangle of its folder. The children of a
+ * Orcinus::TreeNode::totalSize(), inside the rectangle of its folder. The children of a
  * folder fill its rectangle completely and do not overlap; entries of size 0 get no
  * rectangle. The result only depends on the tree and the bounds: children are laid out
  * by size (largest first) and, for equal sizes, in the scanner's name order.
@@ -45,7 +45,7 @@ public:
 
     struct Cell {
         /// The entry, or a null node for a rest cell.
-        WhaleTreeNode node;
+        Orcinus::TreeNode node;
         QRectF rect;
         /// Index of the parent cell, -1 for the root.
         int parent = -1;
@@ -75,8 +75,8 @@ public:
      * Lays out @p root in @p bounds. Without a root, with empty bounds or for a root
      * of size 0 there are no cells.
      */
-    void compute(const WhaleTreeNode &root, const QRectF &bounds, const Options &options);
-    void compute(const WhaleTreeNode &root, const QRectF &bounds)
+    void compute(const Orcinus::TreeNode &root, const QRectF &bounds, const Options &options);
+    void compute(const Orcinus::TreeNode &root, const QRectF &bounds)
     {
         compute(root, bounds, Options());
     }
@@ -113,7 +113,7 @@ public:
      * @return The children of @p folder with a size, in the order the layout uses:
      *         largest first, equal sizes in the scanner's name order.
      */
-    static QList<WhaleTreeNode> orderedChildren(const WhaleTreeNode &folder);
+    static QList<Orcinus::TreeNode> orderedChildren(const Orcinus::TreeNode &folder);
 
     /**
      * Divides @p rect among @p sizes (all > 0) in the order given, squarified.

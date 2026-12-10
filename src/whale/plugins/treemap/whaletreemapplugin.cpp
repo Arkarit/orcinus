@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+#include "orcinus/viewplugin.h"
 #include "treemapview.h"
-#include "whaleviewplugin.h"
 
 #include <KPluginFactory>
 
@@ -15,17 +15,17 @@
  * The treemap view (TreemapView). Only local folders can be shown, because the tree
  * scanner only scans those so far.
  */
-class WhaleTreemapPlugin : public WhaleViewPlugin
+class WhaleTreemapPlugin : public Orcinus::ViewPlugin
 {
     Q_OBJECT
 
 public:
     explicit WhaleTreemapPlugin(QObject *parent)
-        : WhaleViewPlugin(parent)
+        : Orcinus::ViewPlugin(parent)
     {
     }
 
-    WhaleView *createView(WhaleViewContext *context, QObject *parent) override
+    Orcinus::View *createView(Orcinus::ViewContext *context, QObject *parent) override
     {
         return new TreemapView(context, parent);
     }

@@ -11,17 +11,17 @@
 #include "dolphintabwidget.h"
 #include "dolphinviewbridge.h"
 #include "dolphinviewcontainer.h"
+#include "orcinus/view.h"
+#include "orcinus/viewplugin.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
 #include "whalefileoperationsimpl.h"
 #include "whaletreecache.h"
-#include "whaleview.h"
 #include "whaleviewactions.h"
 #include "whaleviewapiversion.h"
 #include "whaleviewcontextimpl.h"
 #include "whaleviewhost.h"
-#include "whaleviewplugin.h"
 #include "whaleviewregistry.h"
 
 #include <KActionCollection>
@@ -127,7 +127,7 @@ private:
 
     QTemporaryDir m_tmpHome;
     QScopedPointer<TestDir> m_dir;
-    QList<WhaleFileOperations::Operation> m_confirmed;
+    QList<Orcinus::FileOperations::Operation> m_confirmed;
     QScopedPointer<DolphinMainWindow> m_mainWindow;
 };
 
@@ -170,7 +170,7 @@ void WhaleTreemapTest::init()
     m_dir->createFile(QStringLiteral(".hidden"), QByteArray(5000, 'h'));
     // Removing and cutting in a treemap are always confirmed: confirmed here, recorded.
     m_confirmed.clear();
-    WhaleFileOperationsImpl::setConfirmationRunner([this](WhaleFileOperations::Operation operation, const QList<QUrl> &) {
+    WhaleFileOperationsImpl::setConfirmationRunner([this](Orcinus::FileOperations::Operation operation, const QList<QUrl> &) {
         m_confirmed.append(operation);
         return true;
     });
@@ -209,7 +209,7 @@ DolphinViewContainer *WhaleTreemapTest::showMainWindow(int expectedItems)
 
 QWidget *WhaleTreemapTest::showTreemap(DolphinViewContainer *container)
 {
-    WhaleViewPlugin *plugin = viewActions()->registry()->plugin(treemapId);
+    Orcinus::ViewPlugin *plugin = viewActions()->registry()->plugin(treemapId);
     if (!plugin || !container->viewHost()->showPluginView(treemapId, plugin)) {
         return nullptr;
     }
@@ -278,7 +278,7 @@ void WhaleTreemapTest::testDiscovery()
 void WhaleTreemapTest::testSupportsUrl()
 {
     QVERIFY(showMainWindow());
-    WhaleViewPlugin *plugin = viewActions()->registry()->plugin(treemapId);
+    Orcinus::ViewPlugin *plugin = viewActions()->registry()->plugin(treemapId);
     QVERIFY(plugin);
     QVERIFY(plugin->supportsUrl(m_dir->url()));
     QVERIFY(plugin->supportsUrl(QUrl::fromLocalFile(QStringLiteral("/"))));
@@ -497,7 +497,7 @@ void WhaleTreemapTest::testSelection()
     QTRY_VERIFY(bridge->selection().isEmpty());
 
     // Whale's selection changed elsewhere (here: the host, as an action would) is shown.
-    bridge->setSelection(WhaleSelection({url(QStringLiteral("big.bin"))}, url(QStringLiteral("big.bin"))));
+    bridge->setSelection(Orcinus::Selection({url(QStringLiteral("big.bin"))}, url(QStringLiteral("big.bin"))));
     QTRY_COMPARE(QUrl(treemapState(view).value(QStringLiteral("selected")).toString()), url(QStringLiteral("big.bin")));
     // Escape clears it.
     QTest::keyClick(canvasOf(view), Qt::Key_Escape);
@@ -532,7 +532,7 @@ void WhaleTreemapTest::testDeepSelectionRoutesActions()
     // Shift+Delete deletes exactly the deep entry, always confirmed (here by the test).
     QTest::keySequence(canvasOf(view), QKeySequence(Qt::SHIFT | Qt::Key_Delete));
     QTRY_VERIFY(!QFile::exists(deepPath));
-    QCOMPARE(m_confirmed, QList<WhaleFileOperations::Operation>({WhaleFileOperations::Operation::Delete}));
+    QCOMPARE(m_confirmed, QList<Orcinus::FileOperations::Operation>({Orcinus::FileOperations::Operation::Delete}));
     QVERIFY(QFile::exists(m_dir->path() + QStringLiteral("/big.bin")));
     QVERIFY(QFile::exists(m_dir->path() + QStringLiteral("/media/photos/p2.jpg")));
     const auto dialogs = QApplication::topLevelWidgets();
@@ -684,7 +684,7 @@ void WhaleTreemapTest::testViewSwitchKeepsState()
 
     // A selection made in the file list meanwhile wins over the stored one.
     container->viewHost()->showDolphinView();
-    container->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("docs"))}, url(QStringLiteral("docs"))));
+    container->viewHost()->bridge()->setSelection(Orcinus::Selection({url(QStringLiteral("docs"))}, url(QStringLiteral("docs"))));
     view = showTreemap(container);
     QVERIFY(view);
     QCOMPARE(QUrl(treemapState(view).value(QStringLiteral("selected")).toString()), url(QStringLiteral("docs")));
@@ -778,7 +778,7 @@ void WhaleTreemapTest::testSplitView()
     QTRY_VERIFY(std::abs(right->width() - left->width()) < 10);
     QWidget *view = showTreemap(left);
     QVERIFY(view);
-    WhaleViewPlugin *testList = viewActions()->registry()->plugin(testListId);
+    Orcinus::ViewPlugin *testList = viewActions()->registry()->plugin(testListId);
     QVERIFY(testList && right->viewHost()->showPluginView(testListId, testList));
     right->setActive(true);
     QTRY_VERIFY(right->isActive());
@@ -867,10 +867,10 @@ void WhaleTreemapTest::testCapabilityGating()
     QVERIFY(container);
     QVERIFY(showTreemap(container));
     WhaleViewActions *actions = viewActions();
-    const WhaleViewCapabilities capabilities = container->viewHost()->currentView()->capabilities();
+    const Orcinus::ViewCapabilities capabilities = container->viewHost()->currentView()->capabilities();
     QCOMPARE(capabilities,
-             WhaleViewCapability::Selection | WhaleViewCapability::RecursiveContent | WhaleViewCapability::KeyboardNavigation
-                 | WhaleViewCapability::LinkedSelection);
+             Orcinus::ViewCapability::Selection | Orcinus::ViewCapability::RecursiveContent | Orcinus::ViewCapability::KeyboardNavigation
+                 | Orcinus::ViewCapability::LinkedSelection);
     QCOMPARE(actions->gateReason(QStringLiteral("sort")), QStringLiteral("no HostOrder capability"));
     QCOMPARE(actions->gateReason(QStringLiteral("group_by")), QStringLiteral("no HostOrder capability"));
     QCOMPARE(actions->gateReason(QStringLiteral("additional_info")), QStringLiteral("no HostOrder capability"));

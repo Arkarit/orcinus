@@ -10,10 +10,10 @@
 #include "dolphintabpage.h"
 #include "dolphintabwidget.h"
 #include "dolphinviewcontainer.h"
+#include "orcinus/view.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
-#include "whaleview.h"
 #include "whaleviewactions.h"
 #include "whaleviewhost.h"
 #include "whaleviewregistry.h"
@@ -148,7 +148,7 @@ DolphinViewContainer *WhalePersistenceTest::showMainWindow(DolphinMainWindow *wi
 QWidget *WhalePersistenceTest::showView(DolphinViewContainer *container, const QString &viewId)
 {
     auto actions = container->window()->findChild<WhaleViewActions *>();
-    WhaleViewPlugin *plugin = actions->registry()->plugin(viewId);
+    Orcinus::ViewPlugin *plugin = actions->registry()->plugin(viewId);
     if (!plugin || !container->viewHost()->showPluginView(viewId, plugin)) {
         return nullptr;
     }

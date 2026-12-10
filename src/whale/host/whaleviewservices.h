@@ -20,7 +20,7 @@ class WhaleViewRegistry;
  * Exactly one per main window, a direct child of the window (no singleton: each window has
  * its own plugin registry and tree cache). It owns
  * - the view plugin registry (plugins are found and loaded once per window), and
- * - the tree cache (the tree scans of the window's views, WhaleTreeScanner).
+ * - the tree cache (the tree scans of the window's views, Orcinus::TreeScanner).
  *
  * The view action sets (WhaleViewActions: the window's one for the active view, later
  * also one per view) and the view areas (WhaleViewHost) use these services; none of them

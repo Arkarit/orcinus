@@ -13,15 +13,15 @@
 #include "dolphinviewcontainer.h"
 #include "kitemviews/kitemlistcontainer.h"
 #include "kitemviews/private/kitemlistroleeditor.h"
+#include "orcinus/view.h"
+#include "orcinus/viewplugin.h"
 #include "panels/places/placespanel.h"
 #include "panels/terminal/terminalpanel.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
 #include "views/dolphinviewactionhandler.h"
-#include "whaleview.h"
 #include "whaleviewactions.h"
-#include "whaleviewplugin.h"
 
 #include <KActionCollection>
 #include <KActionMenu>
@@ -47,11 +47,11 @@ const QString testListId = QStringLiteral("whale_testlist");
 const QString recordingId = QStringLiteral("whale_test_recording");
 
 /// A view that counts its lifecycle calls and shows a focusable line edit.
-class RecordingView : public WhaleView
+class RecordingView : public Orcinus::View
 {
 public:
-    RecordingView(WhaleViewContext *context, int *activations, int *deactivations)
-        : WhaleView(context)
+    RecordingView(Orcinus::ViewContext *context, int *activations, int *deactivations)
+        : Orcinus::View(context)
         , m_edit(new QLineEdit)
         , m_activations(activations)
         , m_deactivations(deactivations)
@@ -85,10 +85,10 @@ private:
     int *m_deactivations;
 };
 
-class RecordingPlugin : public WhaleViewPlugin
+class RecordingPlugin : public Orcinus::ViewPlugin
 {
 public:
-    WhaleView *createView(WhaleViewContext *context, QObject *parent) override
+    Orcinus::View *createView(Orcinus::ViewContext *context, QObject *parent) override
     {
         Q_UNUSED(parent)
         ++created;

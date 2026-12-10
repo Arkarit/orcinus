@@ -7,7 +7,7 @@
 #ifndef WHALEPREVIEWPROVIDERIMPL_H
 #define WHALEPREVIEWPROVIDERIMPL_H
 
-#include "whalepreviewprovider.h"
+#include "orcinus/previewprovider.h"
 
 #include <QHash>
 #include <QPointer>
@@ -22,7 +22,7 @@ class PreviewJob;
 }
 
 /**
- * @brief The WhalePreviewProvider of one view: KIO::PreviewJob, one job per request.
+ * @brief The Orcinus::PreviewProvider of one view: KIO::PreviewJob, one job per request.
  *
  * Each requestPreviews() starts one KIO::PreviewJob for its new items, with the
  * thumbnail plugins of Whale's preview settings (as KFileItemModelRolesUpdater uses
@@ -30,7 +30,7 @@ class PreviewJob;
  * a view that requests what it shows and cancels what went out of sight never has
  * work running for items nobody looks at.
  */
-class WhalePreviewProviderImpl : public WhalePreviewProvider
+class WhalePreviewProviderImpl : public Orcinus::PreviewProvider
 {
     Q_OBJECT
 
@@ -45,7 +45,7 @@ public:
     bool isPending(const QUrl &url) const override;
 
     /**
-     * Whether the view declares WhaleViewCapability::Previews; set by the host.
+     * Whether the view declares Orcinus::ViewCapability::Previews; set by the host.
      */
     void setViewSupportsPreviews(bool supports);
 

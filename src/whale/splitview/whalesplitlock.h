@@ -32,7 +32,7 @@ class QToolButton;
  *
  * The inactive view shows the selection and the current item of the active one (LK4,
  * WhaleViewHost::linkedSelection() and showLinkedSelection(); a plugin view takes part with
- * WhaleViewCapability::LinkedSelection, LK5). The user selects in the active view, so this goes both
+ * Orcinus::ViewCapability::LinkedSelection, LK5). The user selects in the active view, so this goes both
  * ways, while changes of the inactive view (e.g. while it lists its new location) never reach
  * the active one. Where the inactive view cannot show the items where it is (an item of a
  * subfolder it has not expanded, e.g. in icons), it goes into their folder, with one history
@@ -65,7 +65,7 @@ public:
 
     /**
      * @return Whether the view area @p container can be part of a lock: a local folder (no
-     *         search results) shown in a view with WhaleViewCapability::LinkedSelection.
+     *         search results) shown in a view with Orcinus::ViewCapability::LinkedSelection.
      */
     static Lockability lockability(const DolphinViewContainer *container);
 

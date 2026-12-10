@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include "whaleselection.h"
 #include "config-dolphin.h"
 #include "dolphin_generalsettings.h"
 #include "dolphinmainwindow.h"
@@ -13,10 +12,11 @@
 #include "dolphinviewbridge.h"
 #include "dolphinviewcontainer.h"
 #include "kitemviews/kitemlistcontainer.h"
+#include "orcinus/selection.h"
+#include "orcinus/view.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
-#include "whaleview.h"
 #include "whaleviewcontextimpl.h"
 #include "whaleviewhost.h"
 #include "whaleviewregistry.h"
@@ -232,7 +232,7 @@ DolphinViewContainer *WhaleSelectionTest::showMainWindow()
 
 QListView *WhaleSelectionTest::showTestList(DolphinViewContainer *container)
 {
-    WhaleViewPlugin *plugin = m_registry.plugin(testListId);
+    Orcinus::ViewPlugin *plugin = m_registry.plugin(testListId);
     if (!plugin || !container->viewHost()->showPluginView(testListId, plugin)) {
         return nullptr;
     }
@@ -265,19 +265,20 @@ QStringList WhaleSelectionTest::openedFiles() const
 
 void WhaleSelectionTest::testSelectionValue()
 {
-    const WhaleSelection empty;
+    const Orcinus::Selection empty;
     QVERIFY(empty.isEmpty());
     QVERIFY(empty.current().isEmpty());
 
     // Duplicates are dropped, the order is kept, the current item need not be selected.
-    const WhaleSelection selection({url(QStringLiteral("b.txt")), url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))}, url(QStringLiteral("c.txt")));
+    const Orcinus::Selection selection({url(QStringLiteral("b.txt")), url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))},
+                                       url(QStringLiteral("c.txt")));
     QCOMPARE(names(selection.selected()), QStringList({QStringLiteral("b.txt"), QStringLiteral("a.txt")}));
     QVERIFY(!selection.isEmpty());
     QVERIFY(selection.contains(url(QStringLiteral("a.txt"))));
     QVERIFY(!selection.contains(url(QStringLiteral("c.txt"))));
     QCOMPARE(selection.current(), url(QStringLiteral("c.txt")));
-    QVERIFY(selection != WhaleSelection({url(QStringLiteral("b.txt")), url(QStringLiteral("a.txt"))}));
-    QCOMPARE(WhaleSelection(selection.selected(), selection.current()), selection);
+    QVERIFY(selection != Orcinus::Selection({url(QStringLiteral("b.txt")), url(QStringLiteral("a.txt"))}));
+    QCOMPARE(Orcinus::Selection(selection.selected(), selection.current()), selection);
 }
 
 void WhaleSelectionTest::testDolphinToWhale()
@@ -286,7 +287,7 @@ void WhaleSelectionTest::testDolphinToWhale()
     QVERIFY(container);
     DolphinView *view = container->view();
     WhaleViewContextImpl context(bridge(container));
-    QSignalSpy changed(&context, &WhaleViewContext::selectionChanged);
+    QSignalSpy changed(&context, &Orcinus::ViewContext::selectionChanged);
 
     // Keyboard selection in the file list: the current item moves, Shift selects.
     view->setFocus();
@@ -299,12 +300,12 @@ void WhaleSelectionTest::testDolphinToWhale()
     QTRY_COMPARE(names(context.selection().selected()), QStringList({QStringLiteral("a.txt"), QStringLiteral("b.txt")}));
     QCOMPARE(context.selection().current(), url(QStringLiteral("b.txt")));
     QTRY_VERIFY(!changed.isEmpty());
-    QCOMPARE(changed.last().at(0).value<WhaleSelection>(), context.selection());
+    QCOMPARE(changed.last().at(0).value<Orcinus::Selection>(), context.selection());
 
     // Actions of the shell, e.g. "Select All".
     m_mainWindow->actionCollection()->action(KStandardAction::name(KStandardAction::SelectAll))->trigger();
     QTRY_COMPARE(context.selection().selected().count(), 4);
-    QTRY_COMPARE(changed.last().at(0).value<WhaleSelection>().selected().count(), 4);
+    QTRY_COMPARE(changed.last().at(0).value<Orcinus::Selection>().selected().count(), 4);
 
     // The test list shows it.
     QListView *listView = showTestList(container);
@@ -345,12 +346,12 @@ void WhaleSelectionTest::testCurrentItem()
     // Dolphin has a current item without a selection; it need not be selected.
     QVERIFY(viewBridge->selection().isEmpty());
     QVERIFY(!viewBridge->selection().current().isEmpty());
-    viewBridge->setSelection(WhaleSelection({url(QStringLiteral("a.txt"))}, url(QStringLiteral("c.txt"))));
+    viewBridge->setSelection(Orcinus::Selection({url(QStringLiteral("a.txt"))}, url(QStringLiteral("c.txt"))));
     QCOMPARE(names(viewBridge->selection().selected()), QStringList({QStringLiteral("a.txt")}));
     QCOMPARE(viewBridge->selection().current(), url(QStringLiteral("c.txt")));
 
     // An empty current URL keeps the current item.
-    viewBridge->setSelection(WhaleSelection({url(QStringLiteral("b.txt"))}));
+    viewBridge->setSelection(Orcinus::Selection({url(QStringLiteral("b.txt"))}));
     QCOMPARE(viewBridge->selection().current(), url(QStringLiteral("c.txt")));
 
     // The test list shows it and keeps it when switching views.
@@ -358,7 +359,7 @@ void WhaleSelectionTest::testCurrentItem()
     QCOMPARE(shownCurrent(listView), QStringLiteral("c.txt"));
     QCOMPARE(shownSelection(listView), QStringList({QStringLiteral("b.txt")}));
     container->viewHost()->showDolphinView();
-    QCOMPARE(viewBridge->selection(), WhaleSelection({url(QStringLiteral("b.txt"))}, url(QStringLiteral("c.txt"))));
+    QCOMPARE(viewBridge->selection(), Orcinus::Selection({url(QStringLiteral("b.txt"))}, url(QStringLiteral("c.txt"))));
 }
 
 void WhaleSelectionTest::testNoFeedbackLoop()
@@ -369,12 +370,12 @@ void WhaleSelectionTest::testNoFeedbackLoop()
     QListView *listView = showTestList(container);
     QVERIFY(listView);
     WhaleViewContextImpl context(bridge(container));
-    QSignalSpy contextChanged(&context, &WhaleViewContext::selectionChanged);
+    QSignalSpy contextChanged(&context, &Orcinus::ViewContext::selectionChanged);
     QSignalSpy shellChanged(view, &DolphinView::selectionChanged);
     QSignalSpy shownChanged(listView->selectionModel(), &QItemSelectionModel::selectionChanged);
 
     // A selection set by a view is not reported back to the views ...
-    context.setSelection(WhaleSelection({url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))}, url(QStringLiteral("b.txt"))));
+    context.setSelection(Orcinus::Selection({url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))}, url(QStringLiteral("b.txt"))));
     // ... but the DolphinView reports it to the shell, as for its own changes. Dolphin
     // reports a selection again when its items change (e.g. their icons are resolved),
     // so a report may repeat, but always with the same selection.
@@ -407,7 +408,7 @@ void WhaleSelectionTest::testNoFeedbackLoop()
     while (shellChanged.wait(500)) { }
     QCOMPARE(shellSelections(), QSet<QStringList>({{QStringLiteral("c.txt")}}));
     QCOMPARE(contextChanged.count(), 1);
-    QCOMPARE(names(contextChanged.last().at(0).value<WhaleSelection>().selected()), QStringList({QStringLiteral("c.txt")}));
+    QCOMPARE(names(contextChanged.last().at(0).value<Orcinus::Selection>().selected()), QStringList({QStringLiteral("c.txt")}));
     QCOMPARE(shownSelection(listView), QStringList({QStringLiteral("c.txt")}));
     QCOMPARE(shownChanged.count(), 2); // the click itself, nothing applied back
 }
@@ -419,7 +420,7 @@ void WhaleSelectionTest::testSelectionSurvivesViewSwitch()
     DolphinView *view = container->view();
 
     // Dolphin: several items.
-    bridge(container)->setSelection(WhaleSelection({url(QStringLiteral("a.txt")), url(QStringLiteral("c.txt"))}));
+    bridge(container)->setSelection(Orcinus::Selection({url(QStringLiteral("a.txt")), url(QStringLiteral("c.txt"))}));
     QCOMPARE(names(view->selectedItems()), QStringList({QStringLiteral("a.txt"), QStringLiteral("c.txt")}));
 
     // Test list: the same items, nothing copied.
@@ -487,8 +488,8 @@ void WhaleSelectionTest::testSplitSelectionsIndependent()
     click(leftList, QStringLiteral("a.txt"));
     click(leftList, QStringLiteral("c.txt"), Qt::ControlModifier);
     const QUrl inner = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub/inner.txt"));
-    bridge(right)->setSelection(WhaleSelection({inner}, inner));
-    const WhaleSelection leftSelection({url(QStringLiteral("a.txt")), url(QStringLiteral("c.txt"))}, url(QStringLiteral("c.txt")));
+    bridge(right)->setSelection(Orcinus::Selection({inner}, inner));
+    const Orcinus::Selection leftSelection({url(QStringLiteral("a.txt")), url(QStringLiteral("c.txt"))}, url(QStringLiteral("c.txt")));
     QTRY_COMPARE(bridge(left)->selection(), leftSelection);
     QCOMPARE(names(bridge(right)->selection().selected()), QStringList({QStringLiteral("inner.txt")}));
 
@@ -512,7 +513,7 @@ void WhaleSelectionTest::testCreateAndDeleteWhileSelected()
     QVERIFY(container);
     QListView *listView = showTestList(container);
     DolphinViewBridge *viewBridge = bridge(container);
-    viewBridge->setSelection(WhaleSelection({url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))}, url(QStringLiteral("b.txt"))));
+    viewBridge->setSelection(Orcinus::Selection({url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))}, url(QStringLiteral("b.txt"))));
 
     // A new item keeps the selection (only indexes shift).
     m_dir->createFile(QStringLiteral("0.txt"));
@@ -539,17 +540,17 @@ void WhaleSelectionTest::testRenameSelected()
     QVERIFY(container);
     QListView *listView = showTestList(container);
     WhaleViewContextImpl context(bridge(container));
-    context.setSelection(WhaleSelection({url(QStringLiteral("a.txt"))}, url(QStringLiteral("a.txt"))));
-    QSignalSpy changed(&context, &WhaleViewContext::selectionChanged);
+    context.setSelection(Orcinus::Selection({url(QStringLiteral("a.txt"))}, url(QStringLiteral("a.txt"))));
+    QSignalSpy changed(&context, &Orcinus::ViewContext::selectionChanged);
 
     QVERIFY(KIO::moveAs(url(QStringLiteral("a.txt")), url(QStringLiteral("z.txt")), KIO::HideProgressInfo)->exec());
     // The renamed item stays selected under its new URL; the old URL is gone.
-    const WhaleSelection renamed({url(QStringLiteral("z.txt"))}, url(QStringLiteral("z.txt")));
+    const Orcinus::Selection renamed({url(QStringLiteral("z.txt"))}, url(QStringLiteral("z.txt")));
     QTRY_COMPARE(context.selection(), renamed);
     // selection() reads the view directly, the signal follows once the event loop is idle
     // (DolphinViewBridge's selection timer): wait for it instead of expecting it already.
     QTRY_VERIFY(!changed.isEmpty());
-    QCOMPARE(changed.last().at(0).value<WhaleSelection>(), renamed);
+    QCOMPARE(changed.last().at(0).value<Orcinus::Selection>(), renamed);
     QTRY_COMPARE(shownSelection(listView), QStringList({QStringLiteral("z.txt")}));
 }
 
@@ -559,7 +560,7 @@ void WhaleSelectionTest::testFilterHidesSelected()
     QVERIFY(container);
     QListView *listView = showTestList(container);
     DolphinViewBridge *viewBridge = bridge(container);
-    viewBridge->setSelection(WhaleSelection({url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))}));
+    viewBridge->setSelection(Orcinus::Selection({url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))}));
 
     // Filtered items leave the listing and so the selection, as in Dolphin.
     container->view()->setNameFilter(QStringLiteral("b."));
@@ -600,17 +601,17 @@ void WhaleSelectionTest::testUrlsOutsideTheListing()
     QVERIFY(container);
     QListView *listView = showTestList(container);
     WhaleViewContextImpl context(bridge(container));
-    QSignalSpy changed(&context, &WhaleViewContext::selectionChanged);
+    QSignalSpy changed(&context, &Orcinus::ViewContext::selectionChanged);
     const QUrl before = context.selection().current();
 
     // Deep or unknown URLs are ignored (no deep selection before the treemap work).
     const QUrl inner = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub/inner.txt"));
     const QUrl missing = url(QStringLiteral("missing.txt"));
-    context.setSelection(WhaleSelection({inner, url(QStringLiteral("a.txt")), missing, url(QStringLiteral("a.txt"))}, missing));
-    QCOMPARE(context.selection(), WhaleSelection({url(QStringLiteral("a.txt"))}, before));
+    context.setSelection(Orcinus::Selection({inner, url(QStringLiteral("a.txt")), missing, url(QStringLiteral("a.txt"))}, missing));
+    QCOMPARE(context.selection(), Orcinus::Selection({url(QStringLiteral("a.txt"))}, before));
     // The result differs from what was asked for, so the views hear about it.
     QTRY_COMPARE(changed.count(), 1);
-    QCOMPARE(changed.last().at(0).value<WhaleSelection>(), context.selection());
+    QCOMPARE(changed.last().at(0).value<Orcinus::Selection>(), context.selection());
     QCOMPARE(shownSelection(listView), QStringList({QStringLiteral("a.txt")}));
 
     // Activating unknown URLs does nothing.
@@ -627,7 +628,7 @@ void WhaleSelectionTest::testNavigationAndReload()
     QVERIFY(container);
     QListView *listView = showTestList(container);
     DolphinViewBridge *viewBridge = bridge(container);
-    viewBridge->setSelection(WhaleSelection({url(QStringLiteral("b.txt"))}, url(QStringLiteral("b.txt"))));
+    viewBridge->setSelection(Orcinus::Selection({url(QStringLiteral("b.txt"))}, url(QStringLiteral("b.txt"))));
 
     // Reloading (F5) keeps the selection: Dolphin restores it after loading.
     QSignalSpy loaded(container->view(), &DolphinView::directoryLoadingCompleted);
@@ -644,10 +645,10 @@ void WhaleSelectionTest::testNavigationAndReload()
 
     // Selecting while a folder is loading: only items already listed can be selected.
     container->setUrl(m_dir->url());
-    viewBridge->setSelection(WhaleSelection({url(QStringLiteral("a.txt"))}));
+    viewBridge->setSelection(Orcinus::Selection({url(QStringLiteral("a.txt"))}));
     QVERIFY(loaded.wait(5000));
     QVERIFY(viewBridge->selection().selected().count() <= 1);
-    viewBridge->setSelection(WhaleSelection({url(QStringLiteral("a.txt"))}));
+    viewBridge->setSelection(Orcinus::Selection({url(QStringLiteral("a.txt"))}));
     QCOMPARE(names(viewBridge->selection().selected()), QStringList({QStringLiteral("a.txt")}));
     QTRY_COMPARE(shownSelection(listView), QStringList({QStringLiteral("a.txt")}));
 }

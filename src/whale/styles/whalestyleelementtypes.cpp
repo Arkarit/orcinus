@@ -306,7 +306,7 @@ public:
         if (value != WhaleViewHost::dolphinViewId()) {
             const WhaleViewServices *services = WhaleViewServices::of(window);
             WhaleViewRegistry *registry = services ? services->registry() : nullptr;
-            WhaleViewPlugin *plugin = registry && registry->pluginMetaData(value).isValid() ? registry->plugin(value) : nullptr;
+            Orcinus::ViewPlugin *plugin = registry && registry->pluginMetaData(value).isValid() ? registry->plugin(value) : nullptr;
             if (plugin && shown->showPluginView(value, plugin)) {
                 return;
             }

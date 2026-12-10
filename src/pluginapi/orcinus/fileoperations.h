@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#ifndef WHALEFILEOPERATIONS_H
-#define WHALEFILEOPERATIONS_H
+#ifndef ORCINUS_FILEOPERATIONS_H
+#define ORCINUS_FILEOPERATIONS_H
 
 #include "whaleviewapi_export.h"
 
@@ -20,7 +20,10 @@
 class QDragMoveEvent;
 class QDropEvent;
 class QWidget;
-class WhaleFileOperationsPrivate;
+
+namespace Orcinus
+{
+class FileOperationsPrivate;
 
 /**
  * @brief File operations of a view that Whale carries out as in the file list.
@@ -34,14 +37,14 @@ class WhaleFileOperationsPrivate;
  *
  * Operations on items: for views whose items are not all in the listing, e.g. entries
  * deep below the location, which cannot be Whale's selection and therefore are not
- * reached by Whale's own actions (see WhaleViewCapability::RecursiveContent). The view
+ * reached by Whale's own actions (see ViewCapability::RecursiveContent). The view
  * names the items explicitly, usually from its own context menu; they do not need to be
  * in items(). Whale carries the operations out with KDE's usual handling, as the file
  * list does: the same confirmations, dialogs, undo and messages in the view area. The
  * functions return at once; dialogs and jobs continue in the background. Operations on
  * several items are allowed where the file list allows them too.
  */
-class WHALEVIEWAPI_EXPORT WhaleFileOperations : public QObject
+class WHALEVIEWAPI_EXPORT FileOperations : public QObject
 {
     Q_OBJECT
 
@@ -75,7 +78,7 @@ public:
     };
     Q_ENUM(Result)
 
-    ~WhaleFileOperations() override;
+    ~FileOperations() override;
 
     /**
      * Drags the items @p urls, as the user drags items in the file list; usually the
@@ -195,15 +198,16 @@ Q_SIGNALS:
      * @param urls The items the operation was started for.
      * @param newUrls Rename: the new URLs of the renamed items; otherwise empty.
      */
-    void operationFinished(WhaleFileOperations::Operation operation, const QList<QUrl> &urls, WhaleFileOperations::Result result, const QList<QUrl> &newUrls);
+    void operationFinished(FileOperations::Operation operation, const QList<QUrl> &urls, FileOperations::Result result, const QList<QUrl> &newUrls);
 
 protected:
-    explicit WhaleFileOperations(QObject *parent = nullptr);
+    explicit FileOperations(QObject *parent = nullptr);
 
 private:
-    const std::unique_ptr<WhaleFileOperationsPrivate> d;
+    const std::unique_ptr<FileOperationsPrivate> d;
 };
+}
 
-Q_DECLARE_OPERATORS_FOR_FLAGS(WhaleFileOperations::Operations)
+Q_DECLARE_OPERATORS_FOR_FLAGS(Orcinus::FileOperations::Operations)
 
 #endif

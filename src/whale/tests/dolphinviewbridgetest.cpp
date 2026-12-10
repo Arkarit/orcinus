@@ -8,12 +8,12 @@
 #include "kitemviews/kfileitemmodel.h"
 #include "kitemviews/kitemlistcontroller.h"
 #include "kitemviews/kitemlistselectionmanager.h"
+#include "orcinus/itemlist.h"
+#include "orcinus/view.h"
 #include "testdir.h"
 #include "views/dolphincolumnpane.h"
 #include "views/dolphincolumnsview.h"
 #include "views/dolphinview.h"
-#include "whaleitemlist.h"
-#include "whaleview.h"
 #include "whaleviewcontextimpl.h"
 #include "whaleviewhost.h"
 #include "whaleviewregistry.h"
@@ -68,36 +68,36 @@ QStringList rows(const QAbstractItemView *view)
     return result;
 }
 
-/// Applies the signals of a WhaleItemList to its own copy, as a view would.
+/// Applies the signals of a Orcinus::ItemList to its own copy, as a view would.
 class ListFollower : public QObject
 {
 public:
-    explicit ListFollower(WhaleItemList *list)
+    explicit ListFollower(Orcinus::ItemList *list)
         : m_items(list->items())
     {
-        connect(list, &WhaleItemList::itemsReset, this, [this, list]() {
+        connect(list, &Orcinus::ItemList::itemsReset, this, [this, list]() {
             ++resets;
             m_items = list->items();
         });
-        connect(list, &WhaleItemList::itemsInserted, this, [this](int index, const KFileItemList &items) {
+        connect(list, &Orcinus::ItemList::itemsInserted, this, [this](int index, const KFileItemList &items) {
             ++inserts;
             for (int i = 0; i < items.count(); ++i) {
                 m_items.insert(index + i, items.at(i));
             }
         });
-        connect(list, &WhaleItemList::itemsRemoved, this, [this](int index, const KFileItemList &items) {
+        connect(list, &Orcinus::ItemList::itemsRemoved, this, [this](int index, const KFileItemList &items) {
             ++removes;
             QCOMPARE(urls(m_items.mid(index, items.count())), urls(items));
             m_items.remove(index, items.count());
         });
-        connect(list, &WhaleItemList::itemsMoved, this, [this](int index, const QList<int> &movedToIndexes) {
+        connect(list, &Orcinus::ItemList::itemsMoved, this, [this](int index, const QList<int> &movedToIndexes) {
             ++moves;
             const KFileItemList old = m_items.mid(index, movedToIndexes.count());
             for (int i = 0; i < old.count(); ++i) {
                 m_items[movedToIndexes.at(i)] = old.at(i);
             }
         });
-        connect(list, &WhaleItemList::itemsChanged, this, [this](int index, const KFileItemList &items) {
+        connect(list, &Orcinus::ItemList::itemsChanged, this, [this](int index, const KFileItemList &items) {
             ++changes;
             for (int i = 0; i < items.count(); ++i) {
                 m_items[index + i] = items.at(i);
@@ -150,7 +150,7 @@ private Q_SLOTS:
 
 private:
     /// The list must have followed the DolphinView in small steps, never by a reset.
-    bool mirrors(const WhaleItemList *list, const ListFollower &follower) const;
+    bool mirrors(const Orcinus::ItemList *list, const ListFollower &follower) const;
     QListView *showTestListView();
 
     QTemporaryDir m_tmpHome;
@@ -239,7 +239,7 @@ void DolphinViewBridgeTest::testColumnsViewSelectionIsTheActiveColumns()
 
     // And the bridge's selection reaches the column.
     const QUrl c = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/c.txt"));
-    bridge.setSelection(WhaleSelection({c}, c));
+    bridge.setSelection(Orcinus::Selection({c}, c));
     QCOMPARE(urls(columns->selectedItems()), QList<QUrl>{c});
 
     // Another column becomes the active one.
@@ -322,7 +322,7 @@ void DolphinViewBridgeTest::testColumnsViewFollowsTheViewerInTheActiveColumn()
     QCOMPARE(columns->currentItemUrl(), c);
 }
 
-bool DolphinViewBridgeTest::mirrors(const WhaleItemList *list, const ListFollower &follower) const
+bool DolphinViewBridgeTest::mirrors(const Orcinus::ItemList *list, const ListFollower &follower) const
 {
     const QList<QUrl> expected = urls(m_view->items());
     return urls(list->items()) == expected && urls(follower.items()) == expected && follower.resets == 0;
@@ -330,7 +330,7 @@ bool DolphinViewBridgeTest::mirrors(const WhaleItemList *list, const ListFollowe
 
 QListView *DolphinViewBridgeTest::showTestListView()
 {
-    WhaleViewPlugin *plugin = m_registry.plugin(testListId);
+    Orcinus::ViewPlugin *plugin = m_registry.plugin(testListId);
     if (!plugin || !m_host->showPluginView(testListId, plugin)) {
         return nullptr;
     }
@@ -341,7 +341,7 @@ void DolphinViewBridgeTest::testInitialItems()
 {
     // Created after loading: a copy of the loaded items, in the DolphinView's order.
     QObject owner;
-    WhaleItemList *list = m_bridge->createItemList(&owner);
+    Orcinus::ItemList *list = m_bridge->createItemList(&owner);
     QCOMPARE(list->parent(), &owner);
     QCOMPARE(list->count(), 4);
     QCOMPARE(urls(list->items()), urls(m_view->items()));
@@ -354,7 +354,7 @@ void DolphinViewBridgeTest::testInitialItems()
     TestDir other;
     other.createFiles({QStringLiteral("x.txt"), QStringLiteral("y.txt")});
     QObject owner2;
-    WhaleItemList *list2 = m_bridge->createItemList(&owner2);
+    Orcinus::ItemList *list2 = m_bridge->createItemList(&owner2);
     ListFollower follower(list2);
     QSignalSpy completed(m_view, &DolphinView::directoryLoadingCompleted);
     m_view->setUrl(other.url());
@@ -373,9 +373,9 @@ void DolphinViewBridgeTest::testLoading()
     QCOMPARE(context.items(), context.items()); // one list per context
     QCOMPARE(context.items()->parent(), &context);
 
-    QSignalSpy urlChanged(&context, &WhaleViewContext::urlChanged);
-    QSignalSpy started(&context, &WhaleViewContext::loadingStarted);
-    QSignalSpy completed(&context, &WhaleViewContext::loadingCompleted);
+    QSignalSpy urlChanged(&context, &Orcinus::ViewContext::urlChanged);
+    QSignalSpy started(&context, &Orcinus::ViewContext::loadingStarted);
+    QSignalSpy completed(&context, &Orcinus::ViewContext::loadingCompleted);
     const QUrl subUrl = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub"));
     m_view->setUrl(subUrl);
     QCOMPARE(urlChanged.count(), 1);
@@ -387,7 +387,7 @@ void DolphinViewBridgeTest::testLoading()
     QCOMPARE(names(context.items()->items()), QStringList({QStringLiteral("deeper"), QStringLiteral("inner.txt")}));
 
     // Canceling, e.g. when stopping the loading of a location.
-    QSignalSpy canceled(&context, &WhaleViewContext::loadingCanceled);
+    QSignalSpy canceled(&context, &Orcinus::ViewContext::loadingCanceled);
     m_view->setUrl(m_dir->url());
     m_view->stopLoading();
     QCOMPARE(canceled.count(), 1);
@@ -396,7 +396,7 @@ void DolphinViewBridgeTest::testLoading()
 void DolphinViewBridgeTest::testCreate()
 {
     QObject owner;
-    WhaleItemList *list = m_bridge->createItemList(&owner);
+    Orcinus::ItemList *list = m_bridge->createItemList(&owner);
     ListFollower follower(list);
 
     m_dir->createFile(QStringLiteral("new.txt"));
@@ -411,7 +411,7 @@ void DolphinViewBridgeTest::testCreate()
 void DolphinViewBridgeTest::testRemove()
 {
     QObject owner;
-    WhaleItemList *list = m_bridge->createItemList(&owner);
+    Orcinus::ItemList *list = m_bridge->createItemList(&owner);
     ListFollower follower(list);
 
     QVERIFY(deleteFile(*m_dir, QStringLiteral("b.txt")));
@@ -424,7 +424,7 @@ void DolphinViewBridgeTest::testRemove()
 void DolphinViewBridgeTest::testRename()
 {
     QObject owner;
-    WhaleItemList *list = m_bridge->createItemList(&owner);
+    Orcinus::ItemList *list = m_bridge->createItemList(&owner);
     ListFollower follower(list);
 
     // A rename through KIO, which Dolphin sees as a change of the item.
@@ -445,9 +445,9 @@ void DolphinViewBridgeTest::testRename()
 void DolphinViewBridgeTest::testChange()
 {
     QObject owner;
-    WhaleItemList *list = m_bridge->createItemList(&owner);
+    Orcinus::ItemList *list = m_bridge->createItemList(&owner);
     ListFollower follower(list);
-    QSignalSpy changed(list, &WhaleItemList::itemsChanged);
+    QSignalSpy changed(list, &Orcinus::ItemList::itemsChanged);
 
     QFile file(m_dir->path() + QStringLiteral("/b.txt"));
     QVERIFY(file.open(QIODevice::Append));
@@ -472,7 +472,7 @@ void DolphinViewBridgeTest::testChange()
 void DolphinViewBridgeTest::testSorting()
 {
     QObject owner;
-    WhaleItemList *list = m_bridge->createItemList(&owner);
+    Orcinus::ItemList *list = m_bridge->createItemList(&owner);
     ListFollower follower(list);
 
     m_view->setSortOrder(Qt::DescendingOrder);
@@ -496,7 +496,7 @@ void DolphinViewBridgeTest::testSorting()
 void DolphinViewBridgeTest::testHiddenFiles()
 {
     QObject owner;
-    WhaleItemList *list = m_bridge->createItemList(&owner);
+    Orcinus::ItemList *list = m_bridge->createItemList(&owner);
     ListFollower follower(list);
 
     m_view->setHiddenFilesShown(true);
@@ -512,7 +512,7 @@ void DolphinViewBridgeTest::testHiddenFiles()
 void DolphinViewBridgeTest::testNameFilter()
 {
     QObject owner;
-    WhaleItemList *list = m_bridge->createItemList(&owner);
+    Orcinus::ItemList *list = m_bridge->createItemList(&owner);
     ListFollower follower(list);
 
     m_view->setNameFilter(QStringLiteral("b."));
@@ -527,7 +527,7 @@ void DolphinViewBridgeTest::testNameFilter()
 void DolphinViewBridgeTest::testNavigation()
 {
     QObject owner;
-    WhaleItemList *list = m_bridge->createItemList(&owner);
+    Orcinus::ItemList *list = m_bridge->createItemList(&owner);
     ListFollower follower(list);
     QSignalSpy completed(m_view, &DolphinView::directoryLoadingCompleted);
 
@@ -548,7 +548,7 @@ void DolphinViewBridgeTest::testExpandedFolders()
     // exactly what the DolphinView shows, so these items appear in it as well.
     m_view->setViewMode(DolphinView::DetailsView);
     QObject owner;
-    WhaleItemList *list = m_bridge->createItemList(&owner);
+    Orcinus::ItemList *list = m_bridge->createItemList(&owner);
     ListFollower follower(list);
 
     m_view->expandToUrl(QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub/deeper")));
@@ -561,7 +561,7 @@ void DolphinViewBridgeTest::testItemListLifetime()
 {
     // A destroyed list (with its context or plugin view) stops following the model.
     auto owner = std::make_unique<QObject>();
-    QPointer<WhaleItemList> list = m_bridge->createItemList(owner.get());
+    QPointer<Orcinus::ItemList> list = m_bridge->createItemList(owner.get());
     owner.reset();
     QVERIFY(!list);
     m_dir->createFile(QStringLiteral("new.txt"));
@@ -586,7 +586,7 @@ void DolphinViewBridgeTest::testTestListView()
     QVERIFY(listView);
     QVERIFY(listView->isVisible());
     QVERIFY(!m_view->isVisible());
-    QVERIFY(m_host->currentView()->capabilities() & WhaleViewCapability::HostOrder);
+    QVERIFY(m_host->currentView()->capabilities() & Orcinus::ViewCapability::HostOrder);
     QCOMPARE(rows(listView), names(m_view->items()));
 
     // Host order: sorting, hidden files and the name filter of the DolphinView apply.

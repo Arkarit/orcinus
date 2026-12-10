@@ -14,7 +14,10 @@
 #include <QObject>
 #include <QSet>
 
-class WhaleViewPlugin;
+namespace Orcinus
+{
+class ViewPlugin;
+}
 
 /**
  * @brief Finds and loads the native view plugins of Whale.
@@ -63,7 +66,7 @@ public:
      *         if the plugin is unknown, incompatible or cannot be loaded.
      *         The registry owns the instance.
      */
-    WhaleViewPlugin *plugin(const QString &pluginId);
+    Orcinus::ViewPlugin *plugin(const QString &pluginId);
 
     /**
      * For tests and development tools: with @p available false the plugin @p pluginId is
@@ -77,7 +80,7 @@ private:
 
     bool m_scanned = false;
     QList<KPluginMetaData> m_plugins;
-    QHash<QString, WhaleViewPlugin *> m_instances;
+    QHash<QString, Orcinus::ViewPlugin *> m_instances;
     QSet<QString> m_failedPluginIds;
     QSet<QString> m_unavailablePluginIds;
 };

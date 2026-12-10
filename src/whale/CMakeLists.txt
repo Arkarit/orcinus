@@ -24,23 +24,25 @@ endif()
 
 add_library(whaleviewapi SHARED)
 
+# The sources are in src/pluginapi/orcinus (namespace Orcinus, #35); the library moves there in P1b.
+set(ORCINUS_PLUGIN_API_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../pluginapi)
 target_sources(whaleviewapi PRIVATE
-    api/whalefileoperations.cpp
-    api/whaleitemlist.cpp
-    api/whalepreviewprovider.cpp
-    api/whaleselection.cpp
-    api/whaletreenode.cpp
-    api/whaletreescanner.cpp
-    api/whaleview.cpp
-    api/whaleviewcontext.cpp
-    api/whaleviewplugin.cpp
+    ${ORCINUS_PLUGIN_API_DIR}/orcinus/fileoperations.cpp
+    ${ORCINUS_PLUGIN_API_DIR}/orcinus/itemlist.cpp
+    ${ORCINUS_PLUGIN_API_DIR}/orcinus/previewprovider.cpp
+    ${ORCINUS_PLUGIN_API_DIR}/orcinus/selection.cpp
+    ${ORCINUS_PLUGIN_API_DIR}/orcinus/treenode.cpp
+    ${ORCINUS_PLUGIN_API_DIR}/orcinus/treescanner.cpp
+    ${ORCINUS_PLUGIN_API_DIR}/orcinus/view.cpp
+    ${ORCINUS_PLUGIN_API_DIR}/orcinus/viewcontext.cpp
+    ${ORCINUS_PLUGIN_API_DIR}/orcinus/viewplugin.cpp
 )
 
-configure_file(api/whaleviewapiversion.h.in ${CMAKE_CURRENT_BINARY_DIR}/whaleviewapiversion.h @ONLY)
+configure_file(${ORCINUS_PLUGIN_API_DIR}/orcinus/whaleviewapiversion.h.in ${CMAKE_CURRENT_BINARY_DIR}/whaleviewapiversion.h @ONLY)
 generate_export_header(whaleviewapi BASE_NAME whaleviewapi)
 
 target_include_directories(whaleviewapi PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/api
+    ${ORCINUS_PLUGIN_API_DIR}
     ${CMAKE_CURRENT_BINARY_DIR}
 )
 

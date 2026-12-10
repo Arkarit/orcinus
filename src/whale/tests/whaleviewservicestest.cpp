@@ -247,7 +247,7 @@ void WhaleViewServicesTest::testPluginAvailabilityIsShared()
     }
     const BoundActionSet set = createBoundActionSet(m_right);
     WhaleViewRegistry *registry = services()->registry();
-    WhaleViewPlugin *plugin = registry->plugin(treemapId);
+    Orcinus::ViewPlugin *plugin = registry->plugin(treemapId);
     QVERIFY(plugin);
     QCOMPARE(set.actions->registry()->plugin(treemapId), plugin);
     registry->setPluginAvailable(treemapId, false);
@@ -327,7 +327,7 @@ void WhaleViewServicesTest::testViewAreasShareTreeCache()
         return; // no window to test with (e.g. not activated under Wayland)
     }
     WhaleTreeCache *cache = services()->treeCache();
-    WhaleViewPlugin *plugin = services()->registry()->plugin(treemapId);
+    Orcinus::ViewPlugin *plugin = services()->registry()->plugin(treemapId);
     QVERIFY(m_left->viewHost()->showPluginView(treemapId, plugin));
     QTRY_COMPARE(cache->statistics().misses, 1);
     QTRY_COMPARE(cache->statistics().entries, 1);

@@ -381,7 +381,7 @@ DolphinViewContainer *WhaleRecursiveContentTest::openSplit(const QUrl &location)
 
 void WhaleRecursiveContentTest::select(DolphinViewContainer *container, const QList<QUrl> &urls)
 {
-    container->viewHost()->bridge()->setSelection(WhaleSelection(urls, urls.isEmpty() ? QUrl() : urls.first()));
+    container->viewHost()->bridge()->setSelection(Orcinus::Selection(urls, urls.isEmpty() ? QUrl() : urls.first()));
 }
 
 QPoint WhaleRecursiveContentTest::itemPosition(DolphinViewContainer *container, const QUrl &item) const
@@ -1293,7 +1293,7 @@ void WhaleRecursiveContentTest::testTreemapIgnoresScope()
     QVERIFY(waitForRecursive(container, 4));
 
     // The treemap sees the location's own items and scans its own tree.
-    WhaleViewPlugin *plugin = m_mainWindow->findChild<WhaleViewActions *>()->registry()->plugin(treemapId);
+    Orcinus::ViewPlugin *plugin = m_mainWindow->findChild<WhaleViewActions *>()->registry()->plugin(treemapId);
     QVERIFY(plugin);
     QVERIFY(host->showPluginView(treemapId, plugin));
     QVERIFY(!host->isRecursiveContentShown());

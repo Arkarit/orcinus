@@ -11,12 +11,12 @@
 #include "dolphintabwidget.h"
 #include "dolphinviewbridge.h"
 #include "dolphinviewcontainer.h"
+#include "orcinus/previewprovider.h"
+#include "orcinus/view.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
-#include "whalepreviewprovider.h"
 #include "whalepreviewproviderimpl.h"
-#include "whaleview.h"
 #include "whaleviewcontextimpl.h"
 #include "whaleviewhost.h"
 #include "whaleviewregistry.h"
@@ -73,7 +73,7 @@ std::pair<int, int> visibleRows(const QListView *listView)
 }
 
 /**
- * M7: WhalePreviewProvider and the previews of the test list, with real thumbnails
+ * M7: Orcinus::PreviewProvider and the previews of the test list, with real thumbnails
  * of KIO's image thumbnailer in a thumbnail cache of the test.
  */
 class WhalePreviewTest : public QObject
@@ -174,7 +174,7 @@ DolphinViewContainer *WhalePreviewTest::showMainWindow(const QUrl &url, int coun
 
 QListView *WhalePreviewTest::showTestList(DolphinViewContainer *container)
 {
-    WhaleViewPlugin *plugin = m_registry.plugin(testListId);
+    Orcinus::ViewPlugin *plugin = m_registry.plugin(testListId);
     if (!plugin || !container->viewHost()->showPluginView(testListId, plugin)) {
         return nullptr;
     }
@@ -209,11 +209,11 @@ void WhalePreviewTest::testSingleRequest()
     DolphinViewContainer *container = showMainWindow(m_dir->url(), 4);
     QVERIFY(container);
     const auto provider = standaloneProvider(container);
-    WhalePreviewProvider *previews = provider.get();
+    Orcinus::PreviewProvider *previews = provider.get();
     QVERIFY(previews->isEnabled());
 
-    QSignalSpy available(previews, &WhalePreviewProvider::previewAvailable);
-    QSignalSpy failed(previews, &WhalePreviewProvider::previewFailed);
+    QSignalSpy available(previews, &Orcinus::PreviewProvider::previewAvailable);
+    QSignalSpy failed(previews, &Orcinus::PreviewProvider::previewFailed);
     const KFileItem item(url(QStringLiteral("blue.png")));
     previews->requestPreviews({item}, QSize(32, 32));
     QVERIFY(previews->isPending(item.url()));
@@ -235,7 +235,7 @@ void WhalePreviewTest::testSeveralItems()
     QVERIFY(container);
     const auto provider = standaloneProvider(container);
     WhalePreviewProviderImpl *previews = provider.get();
-    QSignalSpy available(previews, &WhalePreviewProvider::previewAvailable);
+    QSignalSpy available(previews, &Orcinus::PreviewProvider::previewAvailable);
 
     // Two requests at the same time, one of them repeated: each item is answered once.
     previews->requestPreviews({KFileItem(url(QStringLiteral("blue.png"))), KFileItem(url(QStringLiteral("green.png")))}, QSize(32, 32));
@@ -257,9 +257,9 @@ void WhalePreviewTest::testUnsupportedFile()
     DolphinViewContainer *container = showMainWindow(m_dir->url(), 4);
     QVERIFY(container);
     const auto provider = standaloneProvider(container);
-    WhalePreviewProvider *previews = provider.get();
-    QSignalSpy failed(previews, &WhalePreviewProvider::previewFailed);
-    QSignalSpy available(previews, &WhalePreviewProvider::previewAvailable);
+    Orcinus::PreviewProvider *previews = provider.get();
+    QSignalSpy failed(previews, &Orcinus::PreviewProvider::previewFailed);
+    QSignalSpy available(previews, &Orcinus::PreviewProvider::previewAvailable);
     previews->requestPreviews({KFileItem(url(QStringLiteral("data.bin")))}, QSize(32, 32));
     QVERIFY(failed.wait(10000));
     QCOMPARE(failed.first().at(0).value<KFileItem>().url(), url(QStringLiteral("data.bin")));
@@ -280,8 +280,8 @@ void WhalePreviewTest::testCancel()
     QVERIFY(container);
     const auto provider = standaloneProvider(container);
     WhalePreviewProviderImpl *previews = provider.get();
-    QSignalSpy available(previews, &WhalePreviewProvider::previewAvailable);
-    QSignalSpy failed(previews, &WhalePreviewProvider::previewFailed);
+    QSignalSpy available(previews, &Orcinus::PreviewProvider::previewAvailable);
+    QSignalSpy failed(previews, &Orcinus::PreviewProvider::previewFailed);
     const WhalePreviewProviderImpl::Statistics before = previews->statistics();
 
     KFileItemList items;
@@ -388,7 +388,7 @@ void WhalePreviewTest::testPreviewSetting()
     QVERIFY(container);
     QListView *listView = showTestList(container);
     QVERIFY(listView);
-    WhalePreviewProvider *previews = provider(container);
+    Orcinus::PreviewProvider *previews = provider(container);
     const QStringList images = {QStringLiteral("blue.png"), QStringLiteral("green.png"), QStringLiteral("red.png")};
     QTRY_COMPARE_WITH_TIMEOUT(previewRows(listView), images, 10000);
     const QSize previewIconSize = listView->iconSize();
@@ -397,7 +397,7 @@ void WhalePreviewTest::testPreviewSetting()
     QAction *action = showPreviewAction();
     QVERIFY(action->isEnabled());
     QVERIFY(action->isChecked());
-    QSignalSpy enabled(previews, &WhalePreviewProvider::enabledChanged);
+    QSignalSpy enabled(previews, &Orcinus::PreviewProvider::enabledChanged);
     action->trigger();
     QVERIFY(!container->view()->previewsShown());
     QCOMPARE(enabled.count(), 1);
@@ -418,9 +418,9 @@ void WhalePreviewTest::testNoPreviewsWithoutCapability()
 {
     DolphinViewContainer *container = showMainWindow(m_dir->url(), 4);
     QVERIFY(container);
-    WhaleViewPlugin *hello = m_registry.plugin(helloId);
+    Orcinus::ViewPlugin *hello = m_registry.plugin(helloId);
     QVERIFY(hello && container->viewHost()->showPluginView(helloId, hello));
-    QVERIFY(!(container->viewHost()->currentView()->capabilities() & WhaleViewCapability::Previews));
+    QVERIFY(!(container->viewHost()->currentView()->capabilities() & Orcinus::ViewCapability::Previews));
 
     // Even a view that asks gets no preview work without the capability.
     WhalePreviewProviderImpl *previews = provider(container);

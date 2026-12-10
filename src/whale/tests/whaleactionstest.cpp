@@ -12,15 +12,15 @@
 #include "dolphinviewbridge.h"
 #include "dolphinviewcontainer.h"
 #include "kitemviews/private/kitemlistroleeditor.h"
+#include "orcinus/selection.h"
+#include "orcinus/view.h"
+#include "orcinus/viewcontext.h"
+#include "orcinus/viewplugin.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
-#include "whaleselection.h"
-#include "whaleview.h"
 #include "whaleviewactions.h"
-#include "whaleviewcontext.h"
 #include "whaleviewhost.h"
-#include "whaleviewplugin.h"
 #include "whaleviewregistry.h"
 
 #include <KActionCollection>
@@ -59,11 +59,11 @@ QStringList names(const KFileItemList &items)
 }
 
 /// A view with the capabilities a test asks for; records inline rename requests.
-class CapsView : public WhaleView
+class CapsView : public Orcinus::View
 {
 public:
-    CapsView(WhaleViewContext *context, WhaleViewCapabilities capabilities, QList<QUrl> *renamed)
-        : WhaleView(context)
+    CapsView(Orcinus::ViewContext *context, Orcinus::ViewCapabilities capabilities, QList<QUrl> *renamed)
+        : Orcinus::View(context)
         , m_widget(new QLineEdit)
         , m_capabilities(capabilities)
         , m_renamed(renamed)
@@ -80,7 +80,7 @@ public:
         return m_widget;
     }
 
-    WhaleViewCapabilities capabilities() const override
+    Orcinus::ViewCapabilities capabilities() const override
     {
         return m_capabilities;
     }
@@ -92,14 +92,14 @@ public:
 
 private:
     QPointer<QLineEdit> m_widget;
-    WhaleViewCapabilities m_capabilities;
+    Orcinus::ViewCapabilities m_capabilities;
     QList<QUrl> *m_renamed;
 };
 
-class CapsPlugin : public WhaleViewPlugin
+class CapsPlugin : public Orcinus::ViewPlugin
 {
 public:
-    WhaleView *createView(WhaleViewContext *context, QObject *parent) override
+    Orcinus::View *createView(Orcinus::ViewContext *context, QObject *parent) override
     {
         Q_UNUSED(parent)
         auto view = new CapsView(context, capabilities, &renamed);
@@ -112,10 +112,10 @@ public:
         return !localOnly || url.isLocalFile();
     }
 
-    WhaleViewCapabilities capabilities;
+    Orcinus::ViewCapabilities capabilities;
     QList<QUrl> renamed;
     bool localOnly = false;
-    QPointer<WhaleViewContext> lastContext;
+    QPointer<Orcinus::ViewContext> lastContext;
 };
 
 /// Opens a popup menu with @p open, returns the names (or texts) of its actions and closes it.
@@ -185,7 +185,7 @@ private Q_SLOTS:
 
 private:
     DolphinViewContainer *showMainWindow();
-    QWidget *showView(DolphinViewContainer *container, const QString &viewId, WhaleViewPlugin *plugin = nullptr);
+    QWidget *showView(DolphinViewContainer *container, const QString &viewId, Orcinus::ViewPlugin *plugin = nullptr);
     QAction *action(const QString &actionName) const;
     WhaleViewActions *viewActions() const;
     QUrl url(const QString &fileName) const;
@@ -281,7 +281,7 @@ DolphinViewContainer *WhaleActionsTest::showMainWindow()
     return container;
 }
 
-QWidget *WhaleActionsTest::showView(DolphinViewContainer *container, const QString &viewId, WhaleViewPlugin *plugin)
+QWidget *WhaleActionsTest::showView(DolphinViewContainer *container, const QString &viewId, Orcinus::ViewPlugin *plugin)
 {
     WhaleViewHost *host = container->viewHost();
     if (!plugin) {
@@ -356,7 +356,7 @@ void WhaleActionsTest::testGateableActionsExist()
 
 void WhaleActionsTest::testCapabilityMatrix_data()
 {
-    using C = WhaleViewCapability;
+    using C = Orcinus::ViewCapability;
     QTest::addColumn<QString>("viewId");
     QTest::addColumn<int>("capabilities"); // for the caps view only
     QTest::addColumn<QStringList>("gated"); // with one item selected
@@ -409,8 +409,8 @@ void WhaleActionsTest::testCapabilityMatrix()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     DolphinViewBridge *bridge = container->viewHost()->bridge();
-    bridge->setSelection(WhaleSelection({url(QStringLiteral("a.txt"))}, url(QStringLiteral("a.txt"))));
-    m_capsPlugin.capabilities = WhaleViewCapabilities(capabilities);
+    bridge->setSelection(Orcinus::Selection({url(QStringLiteral("a.txt"))}, url(QStringLiteral("a.txt"))));
+    m_capsPlugin.capabilities = Orcinus::ViewCapabilities(capabilities);
     if (viewId != QLatin1String("dolphin")) {
         QVERIFY(showView(container, viewId, viewId == capsId ? &m_capsPlugin : nullptr));
     }
@@ -420,7 +420,7 @@ void WhaleActionsTest::testCapabilityMatrix()
         QVERIFY2(!action(actionName)->isEnabled(), qPrintable(actionName));
         QVERIFY2(!viewActions()->gateReason(actionName).isEmpty(), qPrintable(actionName));
     }
-    if (!(capabilities & int(WhaleViewCapability::RecursiveContent))) {
+    if (!(capabilities & int(Orcinus::ViewCapability::RecursiveContent))) {
         QVERIFY(viewActions()->gateReason(stdAction(KStandardAction::Paste)).isEmpty());
     }
     for (const QString &actionName : std::as_const(open)) {
@@ -543,7 +543,7 @@ void WhaleActionsTest::testRenameSeveralItems()
 
 void WhaleActionsTest::testRenameInline()
 {
-    using C = WhaleViewCapability;
+    using C = Orcinus::ViewCapability;
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     m_capsPlugin.capabilities = C::Selection | C::MultiSelection | C::HostOrder | C::InlineRename;
@@ -551,7 +551,7 @@ void WhaleActionsTest::testRenameInline()
     DolphinViewBridge *bridge = container->viewHost()->bridge();
 
     // One item: the view renames it itself.
-    bridge->setSelection(WhaleSelection({url(QStringLiteral("b.txt"))}));
+    bridge->setSelection(Orcinus::Selection({url(QStringLiteral("b.txt"))}));
     QTRY_VERIFY(action(stdAction(KStandardAction::RenameFile))->isEnabled());
     action(stdAction(KStandardAction::RenameFile))->trigger();
     QCOMPARE(m_capsPlugin.renamed, QList<QUrl>({url(QStringLiteral("b.txt"))}));
@@ -559,14 +559,14 @@ void WhaleActionsTest::testRenameInline()
     QVERIFY(!container->view()->findChild<KItemListRoleEditor *>());
 
     // Several items, or the user does not want inline renaming: the dialog.
-    bridge->setSelection(WhaleSelection({url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))}));
+    bridge->setSelection(Orcinus::Selection({url(QStringLiteral("a.txt")), url(QStringLiteral("b.txt"))}));
     action(stdAction(KStandardAction::RenameFile))->trigger();
     QTRY_VERIFY(m_mainWindow->findChild<KIO::RenameFileDialog *>());
     m_mainWindow->findChild<KIO::RenameFileDialog *>()->reject();
     delete m_mainWindow->findChild<KIO::RenameFileDialog *>();
 
     GeneralSettings::self()->setRenameInline(false);
-    bridge->setSelection(WhaleSelection({url(QStringLiteral("c.txt"))}));
+    bridge->setSelection(Orcinus::Selection({url(QStringLiteral("c.txt"))}));
     action(stdAction(KStandardAction::RenameFile))->trigger();
     QTRY_VERIFY(m_mainWindow->findChild<KIO::RenameFileDialog *>());
     QCOMPARE(m_capsPlugin.renamed.count(), 1);
@@ -777,7 +777,7 @@ void WhaleActionsTest::testItemInfoOutsideListing()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showView(container, capsId, &m_capsPlugin));
-    WhaleViewContext *context = m_capsPlugin.lastContext;
+    Orcinus::ViewContext *context = m_capsPlugin.lastContext;
     QVERIFY(context);
     QSignalSpy info(m_mainWindow.data(), &DolphinMainWindow::requestItemInfo);
 
@@ -805,7 +805,7 @@ void WhaleActionsTest::testOpenFolder()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showView(container, capsId, &m_capsPlugin));
-    WhaleViewContext *context = m_capsPlugin.lastContext;
+    Orcinus::ViewContext *context = m_capsPlugin.lastContext;
     QVERIFY(context);
 
     // A folder below the listing becomes the location, with a history entry.

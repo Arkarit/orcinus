@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+#include "orcinus/treenode_p.h"
 #include "treemaplayout.h"
 #include "treemaprenderer.h"
-#include "whaletreenode_p.h"
 
 #include <QElapsedTimer>
 #include <QIcon>
@@ -36,13 +36,13 @@ Spec dir(const QByteArray &name, const QList<Spec> &children)
     return Spec{name, 0, children, true};
 }
 
-WhaleTreeNode realize(const Spec &spec, const QByteArray &parentPath, int depth)
+Orcinus::TreeNode realize(const Spec &spec, const QByteArray &parentPath, int depth)
 {
-    auto data = new WhaleTreeNodeData;
+    auto data = new Orcinus::TreeNodeData;
     data->parentPath = parentPath;
     data->name = spec.name;
     data->depth = depth;
-    data->type = spec.directory ? WhaleTreeNode::Type::Directory : WhaleTreeNode::Type::File;
+    data->type = spec.directory ? Orcinus::TreeNode::Type::Directory : Orcinus::TreeNode::Type::File;
     data->size = spec.directory ? 0 : spec.size;
     data->totalSize = data->size;
     const QByteArray path = data->encodedPath();
@@ -52,7 +52,7 @@ WhaleTreeNode realize(const Spec &spec, const QByteArray &parentPath, int depth)
         return a.name < b.name;
     });
     for (const Spec &child : std::as_const(children)) {
-        const WhaleTreeNode node = realize(child, path, depth + 1);
+        const Orcinus::TreeNode node = realize(child, path, depth + 1);
         data->children.append(node);
         data->totalSize += node.totalSize();
         if (node.isDirectory()) {
@@ -62,16 +62,16 @@ WhaleTreeNode realize(const Spec &spec, const QByteArray &parentPath, int depth)
             data->fileCount += 1;
         }
     }
-    return WhaleTreeNode(QExplicitlySharedDataPointer<const WhaleTreeNodeData>(data));
+    return Orcinus::TreeNode(QExplicitlySharedDataPointer<const Orcinus::TreeNodeData>(data));
 }
 
-WhaleTreeNode tree(const QList<Spec> &children)
+Orcinus::TreeNode tree(const QList<Spec> &children)
 {
     return realize(dir("/root", children), QByteArray(), 0);
 }
 
 /// A folder tree with @p files files of very unequal sizes in folders up to @p depth deep.
-WhaleTreeNode randomTree(int files, int depth, int fanOut, quint32 seed)
+Orcinus::TreeNode randomTree(int files, int depth, int fanOut, quint32 seed)
 {
     QRandomGenerator random(seed);
     std::function<Spec(const QByteArray &, int, int)> make = [&](const QByteArray &name, int level, int budget) {
@@ -188,7 +188,7 @@ void WhaleTreemapLayoutTest::testSquarify()
 
 void WhaleTreemapLayoutTest::testFillsBounds()
 {
-    const WhaleTreeNode root = randomTree(3000, 3, 4, 1);
+    const Orcinus::TreeNode root = randomTree(3000, 3, 4, 1);
     TreemapLayout layout;
     TreemapLayout::Options options;
     options.minCellArea = 0; // every entry gets a cell
@@ -214,7 +214,7 @@ void WhaleTreemapLayoutTest::testFillsBounds()
 
 void WhaleTreemapLayoutTest::testNoOverlap()
 {
-    const WhaleTreeNode root = randomTree(600, 2, 3, 2);
+    const Orcinus::TreeNode root = randomTree(600, 2, 3, 2);
     TreemapLayout layout;
     layout.compute(root, QRectF(10, 20, 500, 300));
     const QList<TreemapLayout::Cell> &cells = layout.cells();
@@ -243,7 +243,7 @@ void WhaleTreemapLayoutTest::testNoOverlap()
 void WhaleTreemapLayoutTest::testValidGeometry()
 {
     // Extreme ratios of sizes and bounds.
-    const WhaleTreeNode root = tree({file("huge", qint64(1) << 50), file("tiny", 1), dir("d", {file("x", 1), file("y", qint64(1) << 40)})});
+    const Orcinus::TreeNode root = tree({file("huge", qint64(1) << 50), file("tiny", 1), dir("d", {file("x", 1), file("y", qint64(1) << 40)})});
     for (const QRectF &bounds : {QRectF(0, 0, 3000, 2), QRectF(0, 0, 2, 3000), QRectF(0, 0, 1, 1), QRectF(0, 0, 1e6, 1e6)}) {
         TreemapLayout layout;
         layout.compute(root, bounds);
@@ -262,13 +262,13 @@ void WhaleTreemapLayoutTest::testValidGeometry()
     QVERIFY(layout.cells().isEmpty());
     layout.compute(root, QRectF(0, 0, qQNaN(), 5));
     QVERIFY(layout.cells().isEmpty());
-    layout.compute(WhaleTreeNode(), QRectF(0, 0, 10, 10));
+    layout.compute(Orcinus::TreeNode(), QRectF(0, 0, 10, 10));
     QVERIFY(layout.cells().isEmpty());
 }
 
 void WhaleTreemapLayoutTest::testProportional()
 {
-    const WhaleTreeNode root = randomTree(2000, 3, 3, 3);
+    const Orcinus::TreeNode root = randomTree(2000, 3, 3, 3);
     TreemapLayout layout;
     layout.compute(root, QRectF(0, 0, 1200, 800));
     const QList<TreemapLayout::Cell> &cells = layout.cells();
@@ -341,7 +341,7 @@ void WhaleTreemapLayoutTest::testDeepHierarchy()
         chain = dir("level" + QByteArray::number(level), {chain, file("file", below)});
         below *= 2;
     }
-    const WhaleTreeNode root = tree({chain});
+    const Orcinus::TreeNode root = tree({chain});
     TreemapLayout layout;
     TreemapLayout::Options options;
     options.minCellArea = 0;
@@ -384,11 +384,11 @@ void WhaleTreemapLayoutTest::testDeepHierarchy()
 
 void WhaleTreemapLayoutTest::testZeroSizes()
 {
-    const WhaleTreeNode root = tree({file("empty", 0),
-                                     dir("emptydir", {}),
-                                     dir("zeros", {file("z1", 0), file("z2", 0)}),
-                                     dir("mixed", {file("z", 0), file("data", 500)}),
-                                     file("data", 1500)});
+    const Orcinus::TreeNode root = tree({file("empty", 0),
+                                         dir("emptydir", {}),
+                                         dir("zeros", {file("z1", 0), file("z2", 0)}),
+                                         dir("mixed", {file("z", 0), file("data", 500)}),
+                                         file("data", 1500)});
     TreemapLayout layout;
     layout.compute(root, QRectF(0, 0, 400, 300));
     QStringList names;
@@ -413,7 +413,7 @@ void WhaleTreemapLayoutTest::testTinyNodes()
     for (int i = 0; i < 10000; ++i) {
         children.append(file("tiny" + QByteArray::number(i), 10));
     }
-    const WhaleTreeNode root = tree(children);
+    const Orcinus::TreeNode root = tree(children);
     TreemapLayout layout;
     layout.compute(root, QRectF(0, 0, 800, 600));
     const QList<TreemapLayout::Cell> &cells = layout.cells();
@@ -437,7 +437,7 @@ void WhaleTreemapLayoutTest::testTinyNodes()
 
 void WhaleTreemapLayoutTest::testResize()
 {
-    const WhaleTreeNode root = randomTree(1500, 3, 3, 4);
+    const Orcinus::TreeNode root = randomTree(1500, 3, 3, 4);
     TreemapLayout small;
     small.compute(root, QRectF(0, 0, 300, 200));
     TreemapLayout large;
@@ -462,7 +462,7 @@ void WhaleTreemapLayoutTest::testResize()
 
 void WhaleTreemapLayoutTest::testHitTest()
 {
-    const WhaleTreeNode root = randomTree(800, 2, 4, 6);
+    const Orcinus::TreeNode root = randomTree(800, 2, 4, 6);
     TreemapLayout layout;
     layout.compute(root, QRectF(0, 0, 700, 500));
     QRandomGenerator random(9);
@@ -498,7 +498,7 @@ void WhaleTreemapLayoutTest::testLargeTree()
 {
     QFETCH(int, files);
     QFETCH(int, depth);
-    const WhaleTreeNode root = randomTree(files, depth, 6, 11);
+    const Orcinus::TreeNode root = randomTree(files, depth, 6, 11);
     const QRectF bounds(0, 0, 1600, 1000);
 
     QElapsedTimer clock;
@@ -545,7 +545,7 @@ void WhaleTreemapLayoutTest::testLargeTree()
 
 void WhaleTreemapLayoutTest::testRenderer()
 {
-    const WhaleTreeNode root = tree({file("photo.jpg", 6000), file("song.flac", 3000), dir("docs", {file("a.pdf", 500), file("b.pdf", 500)})});
+    const Orcinus::TreeNode root = tree({file("photo.jpg", 6000), file("song.flac", 3000), dir("docs", {file("a.pdf", 500), file("b.pdf", 500)})});
     TreemapLayout layout;
     layout.compute(root, QRectF(0, 0, 300, 200));
     TreemapRenderer renderer;
@@ -591,7 +591,7 @@ void WhaleTreemapLayoutTest::testRenderer()
 
     // Nothing to show: an empty image of the background.
     TreemapLayout empty;
-    empty.compute(WhaleTreeNode(), QRectF(0, 0, 50, 40));
+    empty.compute(Orcinus::TreeNode(), QRectF(0, 0, 50, 40));
     QCOMPARE(renderer.render(empty, options, 1.0).pixel(10, 10), qRgb(0, 0, 0));
 }
 

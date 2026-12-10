@@ -19,7 +19,7 @@
 #include <QTimer>
 
 WhalePreviewProviderImpl::WhalePreviewProviderImpl(DolphinViewBridge *bridge, QObject *parent)
-    : WhalePreviewProvider(parent)
+    : Orcinus::PreviewProvider(parent)
     , m_bridge(bridge)
 {
     // The thumbnail plugins the user chose for the file list (KFileItemModelRolesUpdater).

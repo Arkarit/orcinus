@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include "whaleview.h"
-#include "whaleviewcontext.h"
-#include "whaleviewplugin.h"
+#include "orcinus/view.h"
+#include "orcinus/viewcontext.h"
+#include "orcinus/viewplugin.h"
 
 #include <KPluginFactory>
 
@@ -18,18 +18,18 @@ namespace
 /**
  * Shows a greeting and the location of the view area.
  */
-class WhaleHelloView : public WhaleView
+class WhaleHelloView : public Orcinus::View
 {
 public:
-    WhaleHelloView(WhaleViewContext *context, QObject *parent)
-        : WhaleView(context, parent)
+    WhaleHelloView(Orcinus::ViewContext *context, QObject *parent)
+        : Orcinus::View(context, parent)
         , m_label(new QLabel)
     {
         m_label->setAlignment(Qt::AlignCenter);
         // Clicking the view must give it the focus, which activates its view area.
         m_label->setFocusPolicy(Qt::StrongFocus);
         updateText();
-        connect(context, &WhaleViewContext::urlChanged, this, &WhaleHelloView::updateText);
+        connect(context, &Orcinus::ViewContext::urlChanged, this, &WhaleHelloView::updateText);
     }
 
     ~WhaleHelloView() override
@@ -52,17 +52,17 @@ private:
 };
 }
 
-class WhaleHelloPlugin : public WhaleViewPlugin
+class WhaleHelloPlugin : public Orcinus::ViewPlugin
 {
     Q_OBJECT
 
 public:
     explicit WhaleHelloPlugin(QObject *parent)
-        : WhaleViewPlugin(parent)
+        : Orcinus::ViewPlugin(parent)
     {
     }
 
-    WhaleView *createView(WhaleViewContext *context, QObject *parent) override
+    Orcinus::View *createView(Orcinus::ViewContext *context, QObject *parent) override
     {
         return new WhaleHelloView(context, parent);
     }

@@ -156,7 +156,7 @@ target_include_directories(whaletreemaptest PRIVATE ${CMAKE_SOURCE_DIR}/src/test
 target_compile_definitions(whaletreemaptest PRIVATE WHALE_TEST_PLUGIN_DIR="${WHALE_VIEW_PLUGIN_BUILD_DIR}")
 add_dependencies(whaletreemaptest orcinus_treemap whale_testlist)
 
-# T1: operations on deep entries (WhaleFileOperations) and the treemap's context menu.
+# T1: operations on deep entries (Orcinus::FileOperations) and the treemap's context menu.
 ecm_add_test(whaledeepoperationstest.cpp ../../tests/testdir.cpp ${CMAKE_SOURCE_DIR}/src/dolphin.qrc
     TEST_NAME whaledeepoperationstest
     LINK_LIBRARIES whaleviewhost dolphinstatic Qt6::Test)
@@ -185,7 +185,7 @@ if(NOT WIN32)
 add_test(
     NAME whale_view_api_boundary
     COMMAND bash -c
-        "result=\$(grep -rnE '#include [<\"](dolphin|kitemviews|views/|settings/|kfileitemmodel|kitemlist|dolphinview)' '${CMAKE_CURRENT_SOURCE_DIR}/../api' '${CMAKE_CURRENT_SOURCE_DIR}/../plugins' '${CMAKE_CURRENT_SOURCE_DIR}/plugins'); \
+        "result=\$(grep -rnE '#include [<\"](dolphin|kitemviews|views/|settings/|kfileitemmodel|kitemlist|dolphinview)' '${CMAKE_CURRENT_SOURCE_DIR}/../../pluginapi' '${CMAKE_CURRENT_SOURCE_DIR}/../plugins' '${CMAKE_CURRENT_SOURCE_DIR}/plugins'); \
          if [ -n \"\$result\" ]; then \
              echo 'The Whale view plugin API and the view plugins must only use Qt, KDE Frameworks and the API itself:'; \
              echo \"\$result\"; \

@@ -12,6 +12,7 @@
 #include "dolphintabwidget.h"
 #include "dolphinurlnavigator.h"
 #include "dolphinviewcontainer.h"
+#include "orcinus/view.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
@@ -19,7 +20,6 @@
 #include "whalefileviewtoolbarclient.h"
 #include "whaletoolbarmanager.h"
 #include "whaletoolbarsettings.h"
-#include "whaleview.h"
 #include "whaleviewhost.h"
 #include "whaleviewregistry.h"
 #include "whaleviewservices.h"
@@ -671,7 +671,7 @@ void WhaleLocationBarTest::testPluginView()
     QPointer<WhaleLocationBar> bar = locationBar(container);
     DolphinUrlNavigator *navigator = bar->urlNavigator();
     const QString treemapId = QStringLiteral("orcinus_treemap");
-    WhaleViewPlugin *plugin = WhaleViewServices::of(m_mainWindow.data())->registry()->plugin(treemapId);
+    Orcinus::ViewPlugin *plugin = WhaleViewServices::of(m_mainWindow.data())->registry()->plugin(treemapId);
     QVERIFY(plugin);
     QVERIFY(container->viewHost()->showPluginView(treemapId, plugin));
     QTRY_COMPARE(container->viewHost()->currentViewId(), treemapId);

@@ -7,7 +7,7 @@
 #ifndef WHALEFILEOPERATIONSIMPL_H
 #define WHALEFILEOPERATIONSIMPL_H
 
-#include "whalefileoperations.h"
+#include "orcinus/fileoperations.h"
 
 #include <KFileItem>
 
@@ -18,13 +18,13 @@ class QDrag;
 class QMimeData;
 
 /**
- * @brief The WhaleFileOperations of one view, carried out by the DolphinView of its
+ * @brief The Orcinus::FileOperations of one view, carried out by the DolphinView of its
  * view area through the DolphinViewBridge.
  *
  * Drag data and drop handling are the DolphinView's own (see DolphinViewBridge), so a
  * plugin view drags and drops exactly like the file list.
  */
-class WhaleFileOperationsImpl : public WhaleFileOperations
+class WhaleFileOperationsImpl : public Orcinus::FileOperations
 {
     Q_OBJECT
 

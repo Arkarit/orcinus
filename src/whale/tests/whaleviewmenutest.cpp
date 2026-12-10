@@ -10,12 +10,12 @@
 #include "dolphintabpage.h"
 #include "dolphintabwidget.h"
 #include "dolphinviewcontainer.h"
+#include "orcinus/view.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
 #include "views/dolphinviewactionhandler.h"
 #include "whalecontentscope.h"
-#include "whaleview.h"
 #include "whaleviewactions.h"
 #include "whaleviewhost.h"
 #include "whaleviewpreferences.h"
@@ -458,7 +458,7 @@ void WhaleViewMenuTest::testOptionsInTreemap()
     QVERIFY(!container->view()->hiddenFilesShown());
     const qint64 visibleSize = 40000 + 3000 + 1000;
     QCOMPARE(treemapState(view).value(QStringLiteral("totalSize")).toLongLong(), visibleSize + 20000);
-    QVERIFY(!(host->currentView()->capabilities() & WhaleViewCapability::HiddenFiles));
+    QVERIFY(!(host->currentView()->capabilities() & Orcinus::ViewCapability::HiddenFiles));
     QVERIFY(!host->supportsViewOption(WhaleViewHost::ViewOption::HiddenFiles));
     QCOMPARE(viewActions()->gateReason(QStringLiteral("show_hidden_files")), QStringLiteral("no HiddenFiles capability"));
 }

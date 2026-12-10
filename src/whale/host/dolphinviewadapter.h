@@ -7,27 +7,27 @@
 #ifndef DOLPHINVIEWADAPTER_H
 #define DOLPHINVIEWADAPTER_H
 
-#include "whaleview.h"
+#include "orcinus/view.h"
 
 class DolphinView;
 
 /**
- * @brief The built-in file list (DolphinView) as a WhaleView.
+ * @brief The built-in file list (DolphinView) as a Orcinus::View.
  *
  * The adapter only presents the existing DolphinView of a view area. Unlike other
  * views it does not own its widget: the DolphinView belongs to the DolphinViewContainer
  * and outlives the adapter.
  */
-class DolphinViewAdapter : public WhaleView
+class DolphinViewAdapter : public Orcinus::View
 {
     Q_OBJECT
 
 public:
-    DolphinViewAdapter(DolphinView *dolphinView, WhaleViewContext *context, QObject *parent = nullptr);
+    DolphinViewAdapter(DolphinView *dolphinView, Orcinus::ViewContext *context, QObject *parent = nullptr);
     ~DolphinViewAdapter() override;
 
     QWidget *widget() override;
-    WhaleViewCapabilities capabilities() const override;
+    Orcinus::ViewCapabilities capabilities() const override;
 
     /** The container replaced its DolphinView (e.g. for the columns view). */
     void setDolphinView(DolphinView *dolphinView);

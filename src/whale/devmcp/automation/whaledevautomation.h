@@ -301,7 +301,7 @@ public:
 
     /**
      * Carries out @p operation on @p urls through the file operations of the pane's
-     * plugin view (WhaleFileOperations, T1), as the view does from its own context menu;
+     * plugin view (Orcinus::FileOperations, T1), as the view does from its own context menu;
      * the items need not be in the listing. @p operation is one of open, open_with,
      * show_in_folder, properties, rename, trash, delete, copy, cut, copy_location, or
      * supported (only reports supportedOperations()). rename, trash, delete, copy, cut
@@ -378,7 +378,7 @@ private:
     QJsonArray m_previewResults;
     QList<QPointer<QObject>> m_watchedProviders;
 
-    // The finished operations of the WhaleFileOperations of plugin views (connected when
+    // The finished operations of the Orcinus::FileOperations of plugin views (connected when
     // the state is read or an operation is started).
     struct FileOperationRecord {
         int count = 0;

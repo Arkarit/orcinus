@@ -8,8 +8,8 @@
 
 #include "views/dolphinview.h"
 
-DolphinViewAdapter::DolphinViewAdapter(DolphinView *dolphinView, WhaleViewContext *context, QObject *parent)
-    : WhaleView(context, parent)
+DolphinViewAdapter::DolphinViewAdapter(DolphinView *dolphinView, Orcinus::ViewContext *context, QObject *parent)
+    : Orcinus::View(context, parent)
     , m_dolphinView(dolphinView)
 {
 }
@@ -26,9 +26,9 @@ void DolphinViewAdapter::setDolphinView(DolphinView *dolphinView)
     m_dolphinView = dolphinView;
 }
 
-WhaleViewCapabilities DolphinViewAdapter::capabilities() const
+Orcinus::ViewCapabilities DolphinViewAdapter::capabilities() const
 {
-    using C = WhaleViewCapability;
+    using C = Orcinus::ViewCapability;
     return C::Selection | C::MultiSelection | C::HostOrder | C::Grouping | C::Zoom | C::Previews | C::Drag | C::Drop | C::InlineRename | C::KeyboardNavigation
         | C::HiddenFiles | C::LinkedSelection;
 }

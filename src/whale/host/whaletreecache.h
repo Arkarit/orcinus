@@ -37,7 +37,7 @@ public:
      * @param watchFolder Watches the folders the scan enters (see WhaleTreeWatch); may be empty.
      */
     WhaleTreeScanJob(const QUrl &root,
-                     const WhaleTreeScanner::Options &options,
+                     const Orcinus::TreeScanner::Options &options,
                      quint64 owner,
                      const std::function<bool(const QByteArray &)> &watchFolder,
                      QObject *parent = nullptr);
@@ -71,7 +71,7 @@ private:
 };
 
 /**
- * @brief The tree scans of a main window, shared by all its views (WhaleTreeScanner).
+ * @brief The tree scans of a main window, shared by all its views (Orcinus::TreeScanner).
  *
  * Owned by WhaleViewServices (one per main window, like the view registry); the scanners
  * of the views' contexts use it. Scanners without a cache scan on their own.
@@ -113,13 +113,13 @@ public:
      * @return The kept tree for @p root and @p options, if there is one; it counts as
      *         used now.
      */
-    std::optional<WhaleTreeWalker::Outcome> lookup(const QUrl &root, const WhaleTreeScanner::Options &options);
+    std::optional<WhaleTreeWalker::Outcome> lookup(const QUrl &root, const Orcinus::TreeScanner::Options &options);
 
     /**
      * @return The running scan for @p root and @p options, started now if there is none.
      *         The caller joins it as a consumer.
      */
-    WhaleTreeScanJob *job(const QUrl &root, const WhaleTreeScanner::Options &options);
+    WhaleTreeScanJob *job(const QUrl &root, const Orcinus::TreeScanner::Options &options);
 
     /// Drops all kept trees.
     void clear();
@@ -163,7 +163,7 @@ private:
         quint64 lastUse;
     };
 
-    static Key keyOf(const QUrl &root, const WhaleTreeScanner::Options &options);
+    static Key keyOf(const QUrl &root, const Orcinus::TreeScanner::Options &options);
     void slotJobDone(const Key &key, WhaleTreeScanJob *job);
     void slotChanged(quint64 owner);
     void slotOverflowed();

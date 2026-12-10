@@ -7,12 +7,12 @@
 #ifndef TREEMAPVIEW_H
 #define TREEMAPVIEW_H
 
+#include "orcinus/fileoperations.h"
+#include "orcinus/selection.h"
+#include "orcinus/treescanner.h"
+#include "orcinus/view.h"
 #include "treemaplayout.h"
 #include "treemaprenderer.h"
-#include "whalefileoperations.h"
-#include "whaleselection.h"
-#include "whaletreescanner.h"
-#include "whaleview.h"
 
 #include <QElapsedTimer>
 #include <QImage>
@@ -153,21 +153,21 @@ private:
 /**
  * @brief A treemap of the folder tree below the location, as cushions.
  *
- * The tree comes from the context's WhaleTreeScanner (and with it from the host's cache);
+ * The tree comes from the context's Orcinus::TreeScanner (and with it from the host's cache);
  * the view scans again when the location changes or is reloaded (F5). Each entry is a
  * rectangle with an area proportional to its total size, nested in the rectangle of its
  * folder (TreemapLayout), shaded as a cushion (TreemapRenderer).
  *
  * Input:
  * - Hover: outlines the entry and describes it in Whale's information panel and status
- *   bar (WhaleViewContext::requestItemInfo()), also below the listing.
+ *   bar (Orcinus::ViewContext::requestItemInfo()), also below the listing.
  * - Click: selects the entry. The selection belongs to the view and may be deep (below
  *   the listing); only an entry of the listing also becomes Whale's selection. Whale's
  *   actions on selected items and their shortcuts act on the treemap's selection
  *   (selectedItems(), RecursiveContent; T2).
  * - Right click, the Menu key: the treemap's own context menu for the selected entry
  *   (selected first by a right click). Its operations name the entry explicitly
- *   (WhaleFileOperations), so they act on exactly that entry, deep or not. After an
+ *   (Orcinus::FileOperations), so they act on exactly that entry, deep or not. After an
  *   operation that changes files, the treemap scans again.
  * - Enter: opens the selected entry (a folder as the new location, a file with its
  *   application). Double click: opens the folder (or the folder of the file) as the new location.
@@ -181,7 +181,7 @@ private:
  * The state (saveState()) is the zoomed folder, the selected entry, the color mode and
  * whether names are shown.
  */
-class TreemapView : public WhaleView
+class TreemapView : public Orcinus::View
 {
 public:
     enum class Status {
@@ -192,15 +192,15 @@ public:
         Failed,
     };
 
-    explicit TreemapView(WhaleViewContext *context, QObject *parent = nullptr);
+    explicit TreemapView(Orcinus::ViewContext *context, QObject *parent = nullptr);
     ~TreemapView() override;
 
     QWidget *widget() override;
-    WhaleViewCapabilities capabilities() const override;
+    Orcinus::ViewCapabilities capabilities() const override;
     QByteArray saveState() const override;
     void restoreState(const QByteArray &state) override;
     QList<QUrl> selectedItems() const override;
-    void showLinkedSelection(const WhaleSelection &selection) override;
+    void showLinkedSelection(const Orcinus::Selection &selection) override;
 
     Status status() const
     {
@@ -208,7 +208,7 @@ public:
     }
     QString statusText() const;
     /// The root of the layout: the scanned tree, or the folder zoomed into.
-    WhaleTreeNode layoutRoot() const
+    Orcinus::TreeNode layoutRoot() const
     {
         return m_zoomNode;
     }
@@ -242,11 +242,13 @@ public:
 
 private:
     void startScan(bool keepView);
-    void slotFinished(const WhaleTreeNode &root);
-    void slotFailed(WhaleTreeScanner::Error error, const QString &message);
-    void slotSelectionChanged(const WhaleSelection &selection);
-    void
-    slotOperationFinished(WhaleFileOperations::Operation operation, const QList<QUrl> &urls, WhaleFileOperations::Result result, const QList<QUrl> &newUrls);
+    void slotFinished(const Orcinus::TreeNode &root);
+    void slotFailed(Orcinus::TreeScanner::Error error, const QString &message);
+    void slotSelectionChanged(const Orcinus::Selection &selection);
+    void slotOperationFinished(Orcinus::FileOperations::Operation operation,
+                               const QList<QUrl> &urls,
+                               Orcinus::FileOperations::Result result,
+                               const QList<QUrl> &newUrls);
     void setStatus(Status status);
     void setSelected(const QUrl &url);
     void setZoomPath(const QStringList &path);
@@ -256,7 +258,7 @@ private:
     bool relativePath(const QUrl &url, QStringList *parts) const;
     QUrl urlOf(const QStringList &relativePath) const;
     bool isListed(const QUrl &url) const;
-    WhaleTreeNode nodeAt(const QStringList &relativePath) const;
+    Orcinus::TreeNode nodeAt(const QStringList &relativePath) const;
     QUrl folderOf(int cell) const;
 
     QPointer<TreemapWidget> m_widget;
@@ -268,8 +270,8 @@ private:
     QCheckBox *m_labelsBox;
     QTimer *m_loadingTimer;
 
-    WhaleTreeScanner *const m_scanner;
-    WhaleFileOperations *const m_operations;
+    Orcinus::TreeScanner *const m_scanner;
+    Orcinus::FileOperations *const m_operations;
     int m_operationScans = 0;
     QString m_lastOperation;
     Status m_status = Status::Scanning;
@@ -282,9 +284,9 @@ private:
     // Shown only if the scan takes a moment, so a cache hit does not flicker.
     bool m_showLoading = false;
 
-    WhaleTreeNode m_tree;
+    Orcinus::TreeNode m_tree;
     QStringList m_zoomPath;
-    WhaleTreeNode m_zoomNode;
+    Orcinus::TreeNode m_zoomNode;
     QUrl m_selected;
     QUrl m_infoUrl;
 

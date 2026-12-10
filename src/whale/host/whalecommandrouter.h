@@ -7,7 +7,7 @@
 #ifndef WHALECOMMANDROUTER_H
 #define WHALECOMMANDROUTER_H
 
-#include "whalefileoperations.h"
+#include "orcinus/fileoperations.h"
 
 #include <KFileItem>
 
@@ -24,10 +24,10 @@ class WhaleViewHost;
  * Dolphin knows by its DolphinView. Usually that DolphinView's selection is the one: in
  * the file list, and in plugin views that show Whale's selection (it is mirrored into the
  * DolphinView). A plugin view with RecursiveContent (e.g. the treemap) has a selection of
- * its own instead (WhaleView::selectedItems()), possibly deep below the location; it is
+ * its own instead (Orcinus::View::selectedItems()), possibly deep below the location; it is
  * never put into the DolphinView. For such a view area the actions are routed: Dolphin's
  * code asks this class for the items, and the operations go to the view's
- * WhaleFileOperations with exactly those items.
+ * Orcinus::FileOperations with exactly those items.
  *
  * Only ever the view area of the DolphinView in question is asked: the selections of the
  * two halves of a split view are never mixed.
@@ -75,7 +75,7 @@ public:
      *         @p operation is not supported for the selection; Properties without a
      *         selection is left to Dolphin (the location's properties).
      */
-    static bool perform(DolphinView *view, WhaleFileOperations::Operation operation);
+    static bool perform(DolphinView *view, Orcinus::FileOperations::Operation operation);
 };
 
 #endif

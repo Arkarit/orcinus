@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include "whaleview.h"
-#include "whaleviewcontext.h"
-#include "whaleviewplugin.h"
+#include "orcinus/view.h"
+#include "orcinus/viewcontext.h"
+#include "orcinus/viewplugin.h"
 
 #include <KPluginFactory>
 
@@ -19,17 +19,17 @@ namespace
  * A test view that offers Zoom in folders whose name ends with "-zoom", or when its
  * state says so (state "zoom"). It reports every change with capabilitiesChanged().
  */
-class DynamicView : public WhaleView
+class DynamicView : public Orcinus::View
 {
 public:
-    DynamicView(WhaleViewContext *context, QObject *parent)
-        : WhaleView(context, parent)
+    DynamicView(Orcinus::ViewContext *context, QObject *parent)
+        : Orcinus::View(context, parent)
         , m_label(new QLabel)
     {
         m_label->setObjectName(QStringLiteral("whaleTestDynamicView"));
         m_label->setFocusPolicy(Qt::StrongFocus);
         m_label->setText(QStringLiteral("Dynamic test view"));
-        connect(context, &WhaleViewContext::urlChanged, this, &DynamicView::update);
+        connect(context, &Orcinus::ViewContext::urlChanged, this, &DynamicView::update);
         m_zoomable = isZoomable();
     }
 
@@ -43,10 +43,10 @@ public:
         return m_label;
     }
 
-    WhaleViewCapabilities capabilities() const override
+    Orcinus::ViewCapabilities capabilities() const override
     {
-        using C = WhaleViewCapability;
-        return C::Selection | C::MultiSelection | C::HostOrder | (m_zoomable ? WhaleViewCapabilities(C::Zoom) : WhaleViewCapabilities());
+        using C = Orcinus::ViewCapability;
+        return C::Selection | C::MultiSelection | C::HostOrder | (m_zoomable ? Orcinus::ViewCapabilities(C::Zoom) : Orcinus::ViewCapabilities());
     }
 
     QByteArray saveState() const override
@@ -80,17 +80,17 @@ private:
 };
 }
 
-class WhaleTestDynamicPlugin : public WhaleViewPlugin
+class WhaleTestDynamicPlugin : public Orcinus::ViewPlugin
 {
     Q_OBJECT
 
 public:
     explicit WhaleTestDynamicPlugin(QObject *parent)
-        : WhaleViewPlugin(parent)
+        : Orcinus::ViewPlugin(parent)
     {
     }
 
-    WhaleView *createView(WhaleViewContext *context, QObject *parent) override
+    Orcinus::View *createView(Orcinus::ViewContext *context, QObject *parent) override
     {
         return new DynamicView(context, parent);
     }

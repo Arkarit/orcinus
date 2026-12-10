@@ -7,7 +7,7 @@
 #ifndef WHALERECURSIVEPROJECTION_H
 #define WHALERECURSIVEPROJECTION_H
 
-#include "whaletreenode.h"
+#include "orcinus/treenode.h"
 
 #include <KFileItem>
 
@@ -16,7 +16,7 @@
 /**
  * @brief The files of a scanned tree as a flat list of KFileItems (F1, "Show flat (no folders)").
  *
- * The tree comes from WhaleTreeScanner, so recursion, hidden entries, file system borders
+ * The tree comes from Orcinus::TreeScanner, so recursion, hidden entries, file system borders
  * and symbolic links follow the scanner's rules; nothing walks the file system again. Only
  * the details of each file that the tree does not hold (type, permissions, owner, times,
  * link target) are read with one stat per file, the way KIO's file worker lists a folder,
@@ -41,7 +41,7 @@ struct Result {
  * @return The files below @p root. @p canceled is asked from time to time; true ends the
  *         projection early (Result::canceled).
  */
-Result project(const WhaleTreeNode &root, const std::function<bool()> &canceled = {});
+Result project(const Orcinus::TreeNode &root, const std::function<bool()> &canceled = {});
 
 /**
  * @return The item of the local file @p path as KIO's file worker would list it, or a null

@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#ifndef WHALETREESCANNER_H
-#define WHALETREESCANNER_H
+#ifndef ORCINUS_TREESCANNER_H
+#define ORCINUS_TREESCANNER_H
 
-#include "whaletreenode.h"
+#include "orcinus/treenode.h"
 #include "whaleviewapi_export.h"
 
 #include <QObject>
@@ -16,13 +16,15 @@
 
 #include <memory>
 
-class WhaleTreeScannerPrivate;
+namespace Orcinus
+{
+class TreeScannerPrivate;
 
 /**
- * Options of a WhaleTreeScanner scan.
+ * Options of a TreeScanner scan.
  */
-struct WhaleTreeScanOptions {
-    /// The deepest WhaleTreeNode::depth() in the tree; -1 for no limit. Deeper entries
+struct TreeScanOptions {
+    /// The deepest TreeNode::depth() in the tree; -1 for no limit. Deeper entries
     /// are still scanned and counted in the sizes and counts, but get no node.
     int maxDepth = -1;
     /// Do not enter folders on another file system (mount points) than the root's.
@@ -46,19 +48,19 @@ struct WhaleTreeScanOptions {
  * - Symbolic links are entries of their own and are never followed, so there are no
  *   loops and nothing is counted twice. Only a link given as the root is followed.
  * - Entries that vanish while the scan runs are left out; a folder that cannot be read
- *   (no permission, vanished) is an entry without children, and WhaleTreeNode::isComplete()
+ *   (no permission, vanished) is an entry without children, and TreeNode::isComplete()
  *   is false for it and the folders above it.
  * - Sizes are taken when the scan visits an entry; a file that changes later keeps the
  *   size it had then. Hard links are counted once per link.
  *
  * Only local folders (file: URLs) can be scanned so far.
  */
-class WHALEVIEWAPI_EXPORT WhaleTreeScanner : public QObject
+class WHALEVIEWAPI_EXPORT TreeScanner : public QObject
 {
     Q_OBJECT
 
 public:
-    using Options = WhaleTreeScanOptions;
+    using Options = TreeScanOptions;
 
     enum class Error {
         /// The URL is empty or not valid.
@@ -74,7 +76,7 @@ public:
     };
     Q_ENUM(Error)
 
-    ~WhaleTreeScanner() override;
+    ~TreeScanner() override;
 
     /**
      * Starts scanning the folder @p root and emits started().
@@ -101,20 +103,21 @@ Q_SIGNALS:
     /**
      * The scan is complete. @p root is the root folder with the tree below it.
      */
-    void finished(const WhaleTreeNode &root);
+    void finished(const TreeNode &root);
 
     void canceled();
 
     /**
      * The scan could not be done. @p message describes it for the user.
      */
-    void failed(WhaleTreeScanner::Error error, const QString &message);
+    void failed(TreeScanner::Error error, const QString &message);
 
 protected:
-    explicit WhaleTreeScanner(QObject *parent = nullptr);
+    explicit TreeScanner(QObject *parent = nullptr);
 
 private:
-    const std::unique_ptr<WhaleTreeScannerPrivate> d;
+    const std::unique_ptr<TreeScannerPrivate> d;
 };
+}
 
 #endif

@@ -29,11 +29,12 @@
 #include "whaleaicanvastools.h"
 #include "whaleaitooltab.h"
 #endif
+#include "orcinus/fileoperations.h"
+#include "orcinus/view.h"
 #include "whalecommandrouter.h"
 #include "whaledevai.h"
 #include "whaledevautomationdbus.h"
 #include "whaledevtoolbars.h"
-#include "whalefileoperations.h"
 #include "whalefileoperationsimpl.h"
 #include "whalefileviewtoolbar.h"
 #include "whalelocationbar.h"
@@ -49,7 +50,6 @@
 #include "whaletoolbarsettings.h"
 #include "whaletransientmessage.h"
 #include "whaletreecache.h"
-#include "whaleview.h"
 #include "whaleviewactions.h"
 #include "whaleviewcommandscope.h"
 #include "whaleviewcontextimpl.h"
@@ -1121,7 +1121,7 @@ QJsonObject WhaleDevAutomation::setView(int paneIndexArg, const QString &viewId,
         return ok();
     }
     WhaleViewServices *services = WhaleViewServices::of(m_window);
-    WhaleViewPlugin *plugin = services ? services->registry()->plugin(viewId) : nullptr;
+    Orcinus::ViewPlugin *plugin = services ? services->registry()->plugin(viewId) : nullptr;
     if (!plugin) {
         return failure(QStringLiteral("unknown view \"%1\"").arg(viewId));
     }
@@ -1407,7 +1407,7 @@ QJsonObject WhaleDevAutomation::setSelection(int paneIndexArg, const QStringList
         selected.append(QUrl::fromUserInput(url, QString(), QUrl::AssumeLocalFile));
     }
     const QUrl currentUrl = current.isEmpty() ? QUrl() : QUrl::fromUserInput(current, QString(), QUrl::AssumeLocalFile);
-    const WhaleSelection result = container->viewHost()->bridge()->setSelection(WhaleSelection(selected, currentUrl));
+    const Orcinus::Selection result = container->viewHost()->bridge()->setSelection(Orcinus::Selection(selected, currentUrl));
 
     QJsonArray applied;
     const QList<QUrl> resultUrls = result.selected();
@@ -1907,7 +1907,7 @@ QJsonValue WhaleDevAutomation::panePreviews(DolphinViewContainer *container) con
     QJsonObject state{
         // Dolphin's "Show Previews" at the location, and the view's capability.
         {QStringLiteral("shown"), container->view()->previewsShown()},
-        {QStringLiteral("capability"), bool(host->currentView()->capabilities() & WhaleViewCapability::Previews)},
+        {QStringLiteral("capability"), bool(host->currentView()->capabilities() & Orcinus::ViewCapability::Previews)},
         {QStringLiteral("provider"), provider != nullptr},
     };
     if (!provider) {
@@ -1955,7 +1955,7 @@ QJsonObject WhaleDevAutomation::requestPreview(int paneIndexArg, const QStringLi
     if (!context) {
         return failure(QStringLiteral("the pane shows the file list; previews are for plugin views"));
     }
-    WhalePreviewProvider *provider = context->previews();
+    Orcinus::PreviewProvider *provider = context->previews();
     if (!m_watchedProviders.contains(provider)) {
         m_watchedProviders.append(provider);
         const int index = paneIndex(container);
@@ -1971,8 +1971,8 @@ QJsonObject WhaleDevAutomation::requestPreview(int paneIndexArg, const QStringLi
                 m_previewResults.removeFirst();
             }
         };
-        connect(provider, &WhalePreviewProvider::previewAvailable, this, record);
-        connect(provider, &WhalePreviewProvider::previewFailed, this, [record](const KFileItem &item) {
+        connect(provider, &Orcinus::PreviewProvider::previewAvailable, this, record);
+        connect(provider, &Orcinus::PreviewProvider::previewFailed, this, [record](const KFileItem &item) {
             record(item, QPixmap());
         });
     }
@@ -2436,7 +2436,7 @@ QJsonValue WhaleDevAutomation::paneFileOperations(DolphinViewContainer *containe
 
 void WhaleDevAutomation::watchFileOperations(QObject *object) const
 {
-    auto operations = qobject_cast<WhaleFileOperations *>(object);
+    auto operations = qobject_cast<Orcinus::FileOperations *>(object);
     if (!operations || m_fileOperations.contains(operations)) {
         return;
     }
@@ -2444,28 +2444,31 @@ void WhaleDevAutomation::watchFileOperations(QObject *object) const
     connect(operations, &QObject::destroyed, this, [this, operations]() {
         m_fileOperations.remove(operations);
     });
-    connect(
-        operations,
-        &WhaleFileOperations::operationFinished,
-        this,
-        [this, operations](WhaleFileOperations::Operation operation, const QList<QUrl> &urls, WhaleFileOperations::Result result, const QList<QUrl> &newUrls) {
-            auto toArray = [](const QList<QUrl> &list) {
-                QJsonArray array;
-                for (const QUrl &url : list) {
-                    array.append(url.toString());
-                }
-                return array;
-            };
-            FileOperationRecord &record = m_fileOperations[operations];
-            ++record.count;
-            record.last = QJsonObject{
-                {QStringLiteral("seq"), record.count},
-                {QStringLiteral("operation"), QString::fromLatin1(QMetaEnum::fromType<WhaleFileOperations::Operation>().valueToKey(int(operation))).toLower()},
-                {QStringLiteral("result"), QString::fromLatin1(QMetaEnum::fromType<WhaleFileOperations::Result>().valueToKey(int(result))).toLower()},
-                {QStringLiteral("urls"), toArray(urls)},
-                {QStringLiteral("newUrls"), toArray(newUrls)},
-            };
-        });
+    connect(operations,
+            &Orcinus::FileOperations::operationFinished,
+            this,
+            [this, operations](Orcinus::FileOperations::Operation operation,
+                               const QList<QUrl> &urls,
+                               Orcinus::FileOperations::Result result,
+                               const QList<QUrl> &newUrls) {
+                auto toArray = [](const QList<QUrl> &list) {
+                    QJsonArray array;
+                    for (const QUrl &url : list) {
+                        array.append(url.toString());
+                    }
+                    return array;
+                };
+                FileOperationRecord &record = m_fileOperations[operations];
+                ++record.count;
+                record.last = QJsonObject{
+                    {QStringLiteral("seq"), record.count},
+                    {QStringLiteral("operation"),
+                     QString::fromLatin1(QMetaEnum::fromType<Orcinus::FileOperations::Operation>().valueToKey(int(operation))).toLower()},
+                    {QStringLiteral("result"), QString::fromLatin1(QMetaEnum::fromType<Orcinus::FileOperations::Result>().valueToKey(int(result))).toLower()},
+                    {QStringLiteral("urls"), toArray(urls)},
+                    {QStringLiteral("newUrls"), toArray(newUrls)},
+                };
+            });
 }
 
 QJsonObject WhaleDevAutomation::fileOperation(int paneIndexArg, const QString &operation, const QStringList &urlArgs)
@@ -2492,15 +2495,15 @@ QJsonObject WhaleDevAutomation::fileOperation(int paneIndexArg, const QString &o
     for (const QString &url : urlArgs) {
         urls.append(QUrl::fromUserInput(url, QString(), QUrl::AssumeLocalFile));
     }
-    WhaleFileOperations *operations = context->fileOperations();
+    Orcinus::FileOperations *operations = context->fileOperations();
     watchFileOperations(operations);
 
     if (operation == QLatin1String("supported")) {
-        const WhaleFileOperations::Operations supported = operations->supportedOperations(urls);
-        const QMetaEnum names = QMetaEnum::fromType<WhaleFileOperations::Operation>();
+        const Orcinus::FileOperations::Operations supported = operations->supportedOperations(urls);
+        const QMetaEnum names = QMetaEnum::fromType<Orcinus::FileOperations::Operation>();
         QJsonArray list;
         for (int i = 0; i < names.keyCount(); ++i) {
-            if (supported & WhaleFileOperations::Operation(names.value(i))) {
+            if (supported & Orcinus::FileOperations::Operation(names.value(i))) {
                 list.append(QString::fromLatin1(names.key(i)));
             }
         }

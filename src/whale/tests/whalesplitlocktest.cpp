@@ -16,6 +16,8 @@
 #include "kitemviews/kitemlistcontainer.h"
 #include "kitemviews/kitemlistcontroller.h"
 #include "kitemviews/kitemlistselectionmanager.h"
+#include "orcinus/view.h"
+#include "orcinus/viewplugin.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
@@ -25,10 +27,8 @@
 #include "whalesplitviewbutton.h"
 #include "whaletoolbarsettings.h"
 #include "whaletransientmessage.h"
-#include "whaleview.h"
 #include "whaleviewcommandscope.h"
 #include "whaleviewhost.h"
-#include "whaleviewplugin.h"
 #include "whaleviewregistry.h"
 #include "whaleviewservices.h"
 
@@ -1087,7 +1087,7 @@ QTEST_MAIN(WhaleSplitLockTest)
 
 QWidget *WhaleSplitLockTest::showPluginView(DolphinViewContainer *container, const QString &pluginId)
 {
-    WhaleViewPlugin *plugin = WhaleViewServices::of(m_mainWindow.data())->registry()->plugin(pluginId);
+    Orcinus::ViewPlugin *plugin = WhaleViewServices::of(m_mainWindow.data())->registry()->plugin(pluginId);
     if (!plugin || !container->viewHost()->showPluginView(pluginId, plugin)) {
         return nullptr;
     }

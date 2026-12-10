@@ -4,49 +4,51 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#include "whaleitemlist.h"
+#include "orcinus/itemlist.h"
 
-class WhaleItemListPrivate
+namespace Orcinus
+{
+class ItemListPrivate
 {
 public:
     KFileItemList items;
 };
 
-WhaleItemList::WhaleItemList(QObject *parent)
+ItemList::ItemList(QObject *parent)
     : QObject(parent)
-    , d(new WhaleItemListPrivate)
+    , d(new ItemListPrivate)
 {
 }
 
-WhaleItemList::~WhaleItemList() = default;
+ItemList::~ItemList() = default;
 
-int WhaleItemList::count() const
+int ItemList::count() const
 {
     return d->items.count();
 }
 
-bool WhaleItemList::isEmpty() const
+bool ItemList::isEmpty() const
 {
     return d->items.isEmpty();
 }
 
-KFileItem WhaleItemList::item(int index) const
+KFileItem ItemList::item(int index) const
 {
     return d->items.value(index);
 }
 
-KFileItemList WhaleItemList::items() const
+KFileItemList ItemList::items() const
 {
     return d->items;
 }
 
-void WhaleItemList::resetItems(const KFileItemList &items)
+void ItemList::resetItems(const KFileItemList &items)
 {
     d->items = items;
     Q_EMIT itemsReset();
 }
 
-void WhaleItemList::insertItems(int index, const KFileItemList &items)
+void ItemList::insertItems(int index, const KFileItemList &items)
 {
     Q_ASSERT(index >= 0 && index <= d->items.count());
     d->items.insert(index, items.count(), KFileItem());
@@ -54,7 +56,7 @@ void WhaleItemList::insertItems(int index, const KFileItemList &items)
     Q_EMIT itemsInserted(index, items);
 }
 
-void WhaleItemList::removeItems(int index, int count)
+void ItemList::removeItems(int index, int count)
 {
     Q_ASSERT(index >= 0 && count >= 0 && index + count <= d->items.count());
     const KFileItemList removed = d->items.mid(index, count);
@@ -62,7 +64,7 @@ void WhaleItemList::removeItems(int index, int count)
     Q_EMIT itemsRemoved(index, removed);
 }
 
-void WhaleItemList::moveItems(int index, const QList<int> &movedToIndexes)
+void ItemList::moveItems(int index, const QList<int> &movedToIndexes)
 {
     Q_ASSERT(index >= 0 && index + movedToIndexes.count() <= d->items.count());
     const KFileItemList old = d->items.mid(index, movedToIndexes.count());
@@ -72,11 +74,12 @@ void WhaleItemList::moveItems(int index, const QList<int> &movedToIndexes)
     Q_EMIT itemsMoved(index, movedToIndexes);
 }
 
-void WhaleItemList::changeItems(int index, const KFileItemList &items)
+void ItemList::changeItems(int index, const KFileItemList &items)
 {
     Q_ASSERT(index >= 0 && index + items.count() <= d->items.count());
     std::copy(items.begin(), items.end(), d->items.begin() + index);
     Q_EMIT itemsChanged(index, items);
 }
 
-#include "moc_whaleitemlist.cpp"
+#include "moc_itemlist.cpp"
+}

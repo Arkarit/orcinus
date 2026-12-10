@@ -7,8 +7,8 @@
 #ifndef WHALEVIEWHOST_H
 #define WHALEVIEWHOST_H
 
+#include "orcinus/selection.h"
 #include "whalecontentscope.h"
-#include "whaleselection.h"
 #include "whaleviewstate.h"
 
 #include <QList>
@@ -22,9 +22,15 @@ class DolphinViewAdapter;
 class DolphinViewBridge;
 class QMimeData;
 class QStackedLayout;
-class WhaleView;
+namespace Orcinus
+{
+class View;
+}
 class WhaleViewContextImpl;
-class WhaleViewPlugin;
+namespace Orcinus
+{
+class ViewPlugin;
+}
 class WhaleRecursiveContent;
 class WhaleViewRegistry;
 
@@ -72,7 +78,7 @@ public:
     /**
      * @return The shown view: the DolphinViewAdapter or a plugin view.
      */
-    WhaleView *currentView() const;
+    Orcinus::View *currentView() const;
 
     bool isDolphinViewShown() const;
 
@@ -81,13 +87,13 @@ public:
      *         view: the selection of the view area, or the view's own (selectedItems())
      *         of a plugin view that shows more than the listing, which may be deeper.
      */
-    WhaleSelection linkedSelection() const;
+    Orcinus::Selection linkedSelection() const;
 
     /**
      * LK: shows the selection of the other view of a linked split view in the shown view
-     *     (DolphinView::showLinkedSelection(), WhaleView::showLinkedSelection()).
+     *     (DolphinView::showLinkedSelection(), Orcinus::View::showLinkedSelection()).
      */
-    void showLinkedSelection(const WhaleSelection &selection);
+    void showLinkedSelection(const Orcinus::Selection &selection);
 
     /**
      * Shows the DolphinView and destroys the plugin view, if any.
@@ -112,11 +118,11 @@ public:
 
     /**
      * Shows a new view created by @p plugin instead of the current view.
-     * @return False if the plugin does not support the location (WhaleViewPlugin::
+     * @return False if the plugin does not support the location (Orcinus::ViewPlugin::
      *         supportsUrl()) or did not provide a view with a widget; the current view
      *         stays in that case.
      */
-    bool showPluginView(const QString &pluginId, WhaleViewPlugin *plugin);
+    bool showPluginView(const QString &pluginId, Orcinus::ViewPlugin *plugin);
 
     /**
      * History (called by DolphinViewContainer around its own location state):
@@ -264,7 +270,7 @@ public:
 
     /**
      * @return The bridge to the DolphinView of this view area. For Whale's own
-     *         development tools; views use their WhaleViewContext.
+     *         development tools; views use their Orcinus::ViewContext.
      */
     DolphinViewBridge *bridge() const;
 
@@ -295,7 +301,7 @@ Q_SIGNALS:
 
     /**
      * Is emitted when the shown plugin view reports another selection of its own
-     * (WhaleView::selectedItemsChanged()).
+     * (Orcinus::View::selectedItemsChanged()).
      */
     void viewSelectionChanged();
 
@@ -344,9 +350,9 @@ private:
     DolphinViewAdapter *m_dolphinViewAdapter;
 
     QString m_pluginId;
-    WhaleViewPlugin *m_plugin = nullptr; // owned by the registry, never unloaded
+    Orcinus::ViewPlugin *m_plugin = nullptr; // owned by the registry, never unloaded
     std::unique_ptr<WhaleViewContextImpl> m_pluginContext;
-    std::unique_ptr<WhaleView> m_pluginView;
+    std::unique_ptr<Orcinus::View> m_pluginView;
 
     // State of the DolphinView taken away while a plugin view is shown.
     QPointer<QWidget> m_dolphinViewFocusProxy;

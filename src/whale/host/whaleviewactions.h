@@ -7,7 +7,7 @@
 #ifndef WHALEVIEWACTIONS_H
 #define WHALEVIEWACTIONS_H
 
-#include "whalefileoperations.h"
+#include "orcinus/fileoperations.h"
 
 #include <KFileItem>
 
@@ -53,7 +53,7 @@ class WhaleViewServices;
  * (WhaleViewHost::supportsViewOption()); their settings are kept meanwhile.
  *
  * Gating: while the active view area shows a plugin view, Dolphin's actions that
- * the view cannot honor (WhaleViewCapabilities) are disabled, so they never act on
+ * the view cannot honor (Orcinus::ViewCapabilities) are disabled, so they never act on
  * state the user cannot see. Each gateable action gets an action group of its own
  * that serves as the gate: Dolphin keeps enabling and disabling the action as
  * usual, a disabled group keeps it disabled, and opening the gate restores exactly
@@ -174,13 +174,13 @@ public:
 
     /**
      * The actions on selected items that are routed to a plugin view's own selection
-     * (T2), with the operation of WhaleFileOperations each stands for. All but
+     * (T2), with the operation of Orcinus::FileOperations each stands for. All but
      * "properties" (Dolphin keeps it enabled; without a selection it is the location's)
      * are gateable actions. Actions marked as Dolphin's (copying/moving to the other half of
      * a split view) keep Dolphin's code, which takes the routed items.
      */
     struct RoutedAction {
-        WhaleFileOperations::Operation operation;
+        Orcinus::FileOperations::Operation operation;
         bool byDolphin = false;
     };
     static const QHash<QString, RoutedAction> &routedActions();

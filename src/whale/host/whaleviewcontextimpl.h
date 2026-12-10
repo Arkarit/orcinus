@@ -7,8 +7,8 @@
 #ifndef WHALEVIEWCONTEXTIMPL_H
 #define WHALEVIEWCONTEXTIMPL_H
 
-#include "whaleviewcapabilities.h"
-#include "whaleviewcontext.h"
+#include "orcinus/viewcapabilities.h"
+#include "orcinus/viewcontext.h"
 
 #include <QPointer>
 
@@ -21,11 +21,11 @@ class WhaleTreeCache;
 class WhaleTreeScannerImpl;
 
 /**
- * @brief The WhaleViewContext of one view, backed by the DolphinView of its view area.
+ * @brief The Orcinus::ViewContext of one view, backed by the DolphinView of its view area.
  *
  * All DolphinView state comes through the DolphinViewBridge, which must outlive the context.
  */
-class WhaleViewContextImpl : public WhaleViewContext
+class WhaleViewContextImpl : public Orcinus::ViewContext
 {
     Q_OBJECT
 
@@ -34,23 +34,23 @@ public:
     ~WhaleViewContextImpl() override;
 
     QUrl url() const override;
-    WhaleItemList *items() const override;
+    Orcinus::ItemList *items() const override;
     bool isLoading() const override;
-    WhaleSelection selection() const override;
-    void setSelection(const WhaleSelection &selection) override;
+    Orcinus::Selection selection() const override;
+    void setSelection(const Orcinus::Selection &selection) override;
     void activateItems(const QList<QUrl> &urls) override;
     void openFolder(const QUrl &url) override;
     void requestContextMenu(const QPoint &globalPos, const QUrl &url) override;
     void requestItemInfo(const QUrl &url) override;
-    WhalePreviewProvider *previews() const override;
-    WhaleFileOperations *fileOperations() const override;
-    WhaleTreeScanner *treeScanner() const override;
+    Orcinus::PreviewProvider *previews() const override;
+    Orcinus::FileOperations *fileOperations() const override;
+    Orcinus::TreeScanner *treeScanner() const override;
 
     /**
      * Tells the context the capabilities of its view (set by the host after creating
-     * the view and whenever they change): the previews follow WhaleViewCapability::Previews.
+     * the view and whenever they change): the previews follow Orcinus::ViewCapability::Previews.
      */
-    void setViewCapabilities(WhaleViewCapabilities capabilities);
+    void setViewCapabilities(Orcinus::ViewCapabilities capabilities);
 
     /**
      * Lets the context's tree scanner share the scans of @p cache (set by the host before
@@ -64,17 +64,17 @@ public:
     WhalePreviewProviderImpl *previewProviderIfCreated() const;
 
 private:
-    void slotSelectionChanged(const WhaleSelection &selection);
+    void slotSelectionChanged(const Orcinus::Selection &selection);
 
     DolphinViewBridge *const m_bridge;
     // The selection this context's view has just set, so its echo is not sent back.
-    std::optional<WhaleSelection> m_ownSelection;
-    mutable WhaleItemList *m_items = nullptr;
+    std::optional<Orcinus::Selection> m_ownSelection;
+    mutable Orcinus::ItemList *m_items = nullptr;
     mutable WhalePreviewProviderImpl *m_previews = nullptr;
     mutable WhaleFileOperationsImpl *m_fileOperations = nullptr;
     mutable WhaleTreeScannerImpl *m_treeScanner = nullptr;
     QPointer<WhaleTreeCache> m_treeCache;
-    WhaleViewCapabilities m_viewCapabilities;
+    Orcinus::ViewCapabilities m_viewCapabilities;
 };
 
 #endif

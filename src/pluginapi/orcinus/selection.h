@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#ifndef WHALESELECTION_H
-#define WHALESELECTION_H
+#ifndef ORCINUS_SELECTION_H
+#define ORCINUS_SELECTION_H
 
 #include "whaleviewapi_export.h"
 
@@ -13,6 +13,8 @@
 #include <QMetaType>
 #include <QUrl>
 
+namespace Orcinus
+{
 /**
  * @brief The selection of a view area, by URL.
  *
@@ -22,14 +24,14 @@
  *   (the first one by default) even when nothing is selected, and it need not be
  *   selected itself. An empty URL means there is no current item.
  *
- * A selection only refers to items of the current location's listing (WhaleItemList);
+ * A selection only refers to items of the current location's listing (ItemList);
  * the host ignores other URLs.
  */
-class WHALEVIEWAPI_EXPORT WhaleSelection
+class WHALEVIEWAPI_EXPORT Selection
 {
 public:
-    WhaleSelection();
-    explicit WhaleSelection(const QList<QUrl> &selected, const QUrl &current = QUrl());
+    Selection();
+    explicit Selection(const QList<QUrl> &selected, const QUrl &current = QUrl());
 
     QList<QUrl> selected() const;
     QUrl current() const;
@@ -40,16 +42,17 @@ public:
     bool isEmpty() const;
     bool contains(const QUrl &url) const;
 
-    bool operator==(const WhaleSelection &other) const;
-    bool operator!=(const WhaleSelection &other) const;
+    bool operator==(const Selection &other) const;
+    bool operator!=(const Selection &other) const;
 
 private:
     QList<QUrl> m_selected;
     QUrl m_current;
 };
 
-WHALEVIEWAPI_EXPORT QDebug operator<<(QDebug debug, const WhaleSelection &selection);
+WHALEVIEWAPI_EXPORT QDebug operator<<(QDebug debug, const Selection &selection);
+}
 
-Q_DECLARE_METATYPE(WhaleSelection)
+Q_DECLARE_METATYPE(Orcinus::Selection)
 
 #endif

@@ -11,16 +11,16 @@
 #include "dolphintabwidget.h"
 #include "dolphinviewbridge.h"
 #include "dolphinviewcontainer.h"
+#include "orcinus/fileoperations.h"
+#include "orcinus/view.h"
+#include "orcinus/viewplugin.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
-#include "whalefileoperations.h"
 #include "whalefileoperationsimpl.h"
-#include "whaleview.h"
 #include "whaleviewactions.h"
 #include "whaleviewcontextimpl.h"
 #include "whaleviewhost.h"
-#include "whaleviewplugin.h"
 #include "whaleviewregistry.h"
 
 #include <KActionCollection>
@@ -59,8 +59,8 @@ Q_GUI_EXPORT void qt_handleMouseEvent(QWindow *window,
                                       Qt::KeyboardModifiers mods,
                                       int timestamp);
 
-using Operation = WhaleFileOperations::Operation;
-using Result = WhaleFileOperations::Result;
+using Operation = Orcinus::FileOperations::Operation;
+using Result = Orcinus::FileOperations::Result;
 
 namespace
 {
@@ -193,7 +193,7 @@ using Finished = std::tuple<Operation, QList<QUrl>, Result, QList<QUrl>>;
 }
 
 /**
- * T1: operations on entries deep below the location, through WhaleFileOperations
+ * T1: operations on entries deep below the location, through Orcinus::FileOperations
  * (the host's side) and through the treemap's own context menu.
  */
 class WhaleDeepOperationsTest : public QObject
@@ -205,7 +205,7 @@ private Q_SLOTS:
     void init();
     void cleanup();
 
-    // The host's operations (WhaleFileOperations)
+    // The host's operations (Orcinus::FileOperations)
     void testSupportedOperations();
     void testOpenDeepFile();
     void testOpenDeepFolder();
@@ -242,7 +242,7 @@ private Q_SLOTS:
 private:
     DolphinViewContainer *showMainWindow();
     QWidget *showTreemap(DolphinViewContainer *container);
-    WhaleFileOperations *operations(DolphinViewContainer *container) const;
+    Orcinus::FileOperations *operations(DolphinViewContainer *container) const;
     QAction *action(const QString &name) const;
     QUrl url(const QString &path) const;
     QString path(const QString &relative) const;
@@ -256,7 +256,7 @@ private:
     QTemporaryDir m_tmpHome;
     QString m_openerLog;
     QScopedPointer<TestDir> m_dir;
-    QList<WhaleFileOperations::Operation> m_confirmed;
+    QList<Orcinus::FileOperations::Operation> m_confirmed;
     QScopedPointer<DolphinMainWindow> m_mainWindow;
 };
 
@@ -317,7 +317,7 @@ void WhaleDeepOperationsTest::init()
     setConfirmations(false);
     // Removing and cutting in a treemap are always confirmed: confirmed here, recorded.
     m_confirmed.clear();
-    WhaleFileOperationsImpl::setConfirmationRunner([this](WhaleFileOperations::Operation operation, const QList<QUrl> &) {
+    WhaleFileOperationsImpl::setConfirmationRunner([this](Orcinus::FileOperations::Operation operation, const QList<QUrl> &) {
         m_confirmed.append(operation);
         return true;
     });
@@ -375,7 +375,7 @@ DolphinViewContainer *WhaleDeepOperationsTest::showMainWindow()
 
 QWidget *WhaleDeepOperationsTest::showTreemap(DolphinViewContainer *container)
 {
-    WhaleViewPlugin *plugin = m_mainWindow->findChild<WhaleViewActions *>()->registry()->plugin(treemapId);
+    Orcinus::ViewPlugin *plugin = m_mainWindow->findChild<WhaleViewActions *>()->registry()->plugin(treemapId);
     if (!plugin || !container->viewHost()->showPluginView(treemapId, plugin)) {
         return nullptr;
     }
@@ -393,7 +393,7 @@ bool WhaleDeepOperationsTest::waitForReady(QWidget *view, int scans)
         5000);
 }
 
-WhaleFileOperations *WhaleDeepOperationsTest::operations(DolphinViewContainer *container) const
+Orcinus::FileOperations *WhaleDeepOperationsTest::operations(DolphinViewContainer *container) const
 {
     WhaleViewContextImpl *context = container->viewHost()->pluginContext();
     return context ? context->fileOperations() : nullptr;
@@ -476,20 +476,20 @@ void WhaleDeepOperationsTest::testSupportedOperations()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showTreemap(container));
-    WhaleFileOperations *ops = operations(container);
+    Orcinus::FileOperations *ops = operations(container);
     QVERIFY(ops);
 
     const auto all = Operation::Open | Operation::OpenWith | Operation::ShowInFolder | Operation::Properties | Operation::Rename | Operation::Trash
         | Operation::Delete | Operation::Copy | Operation::Cut | Operation::CopyLocation | Operation::Duplicate;
     // Deep and listed entries alike: everything the file list offers for them.
-    QCOMPARE(ops->supportedOperations({url(QStringLiteral("a/deep.txt"))}), WhaleFileOperations::Operations(all));
-    QCOMPARE(ops->supportedOperations({url(QStringLiteral("a/sub"))}), WhaleFileOperations::Operations(all));
-    QCOMPARE(ops->supportedOperations({url(QStringLiteral("top.txt"))}), WhaleFileOperations::Operations(all));
+    QCOMPARE(ops->supportedOperations({url(QStringLiteral("a/deep.txt"))}), Orcinus::FileOperations::Operations(all));
+    QCOMPARE(ops->supportedOperations({url(QStringLiteral("a/sub"))}), Orcinus::FileOperations::Operations(all));
+    QCOMPARE(ops->supportedOperations({url(QStringLiteral("top.txt"))}), Orcinus::FileOperations::Operations(all));
     // Several items: no "Show in Folder" (one folder to go to).
     QCOMPARE(ops->supportedOperations({url(QStringLiteral("a/deep.txt")), url(QStringLiteral("b/target.txt"))}),
-             WhaleFileOperations::Operations(all & ~WhaleFileOperations::Operations(Operation::ShowInFolder)));
-    QCOMPARE(ops->supportedOperations({}), WhaleFileOperations::Operations());
-    QCOMPARE(ops->supportedOperations({QUrl()}), WhaleFileOperations::Operations());
+             Orcinus::FileOperations::Operations(all & ~Orcinus::FileOperations::Operations(Operation::ShowInFolder)));
+    QCOMPARE(ops->supportedOperations({}), Orcinus::FileOperations::Operations());
+    QCOMPARE(ops->supportedOperations({QUrl()}), Orcinus::FileOperations::Operations());
 }
 
 void WhaleDeepOperationsTest::testOpenDeepFile()
@@ -611,8 +611,8 @@ void WhaleDeepOperationsTest::testRename()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showTreemap(container));
-    WhaleFileOperations *ops = operations(container);
-    QSignalSpy finished(ops, &WhaleFileOperations::operationFinished);
+    Orcinus::FileOperations *ops = operations(container);
+    QSignalSpy finished(ops, &Orcinus::FileOperations::operationFinished);
     const QUrl old = url(QStringLiteral("a/rename-me.txt"));
     ops->renameItems({old});
 
@@ -641,8 +641,8 @@ void WhaleDeepOperationsTest::testRenameConflict()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showTreemap(container));
-    WhaleFileOperations *ops = operations(container);
-    QSignalSpy finished(ops, &WhaleFileOperations::operationFinished);
+    Orcinus::FileOperations *ops = operations(container);
+    QSignalSpy finished(ops, &Orcinus::FileOperations::operationFinished);
     ops->renameItems({url(QStringLiteral("a/rename-me.txt"))});
     KIO::RenameFileDialog *dialog = nullptr;
     QTRY_VERIFY((dialog = visibleDialog<KIO::RenameFileDialog>()));
@@ -675,8 +675,8 @@ void WhaleDeepOperationsTest::testTrash()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showTreemap(container));
-    WhaleFileOperations *ops = operations(container);
-    QSignalSpy finished(ops, &WhaleFileOperations::operationFinished);
+    Orcinus::FileOperations *ops = operations(container);
+    QSignalSpy finished(ops, &Orcinus::FileOperations::operationFinished);
     const QUrl trashMe = url(QStringLiteral("a/trash-me.txt"));
     ops->trashItems({trashMe});
     QTRY_VERIFY(!QFile::exists(path(QStringLiteral("a/trash-me.txt"))));
@@ -696,8 +696,8 @@ void WhaleDeepOperationsTest::testDelete()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showTreemap(container));
-    WhaleFileOperations *ops = operations(container);
-    QSignalSpy finished(ops, &WhaleFileOperations::operationFinished);
+    Orcinus::FileOperations *ops = operations(container);
+    QSignalSpy finished(ops, &Orcinus::FileOperations::operationFinished);
     ops->deleteItems({url(QStringLiteral("a/delete-me.txt"))});
     QTRY_VERIFY(!QFile::exists(path(QStringLiteral("a/delete-me.txt"))));
     QTRY_COMPARE(finished.count(), 1);
@@ -712,13 +712,13 @@ void WhaleDeepOperationsTest::testMissingItem()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showTreemap(container));
-    WhaleFileOperations *ops = operations(container);
+    Orcinus::FileOperations *ops = operations(container);
     const QUrl gone = url(QStringLiteral("a/deep.txt"));
     QVERIFY(QFile::remove(path(QStringLiteral("a/deep.txt"))));
 
     // Only "Show in Folder" is left; the operations report the item as missing.
-    QCOMPARE(ops->supportedOperations({gone}), WhaleFileOperations::Operations(Operation::ShowInFolder));
-    QSignalSpy finished(ops, &WhaleFileOperations::operationFinished);
+    QCOMPARE(ops->supportedOperations({gone}), Orcinus::FileOperations::Operations(Operation::ShowInFolder));
+    QSignalSpy finished(ops, &Orcinus::FileOperations::operationFinished);
     ops->trashItems({gone});
     QCOMPARE(finished.count(), 1);
     QCOMPARE(finished.first().at(2).value<Result>(), Result::Failed);
@@ -734,7 +734,7 @@ void WhaleDeepOperationsTest::testMissingItem()
 
     // A missing folder: not even "Show in Folder".
     QVERIFY(QDir(path(QStringLiteral("a/sub"))).removeRecursively());
-    QCOMPARE(ops->supportedOperations({url(QStringLiteral("a/sub/inner.txt"))}), WhaleFileOperations::Operations());
+    QCOMPARE(ops->supportedOperations({url(QStringLiteral("a/sub/inner.txt"))}), Orcinus::FileOperations::Operations());
 }
 
 void WhaleDeepOperationsTest::testNoPermission()
@@ -742,11 +742,11 @@ void WhaleDeepOperationsTest::testNoPermission()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showTreemap(container));
-    WhaleFileOperations *ops = operations(container);
+    Orcinus::FileOperations *ops = operations(container);
     // A folder the user may not change: its entries cannot be renamed, trashed, deleted or cut.
     QVERIFY(QFile::setPermissions(path(QStringLiteral("a")), QFile::ReadOwner | QFile::ExeOwner));
     const QUrl deep = url(QStringLiteral("a/deep.txt"));
-    const WhaleFileOperations::Operations supported = ops->supportedOperations({deep});
+    const Orcinus::FileOperations::Operations supported = ops->supportedOperations({deep});
     QVERIFY(supported & Operation::Open);
     QVERIFY(supported & Operation::Copy);
     QVERIFY(supported & Operation::Properties);
@@ -756,7 +756,7 @@ void WhaleDeepOperationsTest::testNoPermission()
     QVERIFY(!(supported & Operation::Cut));
 
     // Called anyway: KIO fails, the view area says why, the file stays.
-    QSignalSpy finished(ops, &WhaleFileOperations::operationFinished);
+    QSignalSpy finished(ops, &Orcinus::FileOperations::operationFinished);
     ops->deleteItems({deep});
     QTRY_COMPARE_WITH_TIMEOUT(finished.count(), 1, 10000);
     QCOMPARE(finished.first().at(2).value<Result>(), Result::Failed);
@@ -769,8 +769,8 @@ void WhaleDeepOperationsTest::testCancel()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showTreemap(container));
-    WhaleFileOperations *ops = operations(container);
-    QSignalSpy finished(ops, &WhaleFileOperations::operationFinished);
+    Orcinus::FileOperations *ops = operations(container);
+    QSignalSpy finished(ops, &Orcinus::FileOperations::operationFinished);
     setConfirmations(true);
 
     // KIO's confirmation, as for Shift+Delete in the file list: canceled, nothing happens.
@@ -815,16 +815,16 @@ void WhaleDeepOperationsTest::testLocationIsProtected()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showTreemap(container));
-    WhaleFileOperations *ops = operations(container);
+    Orcinus::FileOperations *ops = operations(container);
     // Never remove the shown folder or one above it.
     for (const QUrl &folder : {m_dir->url(), url(QString()).adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash)}) {
-        const WhaleFileOperations::Operations supported = ops->supportedOperations({folder});
+        const Orcinus::FileOperations::Operations supported = ops->supportedOperations({folder});
         QVERIFY(!(supported & Operation::Rename));
         QVERIFY(!(supported & Operation::Trash));
         QVERIFY(!(supported & Operation::Delete));
         QVERIFY(!(supported & Operation::Cut));
     }
-    QSignalSpy finished(ops, &WhaleFileOperations::operationFinished);
+    QSignalSpy finished(ops, &Orcinus::FileOperations::operationFinished);
     QTest::ignoreMessage(QtWarningMsg, QRegularExpression(QStringLiteral("Refusing to remove the location")));
     ops->deleteItems({m_dir->url()});
     QCOMPARE(finished.count(), 1);
@@ -844,7 +844,7 @@ void WhaleDeepOperationsTest::testSymlink()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showTreemap(container));
-    WhaleFileOperations *ops = operations(container);
+    Orcinus::FileOperations *ops = operations(container);
     // The link itself goes, never its target; a broken link can be removed too.
     QVERIFY(ops->supportedOperations({url(QStringLiteral("a/broken.txt"))}) & Operation::Delete);
     ops->deleteItems({url(QStringLiteral("a/link.txt")), url(QStringLiteral("a/broken.txt"))});
@@ -861,7 +861,7 @@ void WhaleDeepOperationsTest::testClipboard()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showTreemap(container));
-    WhaleFileOperations *ops = operations(container);
+    Orcinus::FileOperations *ops = operations(container);
     const QUrl deep = url(QStringLiteral("a/deep.txt"));
 
     ops->copyItems({deep});
@@ -873,7 +873,7 @@ void WhaleDeepOperationsTest::testClipboard()
     data = QApplication::clipboard()->mimeData();
     QCOMPARE(KUrlMimeData::urlsFromMimeData(data), QList<QUrl>({deep}));
     QVERIFY(KIO::isClipboardDataCut(data));
-    QCOMPARE(m_confirmed, QList<WhaleFileOperations::Operation>({WhaleFileOperations::Operation::Cut}));
+    QCOMPARE(m_confirmed, QList<Orcinus::FileOperations::Operation>({Orcinus::FileOperations::Operation::Cut}));
 
     // No Paste into the treemap: it has no destination folder.
     QTest::qWait(100);
@@ -895,8 +895,8 @@ void WhaleDeepOperationsTest::testRemovalIsAlwaysConfirmed()
     DolphinViewContainer *container = showMainWindow();
     QVERIFY(container);
     QVERIFY(showTreemap(container));
-    WhaleFileOperations *ops = operations(container);
-    QSignalSpy finished(ops, &WhaleFileOperations::operationFinished);
+    Orcinus::FileOperations *ops = operations(container);
+    QSignalSpy finished(ops, &Orcinus::FileOperations::operationFinished);
 
     // KIO's confirmation, forced: canceled, nothing happens.
     for (const auto operation : {Operation::Trash, Operation::Delete}) {
@@ -1244,7 +1244,7 @@ void WhaleDeepOperationsTest::testSplitView()
     right->setUrl(url(QStringLiteral("b")));
     QTRY_COMPARE(right->view()->itemsCount(), 1);
     // The file list on the right has its own selection, and is the active half.
-    right->viewHost()->bridge()->setSelection(WhaleSelection({url(QStringLiteral("b/target.txt"))}, url(QStringLiteral("b/target.txt"))));
+    right->viewHost()->bridge()->setSelection(Orcinus::Selection({url(QStringLiteral("b/target.txt"))}, url(QStringLiteral("b/target.txt"))));
     right->setActive(true);
     QTRY_VERIFY(right->isActive());
 

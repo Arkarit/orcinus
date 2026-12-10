@@ -7,7 +7,7 @@
 #ifndef DOLPHINVIEWBRIDGE_H
 #define DOLPHINVIEWBRIDGE_H
 
-#include "whaleselection.h"
+#include "orcinus/selection.h"
 
 #include <KFileItem>
 
@@ -23,7 +23,10 @@ class QDragMoveEvent;
 class QDropEvent;
 class QMimeData;
 class QTimer;
-class WhaleItemList;
+namespace Orcinus
+{
+class ItemList;
+}
 
 /**
  * @brief Whale's only access to the internals of a DolphinView.
@@ -61,12 +64,12 @@ public:
      * @return A new list that mirrors the items of the DolphinView in their order
      *         until the list is destroyed. The caller owns it through @p parent.
      */
-    WhaleItemList *createItemList(QObject *parent) const;
+    Orcinus::ItemList *createItemList(QObject *parent) const;
 
     /**
      * @return The selection of the DolphinView, in model order.
      */
-    WhaleSelection selection() const;
+    Orcinus::Selection selection() const;
 
     /**
      * @return True if at least one item is selected. Cheaper than selection().
@@ -80,7 +83,7 @@ public:
      * current item.
      * @return The resulting selection.
      */
-    WhaleSelection setSelection(const WhaleSelection &selection);
+    Orcinus::Selection setSelection(const Orcinus::Selection &selection);
 
     /**
      * Activates the items like Enter or a double click in the DolphinView: the view
@@ -226,7 +229,7 @@ Q_SIGNALS:
      * Is emitted once the event loop is idle after the selection has changed, whoever
      * changed it. Steps in between that end in the previous selection are not reported.
      */
-    void selectionChanged(const WhaleSelection &selection);
+    void selectionChanged(const Orcinus::Selection &selection);
 
     /**
      * Is emitted immediately when the selection becomes empty or not empty, e.g. for
@@ -261,7 +264,7 @@ private:
     QList<QMetaObject::Connection> m_viewConnections; // to m_dolphinView
     QList<QMetaObject::Connection> m_controllerConnections; // to its active controller
     QTimer *m_selectionTimer;
-    std::optional<WhaleSelection> m_reportedSelection;
+    std::optional<Orcinus::Selection> m_reportedSelection;
     bool m_hasSelection = false;
     // showItemInFolder(): the item to select, and the folder it waits for.
     QUrl m_revealUrl;

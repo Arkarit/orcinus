@@ -4,37 +4,39 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#include "whaletreenode.h"
-#include "whaletreenode_p.h"
+#include "orcinus/treenode.h"
+#include "orcinus/treenode_p.h"
 
 #include <QFile>
 
-WhaleTreeNode::WhaleTreeNode() = default;
-WhaleTreeNode::~WhaleTreeNode() = default;
-WhaleTreeNode::WhaleTreeNode(const WhaleTreeNode &other) = default;
-WhaleTreeNode &WhaleTreeNode::operator=(const WhaleTreeNode &other) = default;
+namespace Orcinus
+{
+TreeNode::TreeNode() = default;
+TreeNode::~TreeNode() = default;
+TreeNode::TreeNode(const TreeNode &other) = default;
+TreeNode &TreeNode::operator=(const TreeNode &other) = default;
 
-WhaleTreeNode::WhaleTreeNode(const QExplicitlySharedDataPointer<const WhaleTreeNodeData> &data)
+TreeNode::TreeNode(const QExplicitlySharedDataPointer<const TreeNodeData> &data)
     : d(data)
 {
 }
 
-bool WhaleTreeNode::isNull() const
+bool TreeNode::isNull() const
 {
     return !d;
 }
 
-QUrl WhaleTreeNode::url() const
+QUrl TreeNode::url() const
 {
     return d ? QUrl::fromLocalFile(path()) : QUrl();
 }
 
-QString WhaleTreeNode::path() const
+QString TreeNode::path() const
 {
     return d ? QFile::decodeName(d->encodedPath()) : QString();
 }
 
-QString WhaleTreeNode::name() const
+QString TreeNode::name() const
 {
     if (!d) {
         return {};
@@ -48,47 +50,48 @@ QString WhaleTreeNode::name() const
     return slash < 0 || path.size() == 1 ? path : path.mid(slash + 1);
 }
 
-WhaleTreeNode::Type WhaleTreeNode::type() const
+TreeNode::Type TreeNode::type() const
 {
     return d ? d->type : Type::Other;
 }
 
-bool WhaleTreeNode::isDirectory() const
+bool TreeNode::isDirectory() const
 {
     return d && d->type == Type::Directory;
 }
 
-int WhaleTreeNode::depth() const
+int TreeNode::depth() const
 {
     return d ? d->depth : 0;
 }
 
-qint64 WhaleTreeNode::size() const
+qint64 TreeNode::size() const
 {
     return d ? d->size : 0;
 }
 
-qint64 WhaleTreeNode::totalSize() const
+qint64 TreeNode::totalSize() const
 {
     return d ? d->totalSize : 0;
 }
 
-int WhaleTreeNode::fileCount() const
+int TreeNode::fileCount() const
 {
     return d ? d->fileCount : 0;
 }
 
-int WhaleTreeNode::directoryCount() const
+int TreeNode::directoryCount() const
 {
     return d ? d->directoryCount : 0;
 }
 
-bool WhaleTreeNode::isComplete() const
+bool TreeNode::isComplete() const
 {
     return !d || d->complete;
 }
 
-QList<WhaleTreeNode> WhaleTreeNode::children() const
+QList<TreeNode> TreeNode::children() const
 {
-    return d ? d->children : QList<WhaleTreeNode>();
+    return d ? d->children : QList<TreeNode>();
+}
 }

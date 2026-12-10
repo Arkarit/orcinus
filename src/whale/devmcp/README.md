@@ -107,7 +107,7 @@ by default, so sorting or hidden files would otherwise leak into it.
 | `treemap_zoom` | Treemap: mouse wheel `in` at the cell of `url` (one level towards it) or `out` |
 | `treemap_key` | Treemap: a key (`Up`, `Return`, `+`, `Escape`, `Delete`, `Ctrl+C`, `Menu`, …); the window's shortcuts get it first; `result.shortcut`. `Menu` is delivered as Qt delivers a real one: a context menu event, then the key press (to an open menu) |
 | `treemap_context_menu` | Treemap (T1): right click into the cell of `url` (real input through the window): the deepest entry there is selected and the treemap's own context menu opens (`popupMenu`, `result.menuShown`) |
-| `file_operation` | T1: `operation` (`open`, `open_with`, `show_in_folder`, `properties`, `rename`, `trash`, `delete`, `copy`, `cut`, `copy_location`, or `supported`) on explicit `urls` through the `WhaleFileOperations` of the pane's plugin view, the host API its context menu calls; the items need not be listed. Changing ones are file operations (see below) |
+| `file_operation` | T1: `operation` (`open`, `open_with`, `show_in_folder`, `properties`, `rename`, `trash`, `delete`, `copy`, `cut`, `copy_location`, or `supported`) on explicit `urls` through the `Orcinus::FileOperations` of the pane's plugin view, the host API its context menu calls; the items need not be listed. Changing ones are file operations (see below) |
 | `answer_dialog` | Press a button of an open dialog by its text, e.g. `Delete Permanently` of KIO's confirmation; file operation |
 | `treemap_set_options` | Treemap: `color_mode` (`fileType`/`topFolder`) and `labels` through the treemap's own controls |
 | `trigger_toolbar_action` | TB6: clicks a toolbar button with mouse events through the window, as the user does: `toolbar` `global` (main toolbar, acts on the active view), a pane index, `active` or a file view's `instanceId` (any tab); `id` is Whale's action name. With `menu_entry` (ID or text, `Submenu > Entry`) the button's menu opens as the user opens it (also a delayed history menu) and the entry is chosen with the keyboard. Errors for unknown toolbars, instances and actions, actions not in the toolbar or disabled (with the reason), missing entries, hidden or never shown toolbars; actions that change files are file operations |
@@ -265,7 +265,7 @@ Panes: `0`/`left` primary, `1`/`right` secondary (split view), `active` (default
   shown items) and a `background` point, e.g. for real drags with ydotool on Wayland.
 - File operations (T1): `fileOperations` of a pane with a plugin view: `finished` (count)
   and `last` (`operation`, `result` done/canceled/failed, `urls`, `newUrls`) of what its
-  `WhaleFileOperations` reported (rename, trash, delete); `message` the error or message
+  `Orcinus::FileOperations` reported (rename, trash, delete); `message` the error or message
   shown in the view area. `dialogs` list `type` (rename/properties/other), `class`,
   `title`, `text` (the longest label, e.g. KIO's question), `buttons` and, for properties,
   `urls`. `popupMenu.active` is the entry the keyboard is on. The treemap adds
@@ -328,7 +328,7 @@ not copy or move anything itself:
 
 - Source plugin item view: the view gets the user's drag gesture (press on the first
   selected row, moves beyond the drag distance) and starts its drag through
-  `WhaleFileOperations::startDrag()`, which builds the drag data and the `QDrag`.
+  `Orcinus::FileOperations::startDrag()`, which builds the drag data and the `QDrag`.
   Only `QDrag::exec()` (the platform's drag transport, which needs a real pointer) is
   replaced for that drag by delivering the events to the target.
 - Source file list: the drag data comes from the function the file list's own drags

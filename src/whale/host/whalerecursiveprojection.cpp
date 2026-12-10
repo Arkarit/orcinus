@@ -114,22 +114,22 @@ KFileItem itemOf(const QByteArray &path, bool *isFolder)
 }
 }
 
-WhaleRecursiveProjection::Result WhaleRecursiveProjection::project(const WhaleTreeNode &root, const std::function<bool()> &canceled)
+WhaleRecursiveProjection::Result WhaleRecursiveProjection::project(const Orcinus::TreeNode &root, const std::function<bool()> &canceled)
 {
     Result result;
     result.items.reserve(root.fileCount());
 
-    QList<WhaleTreeNode> folders{root};
+    QList<Orcinus::TreeNode> folders{root};
     int visited = 0;
     while (!folders.isEmpty()) {
-        const WhaleTreeNode folder = folders.takeLast();
-        const QList<WhaleTreeNode> children = folder.children();
-        for (const WhaleTreeNode &child : children) {
+        const Orcinus::TreeNode folder = folders.takeLast();
+        const QList<Orcinus::TreeNode> children = folder.children();
+        for (const Orcinus::TreeNode &child : children) {
             if (canceled && (++visited % 256) == 0 && canceled()) {
                 result.canceled = true;
                 return result;
             }
-            if (child.type() == WhaleTreeNode::Type::Directory) {
+            if (child.type() == Orcinus::TreeNode::Type::Directory) {
                 folders.append(child);
                 continue;
             }

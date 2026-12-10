@@ -6,7 +6,7 @@
 
 #include "whaletreewalker.h"
 
-#include "whaletreenode_p.h"
+#include "orcinus/treenode_p.h"
 
 #include <QDir>
 #include <QElapsedTimer>
@@ -30,7 +30,7 @@ std::function<void(const QString &)> &visitHook()
     return hook;
 }
 
-using Data = QExplicitlySharedDataPointer<WhaleTreeNodeData>;
+using Data = QExplicitlySharedDataPointer<Orcinus::TreeNodeData>;
 using Outcome = WhaleTreeWalker::Outcome;
 
 /// A folder whose entries are being visited.
@@ -55,7 +55,7 @@ qint64 contentSize(const FTSENT *entry)
     return entry->fts_statp->st_blocks > 0 ? qint64(entry->fts_statp->st_size) : 0;
 }
 
-Outcome failure(WhaleTreeScanner::Error error, const QString &path)
+Outcome failure(Orcinus::TreeScanner::Error error, const QString &path)
 {
     Outcome outcome;
     outcome.failed = true;
@@ -64,18 +64,18 @@ Outcome failure(WhaleTreeScanner::Error error, const QString &path)
     return outcome;
 }
 
-WhaleTreeScanner::Error rootError(int error)
+Orcinus::TreeScanner::Error rootError(int error)
 {
     if (error == ENOENT || error == ENOTDIR) {
-        return WhaleTreeScanner::Error::NotFound;
+        return Orcinus::TreeScanner::Error::NotFound;
     }
-    return WhaleTreeScanner::Error::AccessDenied;
+    return Orcinus::TreeScanner::Error::AccessDenied;
 }
 
 class Walker
 {
 public:
-    Walker(const WhaleTreeScanner::Options &options, const WhaleTreeWalker::Callbacks &callbacks)
+    Walker(const Orcinus::TreeScanner::Options &options, const WhaleTreeWalker::Callbacks &callbacks)
         : m_options(options)
         , m_callbacks(callbacks)
     {
@@ -158,7 +158,7 @@ private:
                 closeFolder(outcome);
             } else if (!excluded(entry)) {
                 // Reported without being opened: an entry that could not be read.
-                addLeaf(entry, WhaleTreeNode::Type::Directory, 0, false);
+                addLeaf(entry, Orcinus::TreeNode::Type::Directory, 0, false);
             }
             return true;
         case FTS_NS:
@@ -171,7 +171,7 @@ private:
             // A folder that is its own ancestor (only through bind mounts, as links are
             // not followed): an entry, not entered.
             if (!excluded(entry)) {
-                addLeaf(entry, WhaleTreeNode::Type::Directory, 0, false);
+                addLeaf(entry, Orcinus::TreeNode::Type::Directory, 0, false);
             }
             return true;
         default:
@@ -179,7 +179,7 @@ private:
         }
 
         if (level == 0) {
-            *outcome = failure(WhaleTreeScanner::Error::NotAFolder, QFile::decodeName(entry->fts_path));
+            *outcome = failure(Orcinus::TreeScanner::Error::NotAFolder, QFile::decodeName(entry->fts_path));
             return false;
         }
         if (excluded(entry)) {
@@ -187,14 +187,14 @@ private:
         }
         switch (entry->fts_info) {
         case FTS_F:
-            addLeaf(entry, WhaleTreeNode::Type::File, contentSize(entry), true);
+            addLeaf(entry, Orcinus::TreeNode::Type::File, contentSize(entry), true);
             break;
         case FTS_SL:
         case FTS_SLNONE:
-            addLeaf(entry, WhaleTreeNode::Type::Symlink, 0, true);
+            addLeaf(entry, Orcinus::TreeNode::Type::Symlink, 0, true);
             break;
         default:
-            addLeaf(entry, WhaleTreeNode::Type::Other, contentSize(entry), true);
+            addLeaf(entry, Orcinus::TreeNode::Type::Other, contentSize(entry), true);
             break;
         }
         return true;
@@ -205,9 +205,9 @@ private:
         return m_options.maxDepth < 0 || level <= m_options.maxDepth;
     }
 
-    Data newData(const FTSENT *entry, WhaleTreeNode::Type type)
+    Data newData(const FTSENT *entry, Orcinus::TreeNode::Type type)
     {
-        Data data(new WhaleTreeNodeData);
+        Data data(new Orcinus::TreeNodeData);
         if (entry->fts_level == 0) {
             data->name = QByteArray(entry->fts_path);
         } else {
@@ -219,7 +219,7 @@ private:
         ++m_nodes;
         // The node, its name (with the array header), its slot in its folder's list
         // and the allocator's overhead; the shared folder path is counted per folder.
-        m_bytes += qint64(sizeof(WhaleTreeNodeData)) + 16 + data->name.size() + 24 + 8 + 16;
+        m_bytes += qint64(sizeof(Orcinus::TreeNodeData)) + 16 + data->name.size() + 24 + 8 + 16;
         return data;
     }
 
@@ -235,7 +235,7 @@ private:
             folder.complete = false;
         }
         if (hasNode(folder.level)) {
-            folder.data = newData(entry, WhaleTreeNode::Type::Directory);
+            folder.data = newData(entry, Orcinus::TreeNode::Type::Directory);
         }
         folder.path = QByteArray(entry->fts_path, entry->fts_pathlen);
         m_bytes += folder.path.size() + 24;
@@ -258,7 +258,7 @@ private:
             folder.data->children.squeeze();
         }
         if (m_open.empty()) {
-            outcome->root = WhaleTreeNode(folder.data);
+            outcome->root = Orcinus::TreeNode(folder.data);
             return;
         }
         OpenFolder &parent = m_open.back();
@@ -267,18 +267,18 @@ private:
         parent.directoryCount += folder.directoryCount + 1;
         parent.complete = parent.complete && folder.complete;
         if (folder.data && parent.data) {
-            parent.data->children.append(WhaleTreeNode(folder.data));
+            parent.data->children.append(Orcinus::TreeNode(folder.data));
         }
     }
 
-    void addLeaf(const FTSENT *entry, WhaleTreeNode::Type type, qint64 size, bool complete)
+    void addLeaf(const FTSENT *entry, Orcinus::TreeNode::Type type, qint64 size, bool complete)
     {
         if (m_open.empty()) {
             return;
         }
         OpenFolder &parent = m_open.back();
         parent.totalSize += size;
-        if (type == WhaleTreeNode::Type::Directory) {
+        if (type == Orcinus::TreeNode::Type::Directory) {
             ++parent.directoryCount;
         } else {
             ++parent.fileCount;
@@ -289,14 +289,14 @@ private:
             data->size = size;
             data->totalSize = size;
             data->complete = complete;
-            parent.data->children.append(WhaleTreeNode(data));
+            parent.data->children.append(Orcinus::TreeNode(data));
         }
     }
 
     // fts_number of a hidden folder that is not entered.
     static constexpr long SkippedFolder = 1;
 
-    const WhaleTreeScanner::Options m_options;
+    const Orcinus::TreeScanner::Options m_options;
     const WhaleTreeWalker::Callbacks &m_callbacks;
     std::vector<OpenFolder> m_open;
     dev_t m_rootDevice = 0;
@@ -306,14 +306,14 @@ private:
 };
 }
 
-WhaleTreeWalker::Outcome WhaleTreeWalker::scan(const QUrl &root, const WhaleTreeScanner::Options &options, const Callbacks &callbacks)
+WhaleTreeWalker::Outcome WhaleTreeWalker::scan(const QUrl &root, const Orcinus::TreeScanner::Options &options, const Callbacks &callbacks)
 {
     ++scans;
     Outcome outcome;
     if (root.isEmpty() || !root.isValid()) {
-        outcome = failure(WhaleTreeScanner::Error::InvalidUrl, root.toDisplayString());
+        outcome = failure(Orcinus::TreeScanner::Error::InvalidUrl, root.toDisplayString());
     } else if (!root.isLocalFile()) {
-        outcome = failure(WhaleTreeScanner::Error::NotLocal, root.toDisplayString());
+        outcome = failure(Orcinus::TreeScanner::Error::NotLocal, root.toDisplayString());
     } else {
         outcome = Walker(options, callbacks).walk(QDir::cleanPath(root.toLocalFile()));
     }

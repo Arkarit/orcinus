@@ -13,13 +13,13 @@
 #include "whaletreescannerimpl.h"
 
 WhaleViewContextImpl::WhaleViewContextImpl(DolphinViewBridge *bridge, QObject *parent)
-    : WhaleViewContext(parent)
+    : Orcinus::ViewContext(parent)
     , m_bridge(bridge)
 {
-    connect(bridge, &DolphinViewBridge::urlChanged, this, &WhaleViewContext::urlChanged);
-    connect(bridge, &DolphinViewBridge::loadingStarted, this, &WhaleViewContext::loadingStarted);
-    connect(bridge, &DolphinViewBridge::loadingCompleted, this, &WhaleViewContext::loadingCompleted);
-    connect(bridge, &DolphinViewBridge::loadingCanceled, this, &WhaleViewContext::loadingCanceled);
+    connect(bridge, &DolphinViewBridge::urlChanged, this, &Orcinus::ViewContext::urlChanged);
+    connect(bridge, &DolphinViewBridge::loadingStarted, this, &Orcinus::ViewContext::loadingStarted);
+    connect(bridge, &DolphinViewBridge::loadingCompleted, this, &Orcinus::ViewContext::loadingCompleted);
+    connect(bridge, &DolphinViewBridge::loadingCanceled, this, &Orcinus::ViewContext::loadingCanceled);
     connect(bridge, &DolphinViewBridge::selectionChanged, this, &WhaleViewContextImpl::slotSelectionChanged);
 }
 
@@ -30,7 +30,7 @@ QUrl WhaleViewContextImpl::url() const
     return m_bridge->url();
 }
 
-WhaleItemList *WhaleViewContextImpl::items() const
+Orcinus::ItemList *WhaleViewContextImpl::items() const
 {
     if (!m_items) {
         // A child of the context, so its connections to the model end with the context.
@@ -44,15 +44,15 @@ bool WhaleViewContextImpl::isLoading() const
     return m_bridge->isLoading();
 }
 
-WhaleSelection WhaleViewContextImpl::selection() const
+Orcinus::Selection WhaleViewContextImpl::selection() const
 {
     return m_bridge->selection();
 }
 
-void WhaleViewContextImpl::setSelection(const WhaleSelection &selection)
+void WhaleViewContextImpl::setSelection(const Orcinus::Selection &selection)
 {
-    const WhaleSelection before = m_bridge->selection();
-    const WhaleSelection result = m_bridge->setSelection(selection);
+    const Orcinus::Selection before = m_bridge->selection();
+    const Orcinus::Selection result = m_bridge->setSelection(selection);
 
     // The view shows what it asked for. Unless the result differs from that (URLs
     // outside the listing, an unknown current item), the bridge's report of this
@@ -70,7 +70,7 @@ void WhaleViewContextImpl::setSelection(const WhaleSelection &selection)
     }
 }
 
-void WhaleViewContextImpl::slotSelectionChanged(const WhaleSelection &selection)
+void WhaleViewContextImpl::slotSelectionChanged(const Orcinus::Selection &selection)
 {
     const bool echo = m_ownSelection && *m_ownSelection == selection;
     m_ownSelection.reset();
@@ -99,16 +99,16 @@ void WhaleViewContextImpl::requestItemInfo(const QUrl &url)
     m_bridge->requestItemInfo(url);
 }
 
-WhalePreviewProvider *WhaleViewContextImpl::previews() const
+Orcinus::PreviewProvider *WhaleViewContextImpl::previews() const
 {
     if (!m_previews) {
         m_previews = new WhalePreviewProviderImpl(m_bridge, const_cast<WhaleViewContextImpl *>(this));
-        m_previews->setViewSupportsPreviews(m_viewCapabilities & WhaleViewCapability::Previews);
+        m_previews->setViewSupportsPreviews(m_viewCapabilities & Orcinus::ViewCapability::Previews);
     }
     return m_previews;
 }
 
-WhaleFileOperations *WhaleViewContextImpl::fileOperations() const
+Orcinus::FileOperations *WhaleViewContextImpl::fileOperations() const
 {
     if (!m_fileOperations) {
         m_fileOperations = new WhaleFileOperationsImpl(m_bridge, const_cast<WhaleViewContextImpl *>(this));
@@ -116,7 +116,7 @@ WhaleFileOperations *WhaleViewContextImpl::fileOperations() const
     return m_fileOperations;
 }
 
-WhaleTreeScanner *WhaleViewContextImpl::treeScanner() const
+Orcinus::TreeScanner *WhaleViewContextImpl::treeScanner() const
 {
     if (!m_treeScanner) {
         m_treeScanner = new WhaleTreeScannerImpl(m_treeCache, const_cast<WhaleViewContextImpl *>(this));
@@ -129,11 +129,11 @@ void WhaleViewContextImpl::setTreeCache(WhaleTreeCache *cache)
     m_treeCache = cache;
 }
 
-void WhaleViewContextImpl::setViewCapabilities(WhaleViewCapabilities capabilities)
+void WhaleViewContextImpl::setViewCapabilities(Orcinus::ViewCapabilities capabilities)
 {
     m_viewCapabilities = capabilities;
     if (m_previews) {
-        m_previews->setViewSupportsPreviews(capabilities & WhaleViewCapability::Previews);
+        m_previews->setViewSupportsPreviews(capabilities & Orcinus::ViewCapability::Previews);
     }
 }
 

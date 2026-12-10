@@ -10,11 +10,11 @@
 
 #include "dolphin_generalsettings.h"
 #include "dolphinviewbridge.h"
+#include "orcinus/view.h"
 #include "views/dolphinview.h"
 #include "views/dolphinviewactionhandler.h"
 #include "whalecommandrouter.h"
 #include "whalecontentscope.h"
-#include "whaleview.h"
 #include "whaleviewcontextimpl.h"
 #include "whaleviewdebug.h"
 #include "whaleviewhost.h"
@@ -327,7 +327,7 @@ const QString NoDestination = QStringLiteral("no destination folder");
 
 const QHash<QString, WhaleViewActions::RoutedAction> &WhaleViewActions::routedActions()
 {
-    using Operation = WhaleFileOperations::Operation;
+    using Operation = Orcinus::FileOperations::Operation;
     static const QHash<QString, RoutedAction> actions = {
         {KStandardAction::name(KStandardAction::RenameFile), {Operation::Rename}},
         {KStandardAction::name(KStandardAction::MoveToTrash), {Operation::Trash}},
@@ -394,8 +394,8 @@ void WhaleViewActions::updateGates()
         gate(creatingActions().keys(), NoDestination);
     }
     if (m_host && !m_host->isDolphinViewShown()) {
-        using C = WhaleViewCapability;
-        const WhaleViewCapabilities capabilities = m_host->currentView()->capabilities();
+        using C = Orcinus::ViewCapability;
+        const Orcinus::ViewCapabilities capabilities = m_host->currentView()->capabilities();
 
         // Plugin views offer their own way of choosing items.
         gate({QStringLiteral("toggle_selection_mode"), QStringLiteral("toggle_selection_mode_tool_bar")},
@@ -439,7 +439,7 @@ void WhaleViewActions::updateGates()
             if (urls.isEmpty()) {
                 gate(onSelection, QStringLiteral("nothing selected"));
             } else {
-                const WhaleFileOperations::Operations supported = m_host->pluginContext()->fileOperations()->supportedOperations(urls);
+                const Orcinus::FileOperations::Operations supported = m_host->pluginContext()->fileOperations()->supportedOperations(urls);
                 for (const QString &name : onSelection) {
                     const auto routed = routedActions().constFind(name);
                     if (routed == routedActions().constEnd()) {
@@ -515,18 +515,18 @@ void WhaleViewActions::slotRename()
     if (!m_host || m_host->isDolphinViewShown()) {
         return; // DolphinViewActionHandler::slotRename() handles the file list.
     }
-    if (WhaleCommandRouter::perform(m_host->dolphinView(), WhaleFileOperations::Operation::Rename)) {
+    if (WhaleCommandRouter::perform(m_host->dolphinView(), Orcinus::FileOperations::Operation::Rename)) {
         return; // a selection of the view's own: always the dialog (T2)
     }
     DolphinViewBridge *bridge = m_host->bridge();
-    const WhaleSelection selection = bridge->selection();
+    const Orcinus::Selection selection = bridge->selection();
     if (selection.isEmpty()) {
         return; // gated; there is no selection mode in plugin views
     }
-    WhaleView *view = m_host->currentView();
+    Orcinus::View *view = m_host->currentView();
     // As in the file list: one item inline if the user wants that and the view can,
     // otherwise the dialog (which also renames several items).
-    if (selection.selected().count() == 1 && GeneralSettings::renameInline() && (view->capabilities() & WhaleViewCapability::InlineRename)) {
+    if (selection.selected().count() == 1 && GeneralSettings::renameInline() && (view->capabilities() & Orcinus::ViewCapability::InlineRename)) {
         view->startRename(selection.selected().first());
     } else {
         bridge->renameSelectedItemsWithDialog();
@@ -581,7 +581,7 @@ void WhaleViewActions::slotViewSelected(QAction *entry)
 void WhaleViewActions::updateAvailableViews()
 {
     // Views that declare "X-Orcinus-RequiresLocal" are offered for local locations only;
-    // their metadata says so without loading them. (WhaleViewPlugin::supportsUrl() is
+    // their metadata says so without loading them. (Orcinus::ViewPlugin::supportsUrl() is
     // asked when a view is about to be shown, see WhaleViewHost.) The entries of views
     // that are not offered stay in the menus, disabled.
     const bool local = m_host && m_host->bridge()->url().isLocalFile();

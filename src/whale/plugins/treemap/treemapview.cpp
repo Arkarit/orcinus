@@ -6,7 +6,7 @@
 
 #include "treemapview.h"
 
-#include "whaleviewcontext.h"
+#include "orcinus/viewcontext.h"
 
 #include <KFormat>
 #include <KLocalizedString>
@@ -129,7 +129,7 @@ void TreemapCanvas::ensureLayout()
     }
     QElapsedTimer clock;
     clock.start();
-    m_layout.compute(m_view->status() == TreemapView::Status::Ready ? m_view->layoutRoot() : WhaleTreeNode(), QRectF(rect()));
+    m_layout.compute(m_view->status() == TreemapView::Status::Ready ? m_view->layoutRoot() : Orcinus::TreeNode(), QRectF(rect()));
     m_layoutMicroseconds = clock.nsecsElapsed() / 1000;
     m_layoutValid = true;
     m_imageValid = false;
@@ -421,8 +421,8 @@ QVariantList TreemapWidget::contextMenuEntries(const QUrl &url) const
 
 // TreemapView --------------------------------------------------------------------
 
-TreemapView::TreemapView(WhaleViewContext *context, QObject *parent)
-    : WhaleView(context, parent)
+TreemapView::TreemapView(Orcinus::ViewContext *context, QObject *parent)
+    : Orcinus::View(context, parent)
     , m_widget(new TreemapWidget(this))
     , m_canvas(new TreemapCanvas(this))
     , m_zoomOutButton(new QToolButton)
@@ -493,28 +493,28 @@ TreemapView::TreemapView(WhaleViewContext *context, QObject *parent)
         m_canvas->update();
     });
 
-    connect(m_scanner, &WhaleTreeScanner::progress, this, [this](int visited) {
+    connect(m_scanner, &Orcinus::TreeScanner::progress, this, [this](int visited) {
         m_progress = visited;
         if (m_showLoading) {
             m_canvas->update();
         }
     });
-    connect(m_scanner, &WhaleTreeScanner::finished, this, &TreemapView::slotFinished);
-    connect(m_scanner, &WhaleTreeScanner::failed, this, &TreemapView::slotFailed);
+    connect(m_scanner, &Orcinus::TreeScanner::finished, this, &TreemapView::slotFinished);
+    connect(m_scanner, &Orcinus::TreeScanner::failed, this, &TreemapView::slotFailed);
 
-    connect(context, &WhaleViewContext::urlChanged, this, [this]() {
+    connect(context, &Orcinus::ViewContext::urlChanged, this, [this]() {
         // A new location: a new tree, nothing zoomed or selected (a stored state of the
         // location follows through restoreState()).
         startScan(false);
     });
-    connect(context, &WhaleViewContext::loadingStarted, this, [this]() {
+    connect(context, &Orcinus::ViewContext::loadingStarted, this, [this]() {
         // Reloading the location (F5) scans again; the cache answers unless something changed.
         if (m_status != Status::Scanning && m_status != Status::Unsupported && this->context()->url() == m_scanUrl) {
             startScan(true);
         }
     });
-    connect(context, &WhaleViewContext::selectionChanged, this, &TreemapView::slotSelectionChanged);
-    connect(m_operations, &WhaleFileOperations::operationFinished, this, &TreemapView::slotOperationFinished);
+    connect(context, &Orcinus::ViewContext::selectionChanged, this, &TreemapView::slotSelectionChanged);
+    connect(m_operations, &Orcinus::FileOperations::operationFinished, this, &TreemapView::slotOperationFinished);
 
     startScan(false);
     // Whale's selection, e.g. made in the file list before switching to the treemap.
@@ -535,9 +535,9 @@ QWidget *TreemapView::widget()
     return m_widget;
 }
 
-WhaleViewCapabilities TreemapView::capabilities() const
+Orcinus::ViewCapabilities TreemapView::capabilities() const
 {
-    using C = WhaleViewCapability;
+    using C = Orcinus::ViewCapability;
     // No Zoom: the host's zoom actions are about the file list; the treemap zooms itself.
     // No HiddenFiles: the scan counts hidden entries, whatever "Show Hidden Files" says.
     return C::Selection | C::RecursiveContent | C::KeyboardNavigation | C::LinkedSelection;
@@ -552,7 +552,7 @@ TreemapRenderer::Options TreemapView::renderOptions() const
     options.restIcon = QIcon::fromTheme(QStringLiteral("folder-symbolic"));
     if (!m_zoomPath.isEmpty()) {
         // The colors stay those of the location's entries when zooming in.
-        const QList<WhaleTreeNode> top = TreemapLayout::orderedChildren(m_tree);
+        const QList<Orcinus::TreeNode> top = TreemapLayout::orderedChildren(m_tree);
         for (int position = 0; position < top.count(); ++position) {
             if (top.at(position).name() == m_zoomPath.first()) {
                 options.topFolderPosition = position;
@@ -602,8 +602,8 @@ void TreemapView::startScan(bool keepView)
         m_hasPendingState = false;
         setSelected(QUrl());
     }
-    m_tree = WhaleTreeNode();
-    m_zoomNode = WhaleTreeNode();
+    m_tree = Orcinus::TreeNode();
+    m_zoomNode = Orcinus::TreeNode();
     m_zoomPath.clear();
     m_error.clear();
     m_progress = 0;
@@ -622,7 +622,7 @@ void TreemapView::startScan(bool keepView)
     m_scanner->scan(m_scanUrl);
 }
 
-void TreemapView::slotFinished(const WhaleTreeNode &root)
+void TreemapView::slotFinished(const Orcinus::TreeNode &root)
 {
     m_loadingTimer->stop();
     m_showLoading = false;
@@ -641,7 +641,7 @@ void TreemapView::slotFinished(const WhaleTreeNode &root)
     applyPendingState();
 }
 
-void TreemapView::slotFailed(WhaleTreeScanner::Error error, const QString &message)
+void TreemapView::slotFailed(Orcinus::TreeScanner::Error error, const QString &message)
 {
     Q_UNUSED(error)
     m_loadingTimer->stop();
@@ -666,7 +666,7 @@ void TreemapView::applyPendingState()
     m_hasPendingState = false;
     setZoomPath(m_pendingZoomPath);
     if (m_pendingSelectionSet) {
-        const WhaleTreeNode node = nodeAt(m_pendingSelection);
+        const Orcinus::TreeNode node = nodeAt(m_pendingSelection);
         setSelected(node.isNull() ? QUrl() : node.url());
         m_canvas->update();
     }
@@ -676,11 +676,11 @@ void TreemapView::applyPendingState()
 void TreemapView::setZoomPath(const QStringList &path)
 {
     // As deep as the path still exists in the tree.
-    WhaleTreeNode node = m_tree;
+    Orcinus::TreeNode node = m_tree;
     QStringList resolved;
     for (const QString &name : path) {
-        const QList<WhaleTreeNode> children = node.children();
-        const auto child = std::find_if(children.cbegin(), children.cend(), [&name](const WhaleTreeNode &candidate) {
+        const QList<Orcinus::TreeNode> children = node.children();
+        const auto child = std::find_if(children.cbegin(), children.cend(), [&name](const Orcinus::TreeNode &candidate) {
             return candidate.isDirectory() && candidate.name() == name;
         });
         if (child == children.cend() || child->totalSize() <= 0) {
@@ -774,18 +774,18 @@ bool TreemapView::isListed(const QUrl &url) const
     return relativePath(url, &parts) && parts.count() == 1;
 }
 
-WhaleTreeNode TreemapView::nodeAt(const QStringList &relativePath) const
+Orcinus::TreeNode TreemapView::nodeAt(const QStringList &relativePath) const
 {
-    WhaleTreeNode node = m_tree;
+    Orcinus::TreeNode node = m_tree;
     for (const QString &name : relativePath) {
         if (node.isNull()) {
             break;
         }
-        const QList<WhaleTreeNode> children = node.children();
-        const auto child = std::find_if(children.cbegin(), children.cend(), [&name](const WhaleTreeNode &candidate) {
+        const QList<Orcinus::TreeNode> children = node.children();
+        const auto child = std::find_if(children.cbegin(), children.cend(), [&name](const Orcinus::TreeNode &candidate) {
             return candidate.name() == name;
         });
-        node = child == children.cend() ? WhaleTreeNode() : *child;
+        node = child == children.cend() ? Orcinus::TreeNode() : *child;
     }
     return node;
 }
@@ -820,7 +820,7 @@ void TreemapView::selectUrl(const QUrl &url)
     // An entry of the listing is Whale's selection too (status bar, information panel,
     // the file list after switching views). A deep entry clears Whale's selection, so no
     // invisible selection of the listing is left: the host ignores URLs it does not list.
-    context()->setSelection(url.isEmpty() ? WhaleSelection() : WhaleSelection({url}, url));
+    context()->setSelection(url.isEmpty() ? Orcinus::Selection() : Orcinus::Selection({url}, url));
     m_canvas->update();
     updateBar();
     reportInfo();
@@ -846,7 +846,7 @@ QList<QUrl> TreemapView::selectedItems() const
     return {m_selected};
 }
 
-void TreemapView::showLinkedSelection(const WhaleSelection &selection)
+void TreemapView::showLinkedSelection(const Orcinus::Selection &selection)
 {
     // One entry: the current item if it is selected, else the first selected one.
     const QList<QUrl> selected = selection.selected();
@@ -869,12 +869,12 @@ QMenu *TreemapView::createContextMenu(const QUrl &url, QWidget *parent)
     if (url.isEmpty() || !relativePath(url, &parts) || parts.isEmpty()) {
         return nullptr;
     }
-    using Operation = WhaleFileOperations::Operation;
+    using Operation = Orcinus::FileOperations::Operation;
     const QList<QUrl> urls{url};
     // Only what can be done with the entry now (e.g. nothing that removes it from a
     // read-only folder, only "Show in Folder" if it is gone).
-    const WhaleFileOperations::Operations supported = m_operations->supportedOperations(urls);
-    const WhaleTreeNode node = nodeAt(parts);
+    const Orcinus::FileOperations::Operations supported = m_operations->supportedOperations(urls);
+    const Orcinus::TreeNode node = nodeAt(parts);
     const bool folder = node.isNull() ? QFileInfo(url.toLocalFile()).isDir() : node.isDirectory();
 
     auto menu = new QMenu(parent);
@@ -887,7 +887,7 @@ QMenu *TreemapView::createContextMenu(const QUrl &url, QWidget *parent)
         action->setObjectName(name);
         connect(action, &QAction::triggered, this, function);
     };
-    WhaleFileOperations *operations = m_operations;
+    Orcinus::FileOperations *operations = m_operations;
     add(Operation::Open,
         QStringLiteral("open"),
         QStringLiteral("document-open"),
@@ -966,18 +966,18 @@ void TreemapView::showContextMenu(const QUrl &url, const QPoint &globalPos)
     menu->popup(globalPos);
 }
 
-void TreemapView::slotOperationFinished(WhaleFileOperations::Operation operation,
+void TreemapView::slotOperationFinished(Orcinus::FileOperations::Operation operation,
                                         const QList<QUrl> &urls,
-                                        WhaleFileOperations::Result result,
+                                        Orcinus::FileOperations::Result result,
                                         const QList<QUrl> &newUrls)
 {
-    m_lastOperation = QString::fromLatin1(QMetaEnum::fromType<WhaleFileOperations::Operation>().valueToKey(int(operation))) + QLatin1Char(':')
-        + QString::fromLatin1(QMetaEnum::fromType<WhaleFileOperations::Result>().valueToKey(int(result)));
-    if (result == WhaleFileOperations::Result::Canceled) {
+    m_lastOperation = QString::fromLatin1(QMetaEnum::fromType<Orcinus::FileOperations::Operation>().valueToKey(int(operation))) + QLatin1Char(':')
+        + QString::fromLatin1(QMetaEnum::fromType<Orcinus::FileOperations::Result>().valueToKey(int(result)));
+    if (result == Orcinus::FileOperations::Result::Canceled) {
         return;
     }
     // A renamed selection stays selected under its new name.
-    if (operation == WhaleFileOperations::Operation::Rename && !m_selected.isEmpty()) {
+    if (operation == Orcinus::FileOperations::Operation::Rename && !m_selected.isEmpty()) {
         for (int i = 0; i < urls.count() && i < newUrls.count(); ++i) {
             const QString from = QDir::cleanPath(urls.at(i).toLocalFile());
             const QString selected = QDir::cleanPath(m_selected.toLocalFile());
@@ -995,7 +995,7 @@ void TreemapView::slotOperationFinished(WhaleFileOperations::Operation operation
     }
 }
 
-void TreemapView::slotSelectionChanged(const WhaleSelection &selection)
+void TreemapView::slotSelectionChanged(const Orcinus::Selection &selection)
 {
     const QList<QUrl> selected = selection.selected();
     if (!selected.isEmpty()) {
@@ -1042,7 +1042,7 @@ void TreemapView::openSelection()
     // Enter opens the selected entry as Whale's Open does (T1/T2): a folder becomes the
     // location, a file opens with its application.
     const QList<QUrl> urls = selectedItems();
-    if (!urls.isEmpty() && m_status == Status::Ready && (m_operations->supportedOperations(urls) & WhaleFileOperations::Operation::Open)) {
+    if (!urls.isEmpty() && m_status == Status::Ready && (m_operations->supportedOperations(urls) & Orcinus::FileOperations::Operation::Open)) {
         m_operations->openItems(urls);
     }
 }

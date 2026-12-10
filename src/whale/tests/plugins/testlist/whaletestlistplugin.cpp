@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-#include "whalefileoperations.h"
-#include "whaleitemlist.h"
-#include "whalepreviewprovider.h"
-#include "whaleview.h"
-#include "whaleviewcontext.h"
-#include "whaleviewplugin.h"
+#include "orcinus/fileoperations.h"
+#include "orcinus/itemlist.h"
+#include "orcinus/previewprovider.h"
+#include "orcinus/view.h"
+#include "orcinus/viewcontext.h"
+#include "orcinus/viewplugin.h"
 
 #include <KPluginFactory>
 
@@ -34,23 +34,23 @@
 namespace
 {
 /**
- * Presents a WhaleItemList as a Qt list model. It keeps its own copy of the items,
+ * Presents a Orcinus::ItemList as a Qt list model. It keeps its own copy of the items,
  * because the list reports its steps after they happened, while a Qt model must
  * announce them before.
  */
 class ItemListModel : public QAbstractListModel
 {
 public:
-    ItemListModel(WhaleItemList *list, QObject *parent)
+    ItemListModel(Orcinus::ItemList *list, QObject *parent)
         : QAbstractListModel(parent)
         , m_list(list)
         , m_items(list->items())
     {
-        connect(list, &WhaleItemList::itemsReset, this, &ItemListModel::slotItemsReset);
-        connect(list, &WhaleItemList::itemsInserted, this, &ItemListModel::slotItemsInserted);
-        connect(list, &WhaleItemList::itemsRemoved, this, &ItemListModel::slotItemsRemoved);
-        connect(list, &WhaleItemList::itemsMoved, this, &ItemListModel::slotItemsMoved);
-        connect(list, &WhaleItemList::itemsChanged, this, &ItemListModel::slotItemsChanged);
+        connect(list, &Orcinus::ItemList::itemsReset, this, &ItemListModel::slotItemsReset);
+        connect(list, &Orcinus::ItemList::itemsInserted, this, &ItemListModel::slotItemsInserted);
+        connect(list, &Orcinus::ItemList::itemsRemoved, this, &ItemListModel::slotItemsRemoved);
+        connect(list, &Orcinus::ItemList::itemsMoved, this, &ItemListModel::slotItemsMoved);
+        connect(list, &Orcinus::ItemList::itemsChanged, this, &ItemListModel::slotItemsChanged);
     }
 
     /**
@@ -234,7 +234,7 @@ private:
         Q_EMIT dataChanged(this->index(index), this->index(index + items.count() - 1));
     }
 
-    WhaleItemList *const m_list;
+    Orcinus::ItemList *const m_list;
     KFileItemList m_items;
     QHash<QUrl, QPixmap> m_previews;
     bool m_updating = false;
@@ -301,11 +301,11 @@ protected:
  * Its state (saveState()) is the item scrolled to the top, so the history, view
  * switches and the session bring the user back to the same place.
  */
-class WhaleTestListView : public WhaleView
+class WhaleTestListView : public Orcinus::View
 {
 public:
-    WhaleTestListView(WhaleViewContext *context, QObject *parent)
-        : WhaleView(context, parent)
+    WhaleTestListView(Orcinus::ViewContext *context, QObject *parent)
+        : Orcinus::View(context, parent)
         , m_listView(new TestListWidget)
         , m_model(new ItemListModel(context->items(), m_listView))
         , m_previews(context->previews())
@@ -341,7 +341,7 @@ public:
         m_listView->viewport()->installEventFilter(this);
 
         applySelection(context->selection());
-        connect(context, &WhaleViewContext::selectionChanged, this, &WhaleTestListView::applySelection);
+        connect(context, &Orcinus::ViewContext::selectionChanged, this, &WhaleTestListView::applySelection);
         QItemSelectionModel *selectionModel = m_listView->selectionModel();
         connect(selectionModel, &QItemSelectionModel::selectionChanged, this, &WhaleTestListView::reportSelection);
         connect(selectionModel, &QItemSelectionModel::currentChanged, this, &WhaleTestListView::reportSelection);
@@ -350,27 +350,27 @@ public:
         });
 
         // A restored top item may not be listed yet; it is applied once it is.
-        connect(context, &WhaleViewContext::urlChanged, this, [this]() {
+        connect(context, &Orcinus::ViewContext::urlChanged, this, [this]() {
             m_pendingTopItem.clear();
         });
         connect(m_model, &QAbstractItemModel::rowsInserted, this, &WhaleTestListView::schedulePendingTopItem);
         connect(m_model, &QAbstractItemModel::modelReset, this, &WhaleTestListView::schedulePendingTopItem);
-        connect(context, &WhaleViewContext::loadingCompleted, this, &WhaleTestListView::schedulePendingTopItem);
+        connect(context, &Orcinus::ViewContext::loadingCompleted, this, &WhaleTestListView::schedulePendingTopItem);
 
         // Previews of the rows in sight, updated once the event loop is idle after
         // scrolling, resizing or changes of the items.
         m_previewTimer->setSingleShot(true);
         m_previewTimer->setInterval(0);
         connect(m_previewTimer, &QTimer::timeout, this, &WhaleTestListView::updatePreviews);
-        connect(m_previews, &WhalePreviewProvider::previewAvailable, this, &WhaleTestListView::slotPreviewAvailable);
-        connect(m_previews, &WhalePreviewProvider::previewFailed, this, &WhaleTestListView::slotPreviewFailed);
-        connect(m_previews, &WhalePreviewProvider::enabledChanged, this, &WhaleTestListView::applyPreviewsEnabled);
+        connect(m_previews, &Orcinus::PreviewProvider::previewAvailable, this, &WhaleTestListView::slotPreviewAvailable);
+        connect(m_previews, &Orcinus::PreviewProvider::previewFailed, this, &WhaleTestListView::slotPreviewFailed);
+        connect(m_previews, &Orcinus::PreviewProvider::enabledChanged, this, &WhaleTestListView::applyPreviewsEnabled);
         connect(m_listView->verticalScrollBar(), &QScrollBar::valueChanged, this, &WhaleTestListView::schedulePreviews);
         connect(m_model, &QAbstractItemModel::rowsInserted, this, &WhaleTestListView::schedulePreviews);
         connect(m_model, &QAbstractItemModel::rowsRemoved, this, &WhaleTestListView::schedulePreviews);
         connect(m_model, &QAbstractItemModel::modelReset, this, &WhaleTestListView::schedulePreviews);
         connect(m_model, &QAbstractItemModel::layoutChanged, this, &WhaleTestListView::schedulePreviews);
-        connect(context->items(), &WhaleItemList::itemsChanged, this, [this](int index, const KFileItemList &items) {
+        connect(context->items(), &Orcinus::ItemList::itemsChanged, this, [this](int index, const KFileItemList &items) {
             Q_UNUSED(index)
             // Changed files need new previews; the model has dropped the old ones.
             QList<QUrl> urls;
@@ -381,7 +381,7 @@ public:
             m_previews->cancel(urls);
             schedulePreviews();
         });
-        connect(context, &WhaleViewContext::urlChanged, this, [this]() {
+        connect(context, &Orcinus::ViewContext::urlChanged, this, [this]() {
             // The provider has canceled the requests of the previous location.
             m_requested.clear();
             m_noPreview.clear();
@@ -424,9 +424,9 @@ public:
         return m_listView;
     }
 
-    WhaleViewCapabilities capabilities() const override
+    Orcinus::ViewCapabilities capabilities() const override
     {
-        using C = WhaleViewCapability;
+        using C = Orcinus::ViewCapability;
         return C::HostOrder | C::Selection | C::MultiSelection | C::KeyboardNavigation | C::Previews | C::Drag | C::Drop | C::HiddenFiles;
     }
 
@@ -452,11 +452,11 @@ protected:
                 return true;
             }
         }
-        return WhaleView::eventFilter(watched, event);
+        return Orcinus::View::eventFilter(watched, event);
     }
 
 private:
-    void applySelection(const WhaleSelection &selection)
+    void applySelection(const Orcinus::Selection &selection)
     {
         QScopedValueRollback applying(m_applying, true);
         const QHash<QUrl, int> rows = m_model->rowsByUrl();
@@ -531,7 +531,7 @@ private:
             urls.append(m_model->url(index.row()));
         }
         const QModelIndex current = m_listView->currentIndex();
-        context()->setSelection(WhaleSelection(urls, current.isValid() ? m_model->url(current.row()) : QUrl()));
+        context()->setSelection(Orcinus::Selection(urls, current.isValid() ? m_model->url(current.row()) : QUrl()));
     }
 
     void startDrag()
@@ -639,7 +639,7 @@ private:
 
     QPointer<TestListWidget> m_listView;
     ItemListModel *const m_model;
-    WhalePreviewProvider *const m_previews;
+    Orcinus::PreviewProvider *const m_previews;
     QTimer *const m_previewTimer;
     // Previews requested by this view and not answered yet.
     QSet<QUrl> m_requested;
@@ -651,17 +651,17 @@ private:
 };
 }
 
-class WhaleTestListPlugin : public WhaleViewPlugin
+class WhaleTestListPlugin : public Orcinus::ViewPlugin
 {
     Q_OBJECT
 
 public:
     explicit WhaleTestListPlugin(QObject *parent)
-        : WhaleViewPlugin(parent)
+        : Orcinus::ViewPlugin(parent)
     {
     }
 
-    WhaleView *createView(WhaleViewContext *context, QObject *parent) override
+    Orcinus::View *createView(Orcinus::ViewContext *context, QObject *parent) override
     {
         return new WhaleTestListView(context, parent);
     }

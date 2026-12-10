@@ -8,11 +8,11 @@
 
 #include "dolphintabpage.h"
 #include "dolphinviewcontainer.h"
+#include "orcinus/selection.h"
+#include "orcinus/view.h"
 #include "views/dolphinview.h"
 #include "whalefileviewtoolbar.h"
-#include "whaleselection.h"
 #include "whaletransientmessage.h"
-#include "whaleview.h"
 #include "whaleviewhost.h"
 
 #include <KLocalizedString>
@@ -61,7 +61,7 @@ bool showsInPlace(const DolphinViewContainer *container, const QUrl &item)
     const WhaleViewHost *host = container->viewHost();
     if (host && !host->isDolphinViewShown()) {
         // A view that shows more than the folder listing (the treemap) shows what is below it.
-        if (host->currentView()->capabilities() & WhaleViewCapability::RecursiveContent) {
+        if (host->currentView()->capabilities() & Orcinus::ViewCapability::RecursiveContent) {
             return container->url().isParentOf(item);
         }
         return folderOf(item) == container->url().adjusted(QUrl::StripTrailingSlash);
@@ -95,7 +95,7 @@ WhaleSplitLock::Lockability WhaleSplitLock::lockability(const DolphinViewContain
     }
     // The shown view has to show the selection of the other one (LK5).
     const WhaleViewHost *host = container->viewHost();
-    if (host && !(host->currentView()->capabilities() & WhaleViewCapability::LinkedSelection)) {
+    if (host && !(host->currentView()->capabilities() & Orcinus::ViewCapability::LinkedSelection)) {
         return {false, i18nc("@info", "This view cannot be linked.")};
     }
     return {true, QString()};
@@ -249,8 +249,8 @@ void WhaleSplitLock::mirror(DolphinViewContainer *source)
     }
     m_mirroring = true;
     const WhaleViewHost *sourceHost = source->viewHost();
-    const WhaleSelection selection =
-        sourceHost ? sourceHost->linkedSelection() : WhaleSelection(source->view()->selectedItems().urlList(), source->view()->currentItemUrl());
+    const Orcinus::Selection selection =
+        sourceHost ? sourceHost->linkedSelection() : Orcinus::Selection(source->view()->selectedItems().urlList(), source->view()->currentItemUrl());
     // E6: where the other view cannot show the items, it goes into their folder (one folder, A1),
     // without an entry in its history (E7) and without taking the active view along. Only for
     // items of the active view's location: while it changes, its selection is of the old one.

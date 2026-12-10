@@ -96,16 +96,16 @@ QList<QRectF> TreemapLayout::squarify(const QList<qint64> &sizes, const QRectF &
     return result;
 }
 
-QList<WhaleTreeNode> TreemapLayout::orderedChildren(const WhaleTreeNode &folder)
+QList<Orcinus::TreeNode> TreemapLayout::orderedChildren(const Orcinus::TreeNode &folder)
 {
-    QList<WhaleTreeNode> children = folder.children();
+    QList<Orcinus::TreeNode> children = folder.children();
     children.erase(std::remove_if(children.begin(),
                                   children.end(),
-                                  [](const WhaleTreeNode &child) {
+                                  [](const Orcinus::TreeNode &child) {
                                       return child.totalSize() <= 0;
                                   }),
                    children.end());
-    std::stable_sort(children.begin(), children.end(), [](const WhaleTreeNode &a, const WhaleTreeNode &b) {
+    std::stable_sort(children.begin(), children.end(), [](const Orcinus::TreeNode &a, const Orcinus::TreeNode &b) {
         return a.totalSize() > b.totalSize();
     });
     return children;
@@ -118,7 +118,7 @@ void TreemapLayout::clear()
     m_truncated = false;
 }
 
-void TreemapLayout::compute(const WhaleTreeNode &root, const QRectF &bounds, const Options &options)
+void TreemapLayout::compute(const Orcinus::TreeNode &root, const QRectF &bounds, const Options &options)
 {
     clear();
     m_bounds = bounds;
@@ -132,7 +132,7 @@ void TreemapLayout::compute(const WhaleTreeNode &root, const QRectF &bounds, con
     rootCell.size = root.totalSize();
     m_cells.append(rootCell);
 
-    QList<WhaleTreeNode> children;
+    QList<Orcinus::TreeNode> children;
     QList<qint64> sizes;
     // Breadth first: each cell is divided once; its children are appended together.
     for (int index = 0; index < m_cells.count(); ++index) {
@@ -147,7 +147,7 @@ void TreemapLayout::compute(const WhaleTreeNode &root, const QRectF &bounds, con
         }
 
         double total = 0;
-        for (const WhaleTreeNode &child : std::as_const(children)) {
+        for (const Orcinus::TreeNode &child : std::as_const(children)) {
             total += double(child.totalSize());
         }
         const double areaPerByte = cell.rect.width() * cell.rect.height() / total;

@@ -8,12 +8,12 @@
 
 #include "dolphinviewadapter.h"
 #include "dolphinviewbridge.h"
+#include "orcinus/viewplugin.h"
 #include "views/dolphinview.h"
 #include "whalefileoperationsimpl.h"
 #include "whalerecursivecontent.h"
 #include "whaleviewcontextimpl.h"
 #include "whaleviewdebug.h"
-#include "whaleviewplugin.h"
 #include "whaleviewpreferences.h"
 #include "whaleviewregistry.h"
 #include "whaleviewservices.h"
@@ -68,9 +68,9 @@ QString WhaleViewHost::currentViewId() const
     return m_pluginView ? m_pluginId : dolphinViewId();
 }
 
-WhaleView *WhaleViewHost::currentView() const
+Orcinus::View *WhaleViewHost::currentView() const
 {
-    return m_pluginView ? m_pluginView.get() : static_cast<WhaleView *>(m_dolphinViewAdapter);
+    return m_pluginView ? m_pluginView.get() : static_cast<Orcinus::View *>(m_dolphinViewAdapter);
 }
 
 bool WhaleViewHost::isDolphinViewShown() const
@@ -78,20 +78,20 @@ bool WhaleViewHost::isDolphinViewShown() const
     return m_stack->currentWidget() == m_dolphinView;
 }
 
-WhaleSelection WhaleViewHost::linkedSelection() const
+Orcinus::Selection WhaleViewHost::linkedSelection() const
 {
     if (!m_pluginView) {
-        return WhaleSelection(m_dolphinView->selectedItems().urlList(), m_dolphinView->currentItemUrl());
+        return Orcinus::Selection(m_dolphinView->selectedItems().urlList(), m_dolphinView->currentItemUrl());
     }
     const QList<QUrl> selected = m_pluginView->selectedItems();
     QUrl current = m_bridge->selection().current();
     if (!selected.isEmpty() && !selected.contains(current)) {
         current = selected.constFirst(); // e.g. a deep selection of the view
     }
-    return WhaleSelection(selected, current);
+    return Orcinus::Selection(selected, current);
 }
 
-void WhaleViewHost::showLinkedSelection(const WhaleSelection &selection)
+void WhaleViewHost::showLinkedSelection(const Orcinus::Selection &selection)
 {
     if (m_pluginView) {
         m_pluginView->showLinkedSelection(selection);
@@ -164,7 +164,7 @@ bool WhaleViewHost::selectView(const QString &viewId)
         showDolphinView();
     } else {
         WhaleViewRegistry *viewRegistry = registry();
-        WhaleViewPlugin *plugin = viewRegistry ? viewRegistry->plugin(viewId) : nullptr;
+        Orcinus::ViewPlugin *plugin = viewRegistry ? viewRegistry->plugin(viewId) : nullptr;
         if (!plugin || !showPluginView(viewId, plugin)) {
             return false;
         }
@@ -175,7 +175,7 @@ bool WhaleViewHost::selectView(const QString &viewId)
     return true;
 }
 
-bool WhaleViewHost::showPluginView(const QString &pluginId, WhaleViewPlugin *plugin)
+bool WhaleViewHost::showPluginView(const QString &pluginId, Orcinus::ViewPlugin *plugin)
 {
     m_initialPreferencePending = false;
     if (m_pluginView && m_pluginId == pluginId) {
@@ -193,7 +193,7 @@ bool WhaleViewHost::showPluginView(const QString &pluginId, WhaleViewPlugin *plu
     if (WhaleViewServices *services = WhaleViewServices::of(this)) {
         context->setTreeCache(services->treeCache());
     }
-    std::unique_ptr<WhaleView> view(plugin->createView(context.get(), nullptr));
+    std::unique_ptr<Orcinus::View> view(plugin->createView(context.get(), nullptr));
     QWidget *widget = view ? view->widget() : nullptr;
     if (!widget) {
         qCWarning(WhaleViewDebug) << "View plugin" << pluginId << "did not provide a view widget";
@@ -236,19 +236,19 @@ bool WhaleViewHost::showPluginView(const QString &pluginId, WhaleViewPlugin *plu
         m_pluginView->restoreState(state);
     }
     updateDestinationGuards();
-    connect(m_pluginView.get(), &WhaleView::capabilitiesChanged, this, [this]() {
-        const WhaleViewCapabilities capabilities = m_pluginView->capabilities();
+    connect(m_pluginView.get(), &Orcinus::View::capabilitiesChanged, this, [this]() {
+        const Orcinus::ViewCapabilities capabilities = m_pluginView->capabilities();
         m_pluginContext->setViewCapabilities(capabilities);
-        if (!(capabilities & WhaleViewCapability::Selection)) {
-            m_bridge->setSelection(WhaleSelection());
+        if (!(capabilities & Orcinus::ViewCapability::Selection)) {
+            m_bridge->setSelection(Orcinus::Selection());
         }
         updateDestinationGuards();
         Q_EMIT capabilitiesChanged();
     });
-    connect(m_pluginView.get(), &WhaleView::selectedItemsChanged, this, &WhaleViewHost::viewSelectionChanged);
+    connect(m_pluginView.get(), &Orcinus::View::selectedItemsChanged, this, &WhaleViewHost::viewSelectionChanged);
     // A view without a selection must not leave an invisible one for the shell's actions.
-    if (!(m_pluginView->capabilities() & WhaleViewCapability::Selection)) {
-        m_bridge->setSelection(WhaleSelection());
+    if (!(m_pluginView->capabilities() & Orcinus::ViewCapability::Selection)) {
+        m_bridge->setSelection(Orcinus::Selection());
     }
     if (m_active) {
         widget->setFocus();
@@ -369,7 +369,7 @@ void WhaleViewHost::applyPreferredView()
         // A missing, incompatible or broken plugin, or one that does not support the location:
         // the file list, quietly. The preference stays for when the plugin is back.
         WhaleViewRegistry *viewRegistry = registry();
-        WhaleViewPlugin *plugin = viewRegistry && viewRegistry->pluginMetaData(preferred).isValid() ? viewRegistry->plugin(preferred) : nullptr;
+        Orcinus::ViewPlugin *plugin = viewRegistry && viewRegistry->pluginMetaData(preferred).isValid() ? viewRegistry->plugin(preferred) : nullptr;
         if (!plugin || !showPluginView(preferred, plugin)) {
             qCDebug(WhaleViewDebug) << "The preferred view" << preferred << "cannot show" << m_bridge->url() << "- showing the file list";
             fallback = true;
@@ -465,7 +465,7 @@ void WhaleViewHost::applyViewsState(const WhaleViewsState &views, const QString 
         }
     } else {
         WhaleViewRegistry *viewRegistry = registry();
-        WhaleViewPlugin *plugin = viewRegistry ? viewRegistry->plugin(requested) : nullptr;
+        Orcinus::ViewPlugin *plugin = viewRegistry ? viewRegistry->plugin(requested) : nullptr;
         if (!plugin || !showPluginView(requested, plugin)) {
             // Missing, disabled, incompatible or broken: the file list. The view's stored
             // state stays in m_views, so it is written again and not lost.
@@ -553,9 +553,9 @@ bool WhaleViewHost::supportsViewOption(ViewOption option) const
     case ViewOption::FlatContent:
         return supportsRecursiveContent();
     case ViewOption::Previews:
-        return currentView()->capabilities() & WhaleViewCapability::Previews;
+        return currentView()->capabilities() & Orcinus::ViewCapability::Previews;
     case ViewOption::HiddenFiles:
-        return currentView()->capabilities() & WhaleViewCapability::HiddenFiles;
+        return currentView()->capabilities() & Orcinus::ViewCapability::HiddenFiles;
     }
     return false;
 }
@@ -578,7 +578,7 @@ WhaleRecursiveContent *WhaleViewHost::recursiveContent() const
 bool WhaleViewHost::hasDestination() const
 {
     if (m_pluginView) {
-        return !(m_pluginView->capabilities() & WhaleViewCapability::RecursiveContent);
+        return !(m_pluginView->capabilities() & Orcinus::ViewCapability::RecursiveContent);
     }
     return !m_recursiveContent->isEnabled();
 }

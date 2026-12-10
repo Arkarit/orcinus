@@ -138,12 +138,12 @@ QColor TreemapRenderer::baseColor(const TreemapLayout &layout, int index, const 
         return hue(top - layout.cells().first().firstChild);
     }
     switch (cell.node.type()) {
-    case WhaleTreeNode::Type::Directory:
+    case Orcinus::TreeNode::Type::Directory:
         return QColor(140, 150, 175); // a folder shown without its content
-    case WhaleTreeNode::Type::Symlink:
-    case WhaleTreeNode::Type::Other:
+    case Orcinus::TreeNode::Type::Symlink:
+    case Orcinus::TreeNode::Type::Other:
         return QColor(210, 210, 210);
-    case WhaleTreeNode::Type::File:
+    case Orcinus::TreeNode::Type::File:
         break;
     }
     return fileTypeColor(cell.node.name());

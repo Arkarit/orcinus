@@ -10,11 +10,11 @@
 #include "dolphin_generalsettings.h"
 #include "dolphinmainwindow.h"
 #include "dolphinviewcontainer.h"
+#include "orcinus/view.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
 #include "whaletoolbarsettings.h"
-#include "whaleview.h"
 #include "whaleviewhost.h"
 
 #include <KLocalizedString>

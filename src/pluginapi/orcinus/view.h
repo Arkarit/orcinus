@@ -4,11 +4,11 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#ifndef WHALEVIEW_H
-#define WHALEVIEW_H
+#ifndef ORCINUS_VIEW_H
+#define ORCINUS_VIEW_H
 
+#include "orcinus/viewcapabilities.h"
 #include "whaleviewapi_export.h"
-#include "whaleviewcapabilities.h"
 
 #include <QByteArray>
 #include <QList>
@@ -18,20 +18,23 @@
 #include <memory>
 
 class QWidget;
-class WhaleSelection;
-class WhaleViewContext;
-class WhaleViewPrivate;
+
+namespace Orcinus
+{
+class Selection;
+class ViewContext;
+class ViewPrivate;
 
 /**
  * @brief Base class of a view shown in a Whale view area.
  *
- * A view is created by a WhaleViewPlugin for one view area. It presents the
+ * A view is created by a ViewPlugin for one view area. It presents the
  * content of that area in a widget and talks to Whale only through its
- * WhaleViewContext.
+ * ViewContext.
  *
  * All methods are called in the GUI thread.
  */
-class WHALEVIEWAPI_EXPORT WhaleView : public QObject
+class WHALEVIEWAPI_EXPORT View : public QObject
 {
     Q_OBJECT
 
@@ -39,8 +42,8 @@ public:
     /**
      * @param context The host interface of this view. It outlives the view.
      */
-    explicit WhaleView(WhaleViewContext *context, QObject *parent = nullptr);
-    ~WhaleView() override;
+    explicit View(ViewContext *context, QObject *parent = nullptr);
+    ~View() override;
 
     /**
      * @return The widget that shows the view. The same widget must be returned
@@ -59,7 +62,7 @@ public:
      *         view's state; emit capabilitiesChanged() when they change.
      *         The default implementation returns no capabilities.
      */
-    virtual WhaleViewCapabilities capabilities() const;
+    virtual ViewCapabilities capabilities() const;
 
     /**
      * Is called after the view has been shown. The default implementation does nothing.
@@ -92,7 +95,7 @@ public:
 
     /**
      * Starts renaming @p url inside the view. Only called if capabilities() contain
-     * WhaleViewCapability::InlineRename, when the user renames exactly one selected
+     * ViewCapability::InlineRename, when the user renames exactly one selected
      * item (F2). Without that capability Whale renames with a dialog instead.
      * The default implementation does nothing.
      */
@@ -101,9 +104,9 @@ public:
     /**
      * @return The items selected in the view, on which Whale's actions on selected items
      *         (Delete, F2, Copy, Properties, ...) act while the view is shown. Only asked of
-     *         views with WhaleViewCapability::RecursiveContent: their selection may lie
+     *         views with ViewCapability::RecursiveContent: their selection may lie
      *         outside the listing and therefore cannot be Whale's selection; it stays the
-     *         view's own and Whale routes the actions to it (WhaleFileOperations). Other
+     *         view's own and Whale routes the actions to it (FileOperations). Other
      *         views show Whale's selection, which the actions use directly. Emit
      *         selectedItemsChanged() when the result changes. The default implementation
      *         returns context()->selection().selected().
@@ -112,7 +115,7 @@ public:
 
     /**
      * Shows the selection of the other view of a split view, while both are linked. Only
-     * called if capabilities() contain WhaleViewCapability::LinkedSelection, while the
+     * called if capabilities() contain ViewCapability::LinkedSelection, while the
      * view is not the active one. The items are below the location: in the listing, or
      * deeper (from a view that shows more than the listing). Missing items (filtered,
      * hidden, not shown by the view) are left out. The selection is in one folder; the
@@ -121,7 +124,7 @@ public:
      * The default implementation makes the items of the listing Whale's selection
      * (context()->setSelection()), which a view that shows Whale's selection follows.
      */
-    virtual void showLinkedSelection(const WhaleSelection &selection);
+    virtual void showLinkedSelection(const Selection &selection);
 
 Q_SIGNALS:
     /**
@@ -136,10 +139,11 @@ Q_SIGNALS:
     void selectedItemsChanged();
 
 protected:
-    WhaleViewContext *context() const;
+    ViewContext *context() const;
 
 private:
-    const std::unique_ptr<WhaleViewPrivate> d;
+    const std::unique_ptr<ViewPrivate> d;
 };
+}
 
 #endif

@@ -7,7 +7,7 @@
 #ifndef WHALETREEWALKER_H
 #define WHALETREEWALKER_H
 
-#include "whaletreescanner.h"
+#include "orcinus/treescanner.h"
 
 #include <QByteArray>
 #include <QUrl>
@@ -22,9 +22,9 @@ namespace WhaleTreeWalker
 {
 /// What a scan reports: the tree, or why there is none.
 struct Outcome {
-    WhaleTreeNode root;
+    Orcinus::TreeNode root;
     bool failed = false;
-    WhaleTreeScanner::Error error = WhaleTreeScanner::Error::InvalidUrl;
+    Orcinus::TreeScanner::Error error = Orcinus::TreeScanner::Error::InvalidUrl;
     QString path;
     /// Rough memory of the tree's nodes, for the cache's budget.
     qint64 estimatedBytes = 0;
@@ -46,7 +46,7 @@ struct Callbacks {
 /**
  * Scans @p root (any URL; only local folders are scanned, others fail).
  */
-Outcome scan(const QUrl &root, const WhaleTreeScanner::Options &options, const Callbacks &callbacks);
+Outcome scan(const QUrl &root, const Orcinus::TreeScanner::Options &options, const Callbacks &callbacks);
 
 /**
  * @return The number of scans running in this process; for tests.
