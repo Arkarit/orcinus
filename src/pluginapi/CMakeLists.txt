@@ -82,6 +82,25 @@ ecm_generate_headers(OrcinusPlugins_CamelCase_HEADERS
     REQUIRED_HEADERS OrcinusPlugins_HEADERS
 )
 
+# The CMake package. The build tree has one as well (only Orcinus::Plugins), for the test that
+# builds the example plugin like an external one.
+set(ORCINUS_PLUGINS_CMAKE_DIR "${KDE_INSTALL_CMAKEPACKAGEDIR}/OrcinusPlugins")
+configure_package_config_file(OrcinusPluginsConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/OrcinusPluginsConfig.cmake
+    INSTALL_DESTINATION ${ORCINUS_PLUGINS_CMAKE_DIR}
+)
+# In the preview only the exact version fits, later the same major version.
+if(ORCINUS_PLUGIN_API_VERSION_MAJOR EQUAL 0)
+    set(compatibility ExactVersion)
+else()
+    set(compatibility SameMajorVersion)
+endif()
+write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/OrcinusPluginsConfigVersion.cmake
+    VERSION ${ORCINUS_PLUGIN_API_VERSION}
+    COMPATIBILITY ${compatibility}
+)
+export(TARGETS orcinusplugins NAMESPACE Orcinus:: FILE ${CMAKE_CURRENT_BINARY_DIR}/OrcinusPluginsTargets.cmake)
+
 # The library lives in Orcinus' private library directory (B3); the process that loads a plugin
 # has loaded it already.
 if(WHALE_INSTALL_PLUGIN_SDK)
@@ -97,21 +116,6 @@ if(WHALE_INSTALL_PLUGIN_SDK)
     )
     install(FILES ${OrcinusPlugins_CamelCase_HEADERS} DESTINATION ${KDE_INSTALL_INCLUDEDIR}/Orcinus/Orcinus COMPONENT Devel)
 
-    set(ORCINUS_PLUGINS_CMAKE_DIR "${KDE_INSTALL_CMAKEPACKAGEDIR}/OrcinusPlugins")
-    configure_package_config_file(OrcinusPluginsConfig.cmake.in
-        ${CMAKE_CURRENT_BINARY_DIR}/OrcinusPluginsConfig.cmake
-        INSTALL_DESTINATION ${ORCINUS_PLUGINS_CMAKE_DIR}
-    )
-    # In the preview only the exact version fits, later the same major version.
-    if(ORCINUS_PLUGIN_API_VERSION_MAJOR EQUAL 0)
-        set(compatibility ExactVersion)
-    else()
-        set(compatibility SameMajorVersion)
-    endif()
-    write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/OrcinusPluginsConfigVersion.cmake
-        VERSION ${ORCINUS_PLUGIN_API_VERSION}
-        COMPATIBILITY ${compatibility}
-    )
     install(FILES
         ${CMAKE_CURRENT_BINARY_DIR}/OrcinusPluginsConfig.cmake
         ${CMAKE_CURRENT_BINARY_DIR}/OrcinusPluginsConfigVersion.cmake
@@ -126,4 +130,19 @@ if(WHALE_INSTALL_PLUGIN_SDK)
     )
 else()
     install(TARGETS orcinusplugins LIBRARY DESTINATION ${WHALE_PRIVATE_LIBDIR} NAMELINK_SKIP)
+endif()
+
+if(BUILD_TESTING)
+    # A plugin built outside the tree against the CMake package: the SDK must stay usable.
+    add_test(NAME orcinus_plugin_sdk_example
+        COMMAND ${CMAKE_COMMAND}
+            -DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}/examples/helloview
+            -DBUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}/examples/helloview
+            -DPACKAGE_DIR=${CMAKE_CURRENT_BINARY_DIR}
+            -DPREFIX_PATH=${CMAKE_PREFIX_PATH}
+            -DGENERATOR=${CMAKE_GENERATOR}
+            -DCXX_COMPILER=${CMAKE_CXX_COMPILER}
+            -DAPI_VERSION=${ORCINUS_PLUGIN_API_VERSION}
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/examples/buildexample.cmake
+    )
 endif()
