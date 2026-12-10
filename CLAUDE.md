@@ -33,8 +33,10 @@ Orcinus has an independent D-Bus identity, so it cannot hand URLs to Dolphin. `-
 remains useful while developing because it bypasses Orcinus's own running instance.
 
 Orcinus' private libraries go into `lib/<arch>/orcinus/` (`WHALE_PRIVATE_LIBDIR`): `liborcinusprivate`, a copy of
-`libdolphinvcs.so.6` (release blocker B2) and the internal view plugin API `liborcinusviewapi`
-(B3; no headers, not stable for third parties in 1.0). Installed binaries find them through a
+`libdolphinvcs.so.6` (release blocker B2) and the plugin API `liborcinusplugins` (B3; sources in
+`src/pluginapi/orcinus`, namespace `Orcinus::`; not stable yet, see #35 and
+`.privatedoc/plugin-api-plan.md`; headers and the CMake package `OrcinusPlugins` are installed only
+with `-DWHALE_INSTALL_PLUGIN_SDK=ON`, as in `../build-whale`, for the external `orcinus-git`). Installed binaries find them through a
 relative RUNPATH set with `whale_use_private_libdir()`; `global-install-orcinus.sh` rejects
 absolute RUNPATHs. Dolphin's VCS plugins, service menus, and handbook are reused when they are
 installed. Do not rename the `dolphin/vcs` plugin namespace or the per-folder `[Dolphin]`

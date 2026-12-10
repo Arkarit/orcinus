@@ -21,7 +21,7 @@ configure_file(whale_test_wrongapi.json.in ${CMAKE_CURRENT_BINARY_DIR}/whale_tes
 set_source_files_properties(whaletestwrongapiplugin.cpp PROPERTIES OBJECT_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/whale_test_wrongapi.json)
 # A plain module instead of kcoreaddons_add_plugin, because that would install it.
 add_library(whale_test_wrongapi MODULE whaletestwrongapiplugin.cpp)
-target_link_libraries(whale_test_wrongapi PRIVATE whaleviewapi KF6::CoreAddons)
+target_link_libraries(whale_test_wrongapi PRIVATE orcinusplugins KF6::CoreAddons)
 set(WHALE_TEST_EXTRA_PLUGIN_DIR ${CMAKE_CURRENT_BINARY_DIR}/plugins)
 set_target_properties(whale_test_wrongapi PROPERTIES
     PREFIX ""
@@ -32,7 +32,7 @@ set_target_properties(whale_test_wrongapi PROPERTIES
 configure_file(whale_test_dynamic.json.in ${CMAKE_CURRENT_BINARY_DIR}/whale_test_dynamic.json @ONLY)
 set_source_files_properties(whaletestdynamicplugin.cpp PROPERTIES OBJECT_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/whale_test_dynamic.json)
 add_library(whale_test_dynamic MODULE whaletestdynamicplugin.cpp)
-target_link_libraries(whale_test_dynamic PRIVATE whaleviewapi KF6::CoreAddons Qt6::Widgets)
+target_link_libraries(whale_test_dynamic PRIVATE orcinusplugins KF6::CoreAddons Qt6::Widgets)
 set(WHALE_TEST_DYNAMIC_PLUGIN_DIR ${CMAKE_CURRENT_BINARY_DIR}/dynamicplugins)
 set(WHALE_TEST_DYNAMIC_PLUGIN_DIR ${WHALE_TEST_DYNAMIC_PLUGIN_DIR} PARENT_SCOPE)
 set_target_properties(whale_test_dynamic PROPERTIES
@@ -226,7 +226,7 @@ add_test(
              if echo \"\$needed\" | grep -qiE '${WHALE_COMPONENT}private|dolphin|whaleviewhost'; then \
                  echo \"\$plugin links private libraries:\"; echo \"\$needed\"; status=1; \
              fi; \
-             echo \"\$needed\" | grep -q ${WHALE_COMPONENT}viewapi || { echo \"\$plugin does not use lib${WHALE_COMPONENT}viewapi\"; status=1; }; \
+             echo \"\$needed\" | grep -q ${WHALE_COMPONENT}plugins || { echo \"\$plugin does not use lib${WHALE_COMPONENT}plugins\"; status=1; }; \
          done; \
          ls '${WHALE_VIEW_PLUGIN_BUILD_DIR}'/orcinus/views/orcinus_treemap.so >/dev/null || status=1; \
          for test_view in whale_hello whale_testlist; do \

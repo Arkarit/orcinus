@@ -7,8 +7,8 @@
 #ifndef ORCINUS_TREESCANNER_H
 #define ORCINUS_TREESCANNER_H
 
+#include "orcinus/orcinusplugins_export.h"
 #include "orcinus/treenode.h"
-#include "whaleviewapi_export.h"
 
 #include <QObject>
 #include <QString>
@@ -55,7 +55,7 @@ struct TreeScanOptions {
  *
  * Only local folders (file: URLs) can be scanned so far.
  */
-class WHALEVIEWAPI_EXPORT TreeScanner : public QObject
+class ORCINUSPLUGINS_EXPORT TreeScanner : public QObject
 {
     Q_OBJECT
 

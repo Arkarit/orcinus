@@ -7,8 +7,8 @@
 #ifndef ORCINUS_VIEW_H
 #define ORCINUS_VIEW_H
 
+#include "orcinus/orcinusplugins_export.h"
 #include "orcinus/viewcapabilities.h"
-#include "whaleviewapi_export.h"
 
 #include <QByteArray>
 #include <QList>
@@ -34,7 +34,7 @@ class ViewPrivate;
  *
  * All methods are called in the GUI thread.
  */
-class WHALEVIEWAPI_EXPORT View : public QObject
+class ORCINUSPLUGINS_EXPORT View : public QObject
 {
     Q_OBJECT
 

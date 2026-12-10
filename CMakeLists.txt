@@ -30,6 +30,7 @@ option(WHALE_PROVIDE_FILEMANAGER1 "Register org.freedesktop.FileManager1 for Orc
 option(WHALE_INSTALL_DOLPHIN_EXTRAS "Install Dolphin-named compatibility artifacts (may conflict with Dolphin)" OFF)
 option(WHALE_DEV_BUILD "Development build: shows \"Orcinus-Dev\" in window titles to tell it apart from the regular Orcinus" OFF)
 option(WHALE_ENABLE_AI "AI panel talking to external agents (ACP); off at runtime until the user sets up an agent" ON)
+option(WHALE_INSTALL_PLUGIN_SDK "Install the headers and CMake package of the (not yet stable) plugin API, for plugins built outside this tree" OFF)
 option(WHALE_ENABLE_DEV_MCP "Development only: UI test automation over D-Bus (started with WHALE_DEV_MCP=1), see src/whale/devmcp" OFF)
 
 set(QT_MIN_VERSION "6.4.0")
@@ -57,7 +58,7 @@ include(CMakePackageConfigHelpers)
 include(GenerateExportHeader)
 include(FeatureSummary)
 
-# Orcinus' private libraries (liborcinusprivate; libdolphinvcs, B2; liborcinusviewapi, B3) are
+# Orcinus' private libraries (liborcinusprivate; libdolphinvcs, B2; liborcinusplugins, B3) are
 # installed into a directory of their own. Installed binaries find them through a RUNPATH relative to their own
 # location, so packages need no absolute paths.
 set(WHALE_PRIVATE_LIBDIR "${KDE_INSTALL_LIBDIR}/${WHALE_COMPONENT}")

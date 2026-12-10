@@ -4,11 +4,11 @@
  * SPDX-License-Identifier: LGPL-2.0-or-later
  */
 
-#ifndef WHALEVIEWAPIVERSION_H
-#define WHALEVIEWAPIVERSION_H
+#ifndef ORCINUS_VERSION_H
+#define ORCINUS_VERSION_H
 
 /**
- * Version of the Whale view plugin API (headers and ABI of libwhaleviewapi).
+ * Version of the Orcinus plugin API (headers and ABI of liborcinusplugins).
  *
  * The API is not stable yet: a plugin is only accepted if the version in its metadata
  * matches this value exactly. There is no backward compatibility between versions.

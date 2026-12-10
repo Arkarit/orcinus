@@ -7,8 +7,8 @@
 #ifndef ORCINUS_VIEWCONTEXT_H
 #define ORCINUS_VIEWCONTEXT_H
 
+#include "orcinus/orcinusplugins_export.h"
 #include "orcinus/selection.h"
-#include "whaleviewapi_export.h"
 
 #include <QObject>
 #include <QPoint>
@@ -33,7 +33,7 @@ class ViewContextPrivate;
  *
  * The interface is intentionally small and grows with the API version.
  */
-class WHALEVIEWAPI_EXPORT ViewContext : public QObject
+class ORCINUSPLUGINS_EXPORT ViewContext : public QObject
 {
     Q_OBJECT
 

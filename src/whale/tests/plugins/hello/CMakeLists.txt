@@ -10,7 +10,7 @@ set_source_files_properties(whalehelloplugin.cpp PROPERTIES OBJECT_DEPENDS ${CMA
 
 # A plain module instead of kcoreaddons_add_plugin, because that would install it.
 add_library(whale_hello MODULE whalehelloplugin.cpp)
-target_link_libraries(whale_hello PRIVATE whaleviewapi KF6::CoreAddons Qt6::Widgets)
+target_link_libraries(whale_hello PRIVATE orcinusplugins KF6::CoreAddons Qt6::Widgets)
 set_target_properties(whale_hello PROPERTIES
     PREFIX ""
     LIBRARY_OUTPUT_DIRECTORY ${WHALE_TEST_VIEW_PLUGIN_DIR}/orcinus/views)

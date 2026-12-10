@@ -144,8 +144,8 @@ the View menu and in the view mode button of the file view toolbar; with more th
 they move into a *View Modes* submenu. Options a view does not support stay visible but
 disabled.
 
-> **Note:** The view plugin API (`liborcinusviewapi`) is internal for now. Orcinus installs no
-> headers for it and does not keep it stable, so there are no third-party view plugins and no
+> **Note:** The plugin API (`liborcinusplugins`) is internal for now. Orcinus installs no
+> headers for it by default and does not keep it stable, so there are no third-party view plugins and no
 > place to get them from. New views come with Orcinus releases. Third-party plugins may become
 > possible once the API has settled.
 

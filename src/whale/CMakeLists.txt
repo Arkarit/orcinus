@@ -4,9 +4,6 @@
 
 # Whale view plugins, see .privatedoc/design-notes.md.
 
-# Exact version of the view plugin API. Plugins must be built against the same value.
-set(WHALE_VIEW_API_VERSION 10)
-
 # kcoreaddons_add_plugin puts plugins below CMAKE_LIBRARY_OUTPUT_DIRECTORY (bin/), but there
 # bin/orcinus is the executable, so bin/orcinus/views cannot exist. View plugins of the build
 # tree therefore go to plugins/orcinus/views; add that directory to QT_PLUGIN_PATH.
@@ -20,47 +17,7 @@ if(EXISTS ${CMAKE_BINARY_DIR}/prefix.sh)
         "\n# Whale view plugins of the build tree\nexport QT_PLUGIN_PATH=${WHALE_VIEW_PLUGIN_BUILD_DIR}:$QT_PLUGIN_PATH\n")
 endif()
 
-########### public plugin API: libwhaleviewapi ###############
-
-add_library(whaleviewapi SHARED)
-
-# The sources are in src/pluginapi/orcinus (namespace Orcinus, #35); the library moves there in P1b.
-set(ORCINUS_PLUGIN_API_DIR ${CMAKE_CURRENT_SOURCE_DIR}/../pluginapi)
-target_sources(whaleviewapi PRIVATE
-    ${ORCINUS_PLUGIN_API_DIR}/orcinus/fileoperations.cpp
-    ${ORCINUS_PLUGIN_API_DIR}/orcinus/itemlist.cpp
-    ${ORCINUS_PLUGIN_API_DIR}/orcinus/previewprovider.cpp
-    ${ORCINUS_PLUGIN_API_DIR}/orcinus/selection.cpp
-    ${ORCINUS_PLUGIN_API_DIR}/orcinus/treenode.cpp
-    ${ORCINUS_PLUGIN_API_DIR}/orcinus/treescanner.cpp
-    ${ORCINUS_PLUGIN_API_DIR}/orcinus/view.cpp
-    ${ORCINUS_PLUGIN_API_DIR}/orcinus/viewcontext.cpp
-    ${ORCINUS_PLUGIN_API_DIR}/orcinus/viewplugin.cpp
-)
-
-configure_file(${ORCINUS_PLUGIN_API_DIR}/orcinus/whaleviewapiversion.h.in ${CMAKE_CURRENT_BINARY_DIR}/whaleviewapiversion.h @ONLY)
-generate_export_header(whaleviewapi BASE_NAME whaleviewapi)
-
-target_include_directories(whaleviewapi PUBLIC
-    ${ORCINUS_PLUGIN_API_DIR}
-    ${CMAKE_CURRENT_BINARY_DIR}
-)
-
-# The API may only depend on Qt and KDE Frameworks, never on Whale/Dolphin internals.
-target_link_libraries(whaleviewapi PUBLIC
-    Qt6::Widgets
-    KF6::KIOCore
-)
-
-set_target_properties(whaleviewapi PROPERTIES
-    OUTPUT_NAME ${WHALE_COMPONENT}viewapi
-    VERSION ${WHALE_VIEW_API_VERSION}.0.0
-    SOVERSION ${WHALE_VIEW_API_VERSION}
-)
-
-# The API is internal for 1.0 (release blocker B3): only the runtime library, in Orcinus' private
-# library directory; no headers, CMake config or development symlink.
-install(TARGETS whaleviewapi LIBRARY DESTINATION ${WHALE_PRIVATE_LIBDIR} NAMELINK_SKIP)
+# The plugin API itself, liborcinusplugins, is built in src/pluginapi.
 
 ########### host side, linked into the application ###############
 
@@ -98,7 +55,7 @@ ecm_qt_declare_logging_category(whaleviewhost
 target_include_directories(whaleviewhost PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/host)
 
 target_link_libraries(whaleviewhost PUBLIC
-    whaleviewapi
+    orcinusplugins
     dolphinprivate
     KF6::CoreAddons
     KF6::I18n

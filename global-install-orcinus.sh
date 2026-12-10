@@ -105,8 +105,8 @@ done < <(find "${stage_dir}" -type f \( -name '*.so*' -o -path '*/bin/*' \))
 
 # B2/B3: the private libraries must be there and be found by the binary and liborcinusprivate.
 private_dir="${stage_dir}${prefix}/lib/x86_64-linux-gnu/orcinus"
-view_api="$(readelf -d "${stage_dir}${prefix}/bin/orcinus" | grep -o 'liborcinusviewapi\.so\.[0-9]*')"
-for library in liborcinusprivate.so.6 libdolphinvcs.so.6 "${view_api:-liborcinusviewapi}"; do
+view_api="$(readelf -d "${stage_dir}${prefix}/bin/orcinus" | grep -o 'liborcinusplugins\.so\.[0-9]*')"
+for library in liborcinusprivate.so.6 libdolphinvcs.so.6 "${view_api:-liborcinusplugins}"; do
     if [[ ! -e "${private_dir}/${library}" ]]; then
         echo "Check: the private library ${library} is missing in ${private_dir#"${stage_dir}"}." >&2
         collisions=1

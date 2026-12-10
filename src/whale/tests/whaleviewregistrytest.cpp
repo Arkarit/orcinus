@@ -9,10 +9,10 @@
 #include "orcinus/itemlist.h"
 #include "orcinus/previewprovider.h"
 #include "orcinus/treescanner.h"
+#include "orcinus/version.h"
 #include "orcinus/view.h"
 #include "orcinus/viewcontext.h"
 #include "orcinus/viewplugin.h"
-#include "whaleviewapiversion.h"
 
 #include <QJsonObject>
 #include <QPointer>

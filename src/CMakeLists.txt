@@ -273,7 +273,7 @@ if(HAVE_BALOO)
 endif()
 
 # Whale (B2): liborcinusprivate is private as well and lives next to libdolphinvcs and
-# liborcinusviewapi in the private library directory, see the top-level CMakeLists.txt.
+# liborcinusplugins in the private library directory, see the top-level CMakeLists.txt.
 whale_use_private_libdir(dolphinprivate "${CMAKE_INSTALL_PREFIX}/${WHALE_PRIVATE_LIBDIR}")
 
 # The Qt and KDE Frameworks headers that most of Dolphin includes. Each family of targets that
@@ -602,7 +602,7 @@ endif()
 add_executable(dolphin)
 
 set_target_properties(dolphin PROPERTIES OUTPUT_NAME ${WHALE_EXECUTABLE})
-# Whale (B3): finds the private liborcinusviewapi.
+# Whale (B3): finds the private liborcinusplugins.
 whale_use_private_libdir(dolphin "${KDE_INSTALL_FULL_BINDIR}")
 
 target_sources(dolphin PRIVATE
@@ -796,6 +796,7 @@ if(WHALE_INSTALL_DOLPHIN_EXTRAS)
     add_subdirectory(itemactions)
 endif()
 
-# Whale: view plugins
+# Orcinus plugin API (#35) and Whale: view plugins
+add_subdirectory(pluginapi)
 add_subdirectory(whale)
 target_link_libraries(dolphinstatic whaleviewhost)

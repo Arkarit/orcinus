@@ -7,7 +7,7 @@
 #ifndef ORCINUS_SELECTION_H
 #define ORCINUS_SELECTION_H
 
-#include "whaleviewapi_export.h"
+#include "orcinus/orcinusplugins_export.h"
 
 #include <QList>
 #include <QMetaType>
@@ -27,7 +27,7 @@ namespace Orcinus
  * A selection only refers to items of the current location's listing (ItemList);
  * the host ignores other URLs.
  */
-class WHALEVIEWAPI_EXPORT Selection
+class ORCINUSPLUGINS_EXPORT Selection
 {
 public:
     Selection();
@@ -50,7 +50,7 @@ private:
     QUrl m_current;
 };
 
-WHALEVIEWAPI_EXPORT QDebug operator<<(QDebug debug, const Selection &selection);
+ORCINUSPLUGINS_EXPORT QDebug operator<<(QDebug debug, const Selection &selection);
 }
 
 Q_DECLARE_METATYPE(Orcinus::Selection)

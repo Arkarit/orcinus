@@ -7,7 +7,7 @@
 #ifndef ORCINUS_VIEWPLUGIN_H
 #define ORCINUS_VIEWPLUGIN_H
 
-#include "whaleviewapi_export.h"
+#include "orcinus/orcinusplugins_export.h"
 
 #include <QObject>
 
@@ -32,7 +32,7 @@ class ViewPluginPrivate;
  * Whale creates at most one instance of each plugin and never unloads it.
  * The instance creates one View per view area.
  */
-class WHALEVIEWAPI_EXPORT ViewPlugin : public QObject
+class ORCINUSPLUGINS_EXPORT ViewPlugin : public QObject
 {
     Q_OBJECT
 

@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 Orcinus contributors
+#
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(Qt6Widgets @QT_MIN_VERSION@)
+find_dependency(KF6KIO @KF6_MIN_VERSION@)
+
+include("${CMAKE_CURRENT_LIST_DIR}/OrcinusPluginsTargets.cmake")
+
+# Plugins install into this namespace below the Qt plugin directory.
+set(ORCINUS_VIEW_PLUGIN_NAMESPACE "orcinus/views")

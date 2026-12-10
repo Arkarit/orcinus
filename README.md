@@ -87,8 +87,8 @@ ctest --test-dir ../build-orcinus --output-on-failure
 
 Orcinus installs its private libraries into `lib/<arch>/orcinus/`, among them a private copy of
 Dolphin's small version control library (`libdolphinvcs.so.6`), so the plugins of
-`dolphin-plugins` work. The view plugin API (`liborcinusviewapi`) is internal for now; there is
-no stable interface for third-party plugins yet. The defaults do not claim
+`dolphin-plugins` work. The plugin API (`liborcinusplugins`) is not stable yet, so there
+are no third-party plugins yet. The defaults do not claim
 `org.freedesktop.FileManager1` and do not install Dolphin's KPart, KCMs, service menus or
 handbook; `-DWHALE_PROVIDE_FILEMANAGER1=ON` enables the FileManager1 integration. Without a
 matching Baloo Widgets package the Information panel is disabled, but Orcinus still builds.

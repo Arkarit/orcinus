@@ -7,7 +7,7 @@
 #ifndef ORCINUS_ITEMLIST_H
 #define ORCINUS_ITEMLIST_H
 
-#include "whaleviewapi_export.h"
+#include "orcinus/orcinusplugins_export.h"
 
 #include <KFileItem>
 
@@ -33,7 +33,7 @@ class ItemListPrivate;
  * new state while the signal is delivered. The indexes of a signal refer to the
  * list as it was right before that step.
  */
-class WHALEVIEWAPI_EXPORT ItemList : public QObject
+class ORCINUSPLUGINS_EXPORT ItemList : public QObject
 {
     Q_OBJECT
 

@@ -6,8 +6,8 @@
 
 #include "whaleviewregistry.h"
 
+#include "orcinus/version.h"
 #include "orcinus/viewplugin.h"
-#include "whaleviewapiversion.h"
 #include "whaleviewdebug.h"
 
 #include <KPluginFactory>

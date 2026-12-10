@@ -7,7 +7,7 @@
 #ifndef ORCINUS_TREENODE_H
 #define ORCINUS_TREENODE_H
 
-#include "whaleviewapi_export.h"
+#include "orcinus/orcinusplugins_export.h"
 
 #include <QExplicitlySharedDataPointer>
 #include <QList>
@@ -34,7 +34,7 @@ class TreeNodeData;
  * - totalSize(): size() plus the totalSize() of everything below, including what lies
  *   beyond the scan's depth limit.
  */
-class WHALEVIEWAPI_EXPORT TreeNode
+class ORCINUSPLUGINS_EXPORT TreeNode
 {
 public:
     enum class Type {

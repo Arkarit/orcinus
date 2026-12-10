@@ -7,7 +7,7 @@
 #ifndef ORCINUS_FILEOPERATIONS_H
 #define ORCINUS_FILEOPERATIONS_H
 
-#include "whaleviewapi_export.h"
+#include "orcinus/orcinusplugins_export.h"
 
 #include <QFlags>
 #include <QList>
@@ -44,7 +44,7 @@ class FileOperationsPrivate;
  * functions return at once; dialogs and jobs continue in the background. Operations on
  * several items are allowed where the file list allows them too.
  */
-class WHALEVIEWAPI_EXPORT FileOperations : public QObject
+class ORCINUSPLUGINS_EXPORT FileOperations : public QObject
 {
     Q_OBJECT
 

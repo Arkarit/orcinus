@@ -7,7 +7,7 @@
 #ifndef ORCINUS_PREVIEWPROVIDER_H
 #define ORCINUS_PREVIEWPROVIDER_H
 
-#include "whaleviewapi_export.h"
+#include "orcinus/orcinusplugins_export.h"
 
 #include <KFileItem>
 
@@ -43,7 +43,7 @@ class PreviewProviderPrivate;
  * The provider belongs to the view's context and lives as long as it; requests still
  * running when it is destroyed are canceled.
  */
-class WHALEVIEWAPI_EXPORT PreviewProvider : public QObject
+class ORCINUSPLUGINS_EXPORT PreviewProvider : public QObject
 {
     Q_OBJECT
 
