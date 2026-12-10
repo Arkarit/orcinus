@@ -59,9 +59,9 @@ sudo add-apt-repository ppa:arkarit/orcinus
 sudo apt install orcinus
 ```
 
-**Arch Linux** (AUR): [`orcinus`](https://aur.archlinux.org/packages/orcinus) for the release,
-[`orcinus-git`](https://aur.archlinux.org/packages/orcinus-git) for the development version,
-e.g. `yay -S orcinus`.
+**Arch Linux**: there is no AUR package yet. Build it with the PKGBUILD in
+[`packaging/arch/orcinus-git`](packaging/arch/orcinus-git) (`makepkg -si` in that folder), or
+from source (below).
 
 **Other distributions**: build from source (below). Orcinus needs KDE Frameworks 6.23 or newer.
 

@@ -105,10 +105,12 @@ SPDX-License-Identifier: CC-BY-SA-4.0
 sudo apt install orcinus</code></pre>
 
       <h3>Arch Linux</h3>
-      <p>From the AUR: <a href="https://aur.archlinux.org/packages/orcinus"><code>orcinus</code></a>
-        for the release, <a href="https://aur.archlinux.org/packages/orcinus-git"><code>orcinus-git</code></a>
-        for the development version.</p>
-      <pre><code>yay -S orcinus</code></pre>
+      <p>There is no AUR package yet. Build it with the PKGBUILD in
+        <a href="https://github.com/Arkarit/orcinus/tree/master/packaging/arch/orcinus-git"><code>packaging/arch/orcinus-git</code></a>,
+        or from source (see below).</p>
+      <pre><code>git clone https://github.com/Arkarit/orcinus.git
+cd orcinus/packaging/arch/orcinus-git
+makepkg -si</code></pre>
 
       <h3>Other distributions</h3>
       <p>Build from source: see the
