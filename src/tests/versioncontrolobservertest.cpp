@@ -5,10 +5,13 @@
  */
 
 #include "views/versioncontrol/versioncontrolobserver.h"
+#include "dolphin_versioncontrolsettings.h"
 #include "kitemviews/kfileitemmodel.h"
 #include "testdir.h"
 #include "views/versioncontrol/kversioncontrolplugin.h"
 
+#include <QCoreApplication>
+#include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTest>
@@ -58,6 +61,7 @@ private Q_SLOTS:
 
     void testFolderBelowTheRepositoryIsVersioned();
     void testSiblingWithTheRootAsPrefixIsNotVersioned();
+    void testAnOrcinusPluginWinsOverADolphinPlugin();
 
 private:
     /** Loads \a path (relative to the test folder) and lets the observer verify it. */
@@ -73,6 +77,8 @@ private:
 void VersionControlObserverTest::initTestCase()
 {
     QStandardPaths::setTestModeEnabled(true);
+    // The test plugins, before the installed plugins are searched for the first time.
+    QCoreApplication::addLibraryPath(QStringLiteral(TEST_VCS_PLUGIN_DIR));
 }
 
 void VersionControlObserverTest::init()
@@ -139,6 +145,40 @@ void VersionControlObserverTest::testSiblingWithTheRootAsPrefixIsNotVersioned()
     // "repo2" begins with the path of "repo" but does not lie inside it (issue #17).
     open(QStringLiteral("repo2"));
     QVERIFY(!isVersionControlled());
+}
+
+/**
+ * Whale (#35, D2): plugins of Orcinus (orcinus/vcs) come before Dolphin's (dolphin/vcs), so for
+ * the same version control system the Orcinus plugin serves the folder; Dolphin's still does
+ * while the Orcinus plugin is disabled.
+ */
+void VersionControlObserverTest::testAnOrcinusPluginWinsOverADolphinPlugin()
+{
+    const QString orcinusName = QStringLiteral("Test VCS (Orcinus)");
+    const QString dolphinName = QStringLiteral("Test VCS (Dolphin)");
+    QStringList names;
+    for (const KPluginMetaData &metaData : VersionControlObserver::availablePlugins()) {
+        names.append(metaData.name());
+    }
+    QVERIFY2(names.contains(orcinusName) && names.contains(dolphinName), qPrintable(names.join(QLatin1String(", "))));
+    QVERIFY(names.indexOf(orcinusName) < names.indexOf(dolphinName));
+
+    m_testDir->createDir(QStringLiteral("tested/.testvcs"));
+    const QUrl folder = QUrl::fromLocalFile(m_testDir->path() + QStringLiteral("/tested"));
+    // Tests share their settings file.
+    auto restore = qScopeGuard([] {
+        VersionControlSettings::self()->setDefaults();
+        VersionControlSettings::self()->save();
+    });
+
+    const auto pluginFor = [&](const QStringList &enabled) {
+        VersionControlSettings::setEnabledPlugins(enabled);
+        VersionControlObserver observer; // loads the installed plugins, not the fake one
+        KVersionControlPlugin *plugin = observer.searchPlugin(folder);
+        return plugin ? QString::fromLatin1(plugin->metaObject()->className()) : QString();
+    };
+    QCOMPARE(pluginFor({dolphinName, orcinusName}), QStringLiteral("OrcinusTestVcsPlugin"));
+    QCOMPARE(pluginFor({dolphinName}), QStringLiteral("DolphinTestVcsPlugin"));
 }
 
 QTEST_MAIN(VersionControlObserverTest)

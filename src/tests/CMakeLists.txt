@@ -103,9 +103,23 @@ TEST_NAME mountpointobservertest
 LINK_LIBRARIES dolphinprivate dolphinstatic Qt6::Test)
 
 # VersionControlObserverTest
+# Whale (#35, D2): the same test plugin in orcinus/vcs and in dolphin/vcs, outside the plugin path.
+set(TEST_VCS_PLUGIN_DIR ${CMAKE_CURRENT_BINARY_DIR}/testvcsplugins)
+foreach(variant orcinus dolphin)
+    add_library(${variant}_testvcs MODULE vcsplugins/testvcsplugin.cpp)
+    target_link_libraries(${variant}_testvcs PRIVATE dolphinvcs KF6::CoreAddons KF6::KIOCore)
+    target_include_directories(${variant}_testvcs PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/vcsplugins ${CMAKE_CURRENT_SOURCE_DIR}/..)
+    set_target_properties(${variant}_testvcs PROPERTIES PREFIX "" LIBRARY_OUTPUT_DIRECTORY ${TEST_VCS_PLUGIN_DIR}/${variant}/vcs)
+    # Each variant has its own moc output, so build them in separate autogen directories.
+    set_target_properties(${variant}_testvcs PROPERTIES AUTOGEN_BUILD_DIR ${CMAKE_CURRENT_BINARY_DIR}/${variant}_testvcs_autogen)
+endforeach()
+target_compile_definitions(orcinus_testvcs PRIVATE TEST_VCS_ORCINUS)
+
 ecm_add_test(versioncontrolobservertest.cpp testdir.cpp
 TEST_NAME versioncontrolobservertest
 LINK_LIBRARIES dolphinprivate dolphinvcs Qt6::Test)
+target_compile_definitions(versioncontrolobservertest PRIVATE TEST_VCS_PLUGIN_DIR="${TEST_VCS_PLUGIN_DIR}")
+add_dependencies(versioncontrolobservertest orcinus_testvcs dolphin_testvcs)
 
 # SyntheticExecutableBitsTest
 ecm_add_test(syntheticexecutablebitstest.cpp

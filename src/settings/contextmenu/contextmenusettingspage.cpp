@@ -11,6 +11,7 @@
 #include "dolphinconfigsync.h"
 #include "global.h"
 #include "settings/servicemodel.h"
+#include "views/versioncontrol/versioncontrolobserver.h"
 
 #include <KDesktopFile>
 #include <KFileUtils>
@@ -314,7 +315,7 @@ void ContextMenuSettingsPage::loadVersionControlSystems()
     const QStringList enabledPlugins = VersionControlSettings::enabledPlugins();
 
     // Create a checkbox for each available version control plugin
-    const QVector<KPluginMetaData> plugins = KPluginMetaData::findPlugins(QStringLiteral("dolphin/vcs"));
+    const QList<KPluginMetaData> plugins = VersionControlObserver::availablePlugins(); // Whale: also orcinus/vcs
     for (const auto &plugin : plugins) {
         const QString pluginName = plugin.name();
         addRow(QStringLiteral("code-class"), pluginName, VersionControlServicePrefix + pluginName, enabledPlugins.contains(pluginName), plugin.fileName());

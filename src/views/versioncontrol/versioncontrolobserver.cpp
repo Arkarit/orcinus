@@ -308,7 +308,7 @@ void VersionControlObserver::initPlugins()
         const QStringList enabledPlugins = VersionControlSettings::enabledPlugins();
 
         // The installed plugins do not change while Dolphin runs, and each view has an observer.
-        static const QVector<KPluginMetaData> plugins = KPluginMetaData::findPlugins(QStringLiteral("dolphin/vcs"));
+        static const QList<KPluginMetaData> plugins = availablePlugins();
 
         for (const auto &p : plugins) {
             if (enabledPlugins.contains(p.name())) {
@@ -328,6 +328,11 @@ void VersionControlObserver::initPlugins()
 
         m_pluginsInitialized = true;
     }
+}
+
+QList<KPluginMetaData> VersionControlObserver::availablePlugins()
+{
+    return KPluginMetaData::findPlugins(QStringLiteral("orcinus/vcs")) + KPluginMetaData::findPlugins(QStringLiteral("dolphin/vcs"));
 }
 
 KVersionControlPlugin *VersionControlObserver::searchPlugin(const QUrl &directory)

@@ -12,6 +12,7 @@
 #include "kversioncontrolplugin.h"
 
 #include <KFileItem>
+#include <KPluginMetaData>
 
 #include <QList>
 #include <QObject>
@@ -43,6 +44,13 @@ class DOLPHIN_EXPORT VersionControlObserver : public QObject
 
 public:
     explicit VersionControlObserver(QObject *parent = nullptr);
+
+    /**
+     * Whale (#35, D2): the installed version control plugins, those of Orcinus (namespace
+     * "orcinus/vcs") before Dolphin's ("dolphin/vcs"). The first enabled plugin that matches a
+     * folder serves it, so an Orcinus plugin wins over a Dolphin plugin for the same system.
+     */
+    static QList<KPluginMetaData> availablePlugins();
     ~VersionControlObserver() override;
 
     void setModel(KFileItemModel *model);
