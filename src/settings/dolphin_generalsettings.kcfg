@@ -149,6 +149,10 @@
             <label>Use auto-expanding folders for all view types</label>
             <default>false</default>
         </entry>
+        <entry name="OpenCreatedFolders" type="Bool">
+            <label>Open a folder created with Create New in the view that created it</label>
+            <default>false</default>
+        </entry>
         <entry name="ShowStatusBar" type="Enum">
             <choices>
                 <choice name="Small" />

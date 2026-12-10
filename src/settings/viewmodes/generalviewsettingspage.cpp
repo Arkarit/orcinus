@@ -64,8 +64,12 @@ GeneralViewSettingsPage::GeneralViewSettingsPage(const QUrl &url, QWidget *paren
     // Browsing
     m_openArchivesAsFolder = new QCheckBox(i18nc("@option:check", "Browse compressed files as folders"));
     m_autoExpandFolders = new QCheckBox(i18nc("option:check", "Open folders during drag operations"));
+    // Whale: #30
+    m_openCreatedFolders = new QCheckBox(i18nc("@option:check", "Open newly created folders"));
+    m_openCreatedFolders->setToolTip(i18nc("@info:tooltip", "After creating a folder with Create New, the view goes into it instead of selecting it."));
     topLayout->addRow(i18nc("@title:group", "Browsing: "), m_openArchivesAsFolder);
     topLayout->addRow(QString(), m_autoExpandFolders);
+    topLayout->addRow(QString(), m_openCreatedFolders);
 
     topLayout->addItem(new QSpacerItem(0, Dolphin::VERTICAL_SPACER_HEIGHT, QSizePolicy::Fixed, QSizePolicy::Fixed));
 
@@ -199,6 +203,7 @@ GeneralViewSettingsPage::GeneralViewSettingsPage(const QUrl &url, QWidget *paren
 
     connect(m_openArchivesAsFolder, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
     connect(m_autoExpandFolders, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
+    connect(m_openCreatedFolders, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
 #if HAVE_BALOO
     connect(m_showToolTips, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
 #endif
@@ -228,6 +233,7 @@ void GeneralViewSettingsPage::applySettings()
     settings->setHideXTrashFile(m_hideXtrashFiles->isChecked());
     settings->setDynamicView(m_dynamicView->isChecked());
     settings->setAutoExpandFolders(m_autoExpandFolders->isChecked());
+    settings->setOpenCreatedFolders(m_openCreatedFolders->isChecked());
     settings->setBrowseThroughArchives(m_openArchivesAsFolder->isChecked());
     settings->setDoubleClickViewCustomAction(m_doubleClickViewCustomAction->text());
     settings->setDoubleClickViewAction(m_doubleClickViewComboBox->currentData().toString());
@@ -261,6 +267,7 @@ void GeneralViewSettingsPage::loadSettings()
     const bool useGlobalViewProps = GeneralSettings::globalViewProps();
     m_openArchivesAsFolder->setChecked(GeneralSettings::browseThroughArchives());
     m_autoExpandFolders->setChecked(GeneralSettings::autoExpandFolders());
+    m_openCreatedFolders->setChecked(GeneralSettings::openCreatedFolders());
 #if HAVE_BALOO
     m_showToolTips->setChecked(GeneralSettings::showToolTips());
 #endif

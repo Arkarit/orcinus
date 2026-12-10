@@ -2408,6 +2408,13 @@ void DolphinView::observeCreatedDirectory(const QUrl &newDirectoryUrl)
     }
     activateUrlFolder();
 
+    // Whale: go into the new folder instead of selecting it (#30), as long as the view still shows
+    // the folder it was created in or one above it
+    if (GeneralSettings::openCreatedFolders() && m_url.isParentOf(newDirectoryUrl)) {
+        Q_EMIT createdFolderOpenRequested(newDirectoryUrl);
+        return;
+    }
+
     // select the new directory
     if (!m_model->fileItem(newDirectoryUrl).isNull()) {
         forceUrlsSelection(newDirectoryUrl, {newDirectoryUrl});

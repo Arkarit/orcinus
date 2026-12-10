@@ -711,6 +711,12 @@ Q_SIGNALS:
     void tabRequested(const QUrl &url);
 
     /**
+     * Whale: is emitted when the view should go to the folder \a url, which it just created
+     * (GeneralSettings::openCreatedFolders(), issue #30).
+     */
+    void createdFolderOpenRequested(const QUrl &url);
+
+    /**
      * Is emitted if a new tab should be opened for the URL \a url and set as active.
      */
     void activeTabRequested(const QUrl &url);

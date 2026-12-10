@@ -423,6 +423,14 @@ comes to the front when the script fails.
 *Shift+double-click* (or *Shift+Enter*) on a script always runs it in a terminal that stays
 open, whatever the setting.
 
+### 10.4 Opening newly created folders
+
+*View → General → Browsing: Open newly created folders* (off by default). After *Create New →
+Folder*, the view goes into the new folder instead of selecting it. This applies only to
+*Create New*, not to *Move to New Folder…*, and only while the view still shows the folder in
+which the new one was created. In linked views the other view follows, as for any other
+change of folder.
+
 ## 11. Defaults for new users
 
 A new user (no Orcinus settings yet) starts with these differences from Dolphin's defaults:

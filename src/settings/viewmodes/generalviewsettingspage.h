@@ -50,6 +50,7 @@ private:
     QCheckBox *m_renameInline = nullptr;
     QCheckBox *m_openArchivesAsFolder = nullptr;
     QCheckBox *m_autoExpandFolders = nullptr;
+    QCheckBox *m_openCreatedFolders = nullptr; // Whale: #30
     QCheckBox *m_hideXtrashFiles = nullptr;
     QCheckBox *m_dynamicView = nullptr;
     QComboBox *m_doubleClickViewComboBox = nullptr;

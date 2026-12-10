@@ -76,6 +76,10 @@ With _View → Details → Dragging: Drag files and folders from anywhere on the
 
 _Interface → Folders & Tabs → Always follow symbolic links to their target_ (off by default): if you open a folder through a symbolic link, Orcinus shows it at its real location. The location bar then shows the target path instead of the link's path. Good when you want to know where you _really_ are.
 
+=== Straight into the new folder
+
+_View → General → Open newly created folders_ (off by default): after _Create New → Folder_, Orcinus takes you right into the new folder instead of just selecting it. Handy if you create folders to fill them straight away. _Move to New Folder…_ is not affected.
+
 [#little-exec-bit]
 === USB sticks without the Christmas tree effect
 

@@ -113,6 +113,8 @@ private Q_SLOTS:
     void testARemovedFolderMovesTheViewToItsParent();
     void testALocationThatRedirectsShowsItsTarget_data();
     void testALocationThatRedirectsShowsItsTarget();
+    void testACreatedFolderOpensWhenTheSettingIsOn_data();
+    void testACreatedFolderOpensWhenTheSettingIsOn();
 
 private:
     void waitForViewReady();
@@ -1355,6 +1357,56 @@ void DolphinViewContainerTest::testALocationThatRedirectsShowsItsTarget()
     QTRY_COMPARE_WITH_TIMEOUT(m_container->view()->url().adjusted(QUrl::StripTrailingSlash), folderUrl, 5000);
     QTRY_COMPARE_WITH_TIMEOUT(m_container->url().adjusted(QUrl::StripTrailingSlash), folderUrl, 5000);
     QTRY_VERIFY_WITH_TIMEOUT(m_container->view()->itemsCount() > 0, 5000);
+}
+
+void DolphinViewContainerTest::testACreatedFolderOpensWhenTheSettingIsOn_data()
+{
+    QTest::addColumn<bool>("openCreatedFolders");
+    QTest::addColumn<bool>("viewMovedAway");
+    QTest::addColumn<bool>("opensTheFolder");
+
+    QTest::newRow("off: selected") << false << false << false;
+    QTest::newRow("on: opened") << true << false << true;
+    QTest::newRow("on, view elsewhere: stays") << true << true << false;
+}
+
+void DolphinViewContainerTest::testACreatedFolderOpensWhenTheSettingIsOn()
+{
+    // Whale: issue #30
+    QFETCH(bool, openCreatedFolders);
+    QFETCH(bool, viewMovedAway);
+    QFETCH(bool, opensTheFolder);
+
+    // Tests share their settings file.
+    GeneralSettings::setOpenCreatedFolders(openCreatedFolders);
+    auto resetSetting = qScopeGuard([] {
+        GeneralSettings::setOpenCreatedFolders(false);
+    });
+
+    m_container->setActive(true);
+    QUrl viewUrl = m_testDir->url().adjusted(QUrl::StripTrailingSlash);
+    if (viewMovedAway) {
+        viewUrl = QUrl::fromLocalFile(m_testDir->path() + QStringLiteral("/subdir"));
+        m_container->setUrl(viewUrl);
+        QTRY_COMPARE_WITH_TIMEOUT(m_container->view()->url().adjusted(QUrl::StripTrailingSlash), viewUrl, 5000);
+    }
+
+    m_testDir->createDir("created");
+    const QUrl createdUrl = QUrl::fromLocalFile(m_testDir->path() + QStringLiteral("/created"));
+    QVERIFY(QMetaObject::invokeMethod(m_container->view(), "observeCreatedDirectory", Q_ARG(QUrl, createdUrl)));
+
+    if (opensTheFolder) {
+        QTRY_COMPARE_WITH_TIMEOUT(m_container->view()->url().adjusted(QUrl::StripTrailingSlash), createdUrl, 5000);
+        QCOMPARE(m_container->url().adjusted(QUrl::StripTrailingSlash), createdUrl);
+        return;
+    }
+    if (!viewMovedAway) {
+        // As before: the new folder is selected where it was created.
+        QTRY_VERIFY_WITH_TIMEOUT(m_container->view()->selectedItems().urlList().contains(createdUrl), 10000);
+    } else {
+        QTest::qWait(100); // UNAVOIDABLE: checks that the view does not move afterwards
+    }
+    QCOMPARE(m_container->view()->url().adjusted(QUrl::StripTrailingSlash), viewUrl);
 }
 
 QTEST_MAIN(DolphinViewContainerTest)
