@@ -457,6 +457,9 @@ A new user (no Orcinus settings yet) starts with these differences from Dolphin'
   copy, Orcinus removes the bit again, except for real programs (ELF binaries and scripts that
   start with `#!`). This covers copy, cut and paste, drag and drop and *Copy to/Move to Other
   View*; the *Copy To/Move To* submenus of the context menu are run by KIO and are not covered.
+- With previews on and small icons (16 and 22 px), Breeze draws folders as outlines, while
+  folders with a preview appear filled. Orcinus also fills local folders that are not empty but
+  have no preview, so an outline really means an empty folder.
 
 ## 13. Known limitations
 

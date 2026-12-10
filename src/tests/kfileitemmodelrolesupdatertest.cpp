@@ -48,6 +48,7 @@ private Q_SLOTS:
     void testAFileThatKeepsChangingGetsItsPreviewOnceItIsQuiet();
     void testFolderItemCountFollowsHiddenFiles_data();
     void testFolderItemCountFollowsHiddenFiles();
+    void testANonEmptyFolderWithoutPreviewIsFilledAtSmallSizes();
 };
 
 void KFileItemModelRolesUpdaterTest::testSharesChangedUpdatesOverlays()
@@ -367,6 +368,41 @@ void KFileItemModelRolesUpdaterTest::testDirectoryContentsCounterWorkerMissingFo
     const QList<QVariant> arguments = resultSpy.takeFirst();
     QCOMPARE(arguments.at(1).toInt(), -1);
     QCOMPARE(arguments.at(2).toLongLong(), -1LL);
+}
+
+// Whale: issue #33. At 16 px the theme's folder icon is an outline, a folder preview is filled.
+// A non-empty folder whose preview fails gets the filled look too; an empty one keeps the outline.
+void KFileItemModelRolesUpdaterTest::testANonEmptyFolderWithoutPreviewIsFilledAtSmallSizes()
+{
+    if (!KIO::PreviewJob::availablePlugins().contains(QLatin1String("directorythumbnail"))) {
+        QSKIP("The folder thumbnailer of kio-extras is not installed.");
+    }
+    TestDir testDir;
+    testDir.createDir(QStringLiteral("empty"));
+    testDir.createFile(QStringLiteral("data/blob.unknownextension"), QByteArray("\x01\x02\x03"));
+    testDir.createFile(QStringLiteral("hidden-only/.hidden"), "x");
+
+    KFileItemModel model;
+    KFileItemModelRolesUpdater updater(&model);
+    // Only the folder thumbnailer: none of the files inside has a preview, so the folder's fails.
+    updater.setEnabledPlugins({QStringLiteral("directorythumbnail")});
+    updater.setIconSize(QSize(16, 16));
+    updater.setPreviewsShown(true);
+    QSignalSpy loadingCompletedSpy(&model, &KFileItemModel::directoryLoadingCompleted);
+    model.loadDirectory(testDir.url());
+    QVERIFY(loadingCompletedSpy.wait());
+    QCOMPARE(model.count(), 3);
+    updater.setVisibleIndexRange(0, model.count());
+
+    const auto pixmapOf = [&](const QString &name) {
+        return model.data(model.index(QUrl::fromLocalFile(testDir.path() + QLatin1Char('/') + name))).value("iconPixmap").value<QPixmap>();
+    };
+    QTRY_VERIFY_WITH_TIMEOUT(!pixmapOf(QStringLiteral("data")).isNull(), 10000);
+    QTRY_VERIFY_WITH_TIMEOUT(!pixmapOf(QStringLiteral("hidden-only")).isNull(), 10000);
+    QTRY_COMPARE(updater.m_finishedItems.count(), model.count());
+    QTest::qWait(200); // UNAVOIDABLE: the check of the empty folder runs in a worker thread
+    QVERIFY(pixmapOf(QStringLiteral("empty")).isNull());
+    QCOMPARE(pixmapOf(QStringLiteral("data")).deviceIndependentSize().toSize(), QSize(16, 16));
 }
 
 QTEST_MAIN(KFileItemModelRolesUpdaterTest)

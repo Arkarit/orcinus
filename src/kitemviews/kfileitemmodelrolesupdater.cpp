@@ -33,8 +33,11 @@
 #endif
 
 #include <QApplication>
+#include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFileInfo>
+#include <QFutureWatcher>
+#include <QIcon>
 #include <QImage>
 #include <QPainter>
 #include <QPluginLoader>
@@ -42,6 +45,7 @@
 #include <QScopedValueRollback>
 #include <QSet>
 #include <QTimer>
+#include <QtConcurrentRun>
 #include <chrono>
 
 using namespace std::chrono_literals;
@@ -643,7 +647,43 @@ void KFileItemModelRolesUpdater::slotPreviewFailed(const KFileItem &item)
 
         applyResolvedRoles(index, ResolveAll, item);
         m_finishedItems.insert(item);
+        showFilledIconIfFolderNotEmpty(item); // Whale: #33
     }
+}
+
+void KFileItemModelRolesUpdater::showFilledIconIfFolderNotEmpty(const KFileItem &item)
+{
+    if (!item.isDir() || !item.isLocalFile() || m_iconSize.width() > KIconLoader::SizeSmallMedium || m_iconSize.height() > KIconLoader::SizeSmallMedium
+        || !m_enabledPlugins.contains(QLatin1String("directorythumbnail"))) {
+        return;
+    }
+
+    const QSize iconSize = m_iconSize;
+    const qreal devicePixelRatio = m_devicePixelRatio;
+    auto *watcher = new QFutureWatcher<bool>(this);
+    connect(watcher, &QFutureWatcher<bool>::finished, this, [this, watcher, item, iconSize, devicePixelRatio]() {
+        watcher->deleteLater();
+        if (!watcher->result() || !m_previewShown || m_iconSize != iconSize || m_devicePixelRatio != devicePixelRatio) {
+            return;
+        }
+        const int index = m_model->index(item);
+        // A preview that came in meanwhile stays.
+        if (index < 0 || !m_model->data(index).value("iconPixmap").value<QPixmap>().isNull()) {
+            return;
+        }
+        const QIcon icon = QIcon::fromTheme(m_model->fileItem(index).iconName(), QIcon::fromTheme(QStringLiteral("folder")));
+        const QPixmap large = icon.pixmap(cacheSize(), m_devicePixelRatio);
+        if (large.isNull()) {
+            return;
+        }
+        SmallHash data;
+        data.insert("iconPixmap", transformPreviewImage(large.toImage()));
+        setModelData(index, data);
+    });
+    watcher->setFuture(QtConcurrent::run([path = item.localPath()]() {
+        QDirIterator it(path, QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
+        return it.hasNext();
+    }));
 }
 
 void KFileItemModelRolesUpdater::slotPreviewJobFinished()

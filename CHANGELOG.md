@@ -16,6 +16,12 @@ changes that come from Dolphin itself are not listed here. Versions follow
 - *View → General → Open newly created folders* (off by default): after *Create New → Folder*,
   the view goes into the new folder instead of selecting it (#30).
 
+### Display
+
+- With previews on and small icons (16 and 22 px), a local folder that has no preview but is not
+  empty is shown with the filled folder icon, like the folders with previews next to it; only
+  empty folders keep the outline (#33).
+
 ## 1.0.0-beta.1 (2026-12-08)
 
 The first beta of 1.0. From 1.0 on, settings and action names stay stable (renames only with

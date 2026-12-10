@@ -302,6 +302,16 @@ private:
     QPixmap transformPreviewImage(const QImage &image);
 
     /**
+     * Whale (#33): at small icon sizes (up to 22 px) the theme's folder icon is an outline, while
+     * a folder preview is the large, filled folder icon scaled down. Next to those, the outline of a
+     * folder without a preview reads as "empty". Once the preview of the local folder @p item
+     * failed, this checks in a worker thread whether the folder has any entry (hidden ones count),
+     * and if so shows the item's own icon drawn large and scaled down, as the folder previews are.
+     * Empty folders keep the outline. Only while folder previews are enabled.
+     */
+    void showFilledIconIfFolderNotEmpty(const KFileItem &item);
+
+    /**
      * Starts a PreviewJob for loading the next hover sequence image.
      */
     void loadNextHoverSequencePreview();
