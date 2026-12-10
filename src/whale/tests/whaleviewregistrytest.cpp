@@ -228,9 +228,10 @@ void ignoreWrongApiWarning()
 {
     QTest::ignoreMessage(
         QtWarningMsg,
-        QRegularExpression(QStringLiteral("^Ignoring view plugin .*whale_test_wrongapi.* view API version %1, but this Orcinus provides version %2")
-                               .arg(WHALE_VIEW_API_VERSION + 1)
-                               .arg(WHALE_VIEW_API_VERSION)));
+        QRegularExpression(QStringLiteral("^Ignoring view plugin .*whale_test_wrongapi.* plugin API version %1\\.%2, but this Orcinus provides version %1\\.%3")
+                               .arg(ORCINUS_PLUGIN_API_VERSION_MAJOR)
+                               .arg(ORCINUS_PLUGIN_API_VERSION_MINOR + 1)
+                               .arg(ORCINUS_PLUGIN_API_VERSION_MINOR)));
 }
 }
 
@@ -246,6 +247,8 @@ private Q_SLOTS:
     void testWrongApiVersionIsRejectedWithoutLoading();
     void testIsCompatible_data();
     void testIsCompatible();
+    void testApiVersionRule_data();
+    void testApiVersionRule();
     void testUnknownPlugin();
     void testInstantiation();
     void testCreateViewAndWidget();
@@ -269,7 +272,7 @@ void WhaleViewRegistryTest::testDiscovery()
     const KPluginMetaData hello = registry.pluginMetaData(helloId);
     QVERIFY(hello.isValid());
     QCOMPARE(hello.name(), QStringLiteral("Hello"));
-    QCOMPARE(hello.rawData().value(QLatin1String(WHALE_VIEW_API_VERSION_KEY)).toInt(), WHALE_VIEW_API_VERSION);
+    QCOMPARE(hello.rawData().value(QLatin1String(ORCINUS_PLUGIN_API_VERSION_KEY)).toString(), QStringLiteral(ORCINUS_PLUGIN_API_VERSION_STRING));
     QVERIFY(hello.fileName().contains(QLatin1String("orcinus/views/")));
 }
 
@@ -313,18 +316,54 @@ void WhaleViewRegistryTest::testIsCompatible_data()
     QTest::addColumn<QString>("reason");
 
     const QJsonObject kplugin{{QStringLiteral("Id"), QStringLiteral("whale_test")}};
-    const QString key = QStringLiteral(WHALE_VIEW_API_VERSION_KEY);
+    const QString key = QStringLiteral(ORCINUS_PLUGIN_API_VERSION_KEY);
+    const QString own = QStringLiteral(ORCINUS_PLUGIN_API_VERSION_STRING);
+    const QString newer = QStringLiteral("%1.%2").arg(ORCINUS_PLUGIN_API_VERSION_MAJOR).arg(ORCINUS_PLUGIN_API_VERSION_MINOR + 1);
 
-    QTest::newRow("matching version") << QJsonObject{{QStringLiteral("KPlugin"), kplugin}, {key, WHALE_VIEW_API_VERSION}} << true << QString();
-    QTest::newRow("older version") << QJsonObject{{QStringLiteral("KPlugin"), kplugin}, {key, WHALE_VIEW_API_VERSION - 1}} << false
-                                   << QStringLiteral("built for view API version %1").arg(WHALE_VIEW_API_VERSION - 1);
-    QTest::newRow("newer version") << QJsonObject{{QStringLiteral("KPlugin"), kplugin}, {key, WHALE_VIEW_API_VERSION + 1}} << false
-                                   << QStringLiteral("built for view API version %1").arg(WHALE_VIEW_API_VERSION + 1);
+    QTest::newRow("matching version") << QJsonObject{{QStringLiteral("KPlugin"), kplugin}, {key, own}} << true << QString();
+    QTest::newRow("newer version") << QJsonObject{{QStringLiteral("KPlugin"), kplugin}, {key, newer}} << false
+                                   << QStringLiteral("built for plugin API version %1").arg(newer);
     QTest::newRow("missing version") << QJsonObject{{QStringLiteral("KPlugin"), kplugin}} << false << QStringLiteral("has no \"%1\" entry").arg(key);
-    QTest::newRow("version as string") << QJsonObject{{QStringLiteral("KPlugin"), kplugin}, {key, QString::number(WHALE_VIEW_API_VERSION)}} << false
-                                       << QStringLiteral("is not an integer");
-    QTest::newRow("fractional version") << QJsonObject{{QStringLiteral("KPlugin"), kplugin}, {key, WHALE_VIEW_API_VERSION + 0.5}} << false
-                                        << QStringLiteral("is not an integer");
+    QTest::newRow("version as number") << QJsonObject{{QStringLiteral("KPlugin"), kplugin}, {key, 0.1}} << false << QStringLiteral("is not a string");
+    QTest::newRow("old key of API 10") << QJsonObject{{QStringLiteral("KPlugin"), kplugin}, {QStringLiteral("X-Orcinus-ViewApiVersion"), 10}} << false
+                                       << QStringLiteral("has no \"%1\" entry").arg(key);
+}
+
+void WhaleViewRegistryTest::testApiVersionRule_data()
+{
+    QTest::addColumn<QString>("pluginVersion");
+    QTest::addColumn<int>("hostMajor");
+    QTest::addColumn<int>("hostMinor");
+    QTest::addColumn<bool>("compatible");
+
+    // Preview (0.N): only the exact version.
+    QTest::newRow("preview, same") << QStringLiteral("0.3") << 0 << 3 << true;
+    QTest::newRow("preview, older minor") << QStringLiteral("0.2") << 0 << 3 << false;
+    QTest::newRow("preview, newer minor") << QStringLiteral("0.4") << 0 << 3 << false;
+    QTest::newRow("preview host, stable plugin") << QStringLiteral("1.0") << 0 << 3 << false;
+    // Stable: same major version, minor not newer.
+    QTest::newRow("stable, same") << QStringLiteral("1.2") << 1 << 2 << true;
+    QTest::newRow("stable, older minor") << QStringLiteral("1.0") << 1 << 2 << true;
+    QTest::newRow("stable, newer minor") << QStringLiteral("1.3") << 1 << 2 << false;
+    QTest::newRow("stable, other major") << QStringLiteral("2.0") << 1 << 2 << false;
+    QTest::newRow("stable host, preview plugin") << QStringLiteral("0.9") << 1 << 2 << false;
+    // Malformed.
+    QTest::newRow("no minor") << QStringLiteral("1") << 1 << 0 << false;
+    QTest::newRow("patch level") << QStringLiteral("1.0.0") << 1 << 0 << false;
+    QTest::newRow("text") << QStringLiteral("one.zero") << 1 << 0 << false;
+    QTest::newRow("empty") << QString() << 1 << 0 << false;
+}
+
+void WhaleViewRegistryTest::testApiVersionRule()
+{
+    QFETCH(QString, pluginVersion);
+    QFETCH(int, hostMajor);
+    QFETCH(int, hostMinor);
+    QFETCH(bool, compatible);
+
+    QString reason;
+    QCOMPARE(WhaleViewRegistry::isApiVersionCompatible(pluginVersion, hostMajor, hostMinor, &reason), compatible);
+    QCOMPARE(reason.isEmpty(), compatible);
 }
 
 void WhaleViewRegistryTest::testIsCompatible()

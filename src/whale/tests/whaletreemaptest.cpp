@@ -265,7 +265,7 @@ void WhaleTreemapTest::testDiscovery()
     QCOMPARE(metaData.name(), QStringLiteral("Cushion Treemap"));
     QVERIFY(!metaData.description().isEmpty());
     QCOMPARE(metaData.iconName(), QStringLiteral("folder-chart"));
-    QCOMPARE(metaData.rawData().value(QLatin1String(WHALE_VIEW_API_VERSION_KEY)).toInt(), WHALE_VIEW_API_VERSION);
+    QCOMPARE(metaData.rawData().value(QLatin1String(ORCINUS_PLUGIN_API_VERSION_KEY)).toString(), QStringLiteral(ORCINUS_PLUGIN_API_VERSION_STRING));
     QCOMPARE(metaData.value(QStringLiteral("X-Orcinus-RequiresLocal"), false), true);
     QCOMPARE(metaData.value(QStringLiteral("X-Orcinus-Capabilities"), QStringList()),
              QStringList({QStringLiteral("Selection"), QStringLiteral("RecursiveContent"), QStringLiteral("KeyboardNavigation")}));

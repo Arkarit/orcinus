@@ -49,6 +49,15 @@ public:
     static bool isCompatible(const KPluginMetaData &metaData, QString *reason = nullptr);
 
     /**
+     * @return True if a plugin built for the API version @p pluginVersion ("major.minor") can be
+     *         loaded by a host with the API version @p hostMajor.@p hostMinor: in the preview
+     *         (major 0) only the exact version, later the same major version and a minor version
+     *         that is not newer.
+     * @param reason Receives a human-readable explanation if not.
+     */
+    static bool isApiVersionCompatible(const QString &pluginVersion, int hostMajor, int hostMinor, QString *reason = nullptr);
+
+    /**
      * @return The metadata of all compatible plugins. The plugin namespace is
      *         searched on the first call; no plugin library is loaded.
      */

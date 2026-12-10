@@ -26,8 +26,8 @@ class ViewPluginPrivate;
  *
  * A plugin is a KCoreAddons plugin in the namespace "orcinus/views", declared with
  * K_PLUGIN_CLASS_WITH_JSON. Its JSON metadata must contain the integer key
- * "X-Orcinus-ViewApiVersion" (WHALE_VIEW_API_VERSION_KEY) with the value of
- * WHALE_VIEW_API_VERSION the plugin was built against.
+ * "X-Orcinus-PluginApi" (ORCINUS_PLUGIN_API_VERSION_KEY) with the version
+ * ORCINUS_PLUGIN_API_VERSION_STRING ("major.minor") the plugin was built against.
  *
  * Whale creates at most one instance of each plugin and never unloads it.
  * The instance creates one View per view area.

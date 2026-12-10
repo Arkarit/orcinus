@@ -8,16 +8,19 @@
 #define ORCINUS_VERSION_H
 
 /**
- * Version of the Orcinus plugin API (headers and ABI of liborcinusplugins).
+ * Version of the Orcinus plugin API (headers and ABI of liborcinusplugins), major.minor.
  *
- * The API is not stable yet: a plugin is only accepted if the version in its metadata
- * matches this value exactly. There is no backward compatibility between versions.
+ * While the major version is 0, the API is a preview: it may change with any Orcinus release,
+ * and a plugin is only accepted if the version in its metadata is exactly this one. From 1.0 on,
+ * a plugin is accepted if the major versions are equal and its minor version is not newer.
  */
-#define WHALE_VIEW_API_VERSION @WHALE_VIEW_API_VERSION@
+#define ORCINUS_PLUGIN_API_VERSION_MAJOR @ORCINUS_PLUGIN_API_VERSION_MAJOR@
+#define ORCINUS_PLUGIN_API_VERSION_MINOR @ORCINUS_PLUGIN_API_VERSION_MINOR@
+#define ORCINUS_PLUGIN_API_VERSION_STRING "@ORCINUS_PLUGIN_API_VERSION@"
 
 /**
- * Key of the integer API version in the JSON metadata of a view plugin.
+ * Key of the API version ("major.minor", a string) in the JSON metadata of a plugin.
  */
-#define WHALE_VIEW_API_VERSION_KEY "X-Orcinus-ViewApiVersion"
+#define ORCINUS_PLUGIN_API_VERSION_KEY "X-Orcinus-PluginApi"
 
 #endif

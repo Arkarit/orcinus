@@ -6,5 +6,5 @@
         "Name": "Hello",
         "Version": "0.1"
     },
-    "X-Orcinus-ViewApiVersion": @WHALE_VIEW_API_VERSION@
+    "X-Orcinus-PluginApi": "@ORCINUS_PLUGIN_API_VERSION@"
 }

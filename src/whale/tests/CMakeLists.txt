@@ -16,7 +16,10 @@ add_compile_definitions(WHALE_TEST_VIEW_PLUGIN_DIR="${WHALE_TEST_VIEW_PLUGIN_DIR
 
 # A view plugin whose metadata claims a wrong API version. It lives in its own
 # plugin directory so that it never shows up when Whale runs from the build tree.
-math(EXPR WHALE_VIEW_API_WRONG_VERSION "${WHALE_VIEW_API_VERSION} + 1")
+string(REGEX REPLACE "^([0-9]+)\\.([0-9]+)$" "\\1" wrong_major "${ORCINUS_PLUGIN_API_VERSION}")
+string(REGEX REPLACE "^([0-9]+)\\.([0-9]+)$" "\\2" wrong_minor "${ORCINUS_PLUGIN_API_VERSION}")
+math(EXPR wrong_minor "${wrong_minor} + 1")
+set(ORCINUS_PLUGIN_API_WRONG_VERSION "${wrong_major}.${wrong_minor}")
 configure_file(whale_test_wrongapi.json.in ${CMAKE_CURRENT_BINARY_DIR}/whale_test_wrongapi.json @ONLY)
 set_source_files_properties(whaletestwrongapiplugin.cpp PROPERTIES OBJECT_DEPENDS ${CMAKE_CURRENT_BINARY_DIR}/whale_test_wrongapi.json)
 # A plain module instead of kcoreaddons_add_plugin, because that would install it.

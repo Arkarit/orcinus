@@ -5,12 +5,17 @@
 # The Orcinus plugin API, liborcinusplugins (#35, plan .privatedoc/plugin-api-plan.md).
 #
 # Not stable yet: plugins must define ORCINUS_PLUGIN_API_UNSTABLE, and the host accepts only the
-# exact API version they were built against. Headers and the CMake package are installed only with
+# exact API version they were built against (version 0.N). Headers and the CMake package are installed only with
 # WHALE_INSTALL_PLUGIN_SDK, for plugins developed outside this tree (e.g. orcinus-git).
 
-# Exact version of the plugin API. Plugins must be built against the same value.
-set(WHALE_VIEW_API_VERSION 10)
-set(WHALE_VIEW_API_VERSION ${WHALE_VIEW_API_VERSION} PARENT_SCOPE)
+# Version of the plugin API, major.minor (D6). While the major version is 0 (preview, D7), the API
+# may change with any release and plugins must be built against exactly this version; every
+# change raises the minor version. From 1.0 on, a plugin loads if the major versions are equal
+# and its minor version is not newer than this one.
+set(ORCINUS_PLUGIN_API_VERSION_MAJOR 0)
+set(ORCINUS_PLUGIN_API_VERSION_MINOR 1)
+set(ORCINUS_PLUGIN_API_VERSION "${ORCINUS_PLUGIN_API_VERSION_MAJOR}.${ORCINUS_PLUGIN_API_VERSION_MINOR}")
+set(ORCINUS_PLUGIN_API_VERSION ${ORCINUS_PLUGIN_API_VERSION} PARENT_SCOPE)
 
 add_library(orcinusplugins SHARED)
 add_library(Orcinus::Plugins ALIAS orcinusplugins)
@@ -56,8 +61,8 @@ target_link_libraries(orcinusplugins PUBLIC
 set_target_properties(orcinusplugins PROPERTIES
     OUTPUT_NAME ${WHALE_COMPONENT}plugins
     EXPORT_NAME Plugins
-    VERSION ${WHALE_VIEW_API_VERSION}.0.0
-    SOVERSION ${WHALE_VIEW_API_VERSION}
+    VERSION ${ORCINUS_PLUGIN_API_VERSION}.0
+    SOVERSION ${ORCINUS_PLUGIN_API_VERSION_MAJOR}
 )
 
 ecm_generate_headers(OrcinusPlugins_CamelCase_HEADERS
@@ -97,10 +102,15 @@ if(WHALE_INSTALL_PLUGIN_SDK)
         ${CMAKE_CURRENT_BINARY_DIR}/OrcinusPluginsConfig.cmake
         INSTALL_DESTINATION ${ORCINUS_PLUGINS_CMAKE_DIR}
     )
-    # Unstable: only the exact version fits.
+    # In the preview only the exact version fits, later the same major version.
+    if(ORCINUS_PLUGIN_API_VERSION_MAJOR EQUAL 0)
+        set(compatibility ExactVersion)
+    else()
+        set(compatibility SameMajorVersion)
+    endif()
     write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/OrcinusPluginsConfigVersion.cmake
-        VERSION ${WHALE_VIEW_API_VERSION}
-        COMPATIBILITY ExactVersion
+        VERSION ${ORCINUS_PLUGIN_API_VERSION}
+        COMPATIBILITY ${compatibility}
     )
     install(FILES
         ${CMAKE_CURRENT_BINARY_DIR}/OrcinusPluginsConfig.cmake
