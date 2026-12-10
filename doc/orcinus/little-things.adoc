@@ -80,6 +80,16 @@ _Interface → Folders & Tabs → Always follow symbolic links to their target_ 
 
 _View → General → Open newly created folders_ (off by default): after _Create New → Folder_, Orcinus takes you right into the new folder instead of just selecting it. Handy if you create folders to fill them straight away. _Move to New Folder…_ is not affected.
 
+=== Copies without the "File Already Exists" dialog
+
+Want a quick backup copy right next to a file? Copy and paste it into the same folder and Dolphin asks what to do with the "existing" file. With _View → General → Rename copies in their own folder automatically_ (off by default), Orcinus names the copy itself, from a template of your choice:
+
+* `+#+` is a counter, `+####+` a counter with leading zeros: `+_####+` gives `+photo_0001.jpg+`. The default, a space followed by `+(#)+`, gives `+photo (1).jpg+`.
+* Without `+#+` the template is used as it is, e.g. `+.bak+` after the whole name gives `+notes.txt.bak+`; if that's taken, a space and `+(2)+` follow.
+* _Duplicate_ (_Ctrl+D_) uses the same template while the option is on.
+
+Copies from other folders, and cut files, still get the usual dialog.
+
 [#little-exec-bit]
 === USB sticks without the Christmas tree effect
 

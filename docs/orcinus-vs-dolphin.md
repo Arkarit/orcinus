@@ -431,6 +431,24 @@ Folder*, the view goes into the new folder instead of selecting it. This applies
 which the new one was created. In linked views the other view follows, as for any other
 change of folder.
 
+### 10.5 Renaming copies in their own folder automatically
+
+*View → General → Pasting: Rename copies in their own folder automatically* (off by default).
+Pasting copied items into the folder they come from opens KIO's "File Already Exists" dialog in
+Dolphin. With the option, these copies get a new name from the *Name template* right away; items
+from other folders are pasted as usual, and cut items are not affected.
+
+- A run of `#` is a counter, padded with zeros to its length; the first free number from 1 on
+  is taken: ` (#)` (the default) gives `photo (1).jpg`, `_####` gives `photo_0001.jpg`.
+- Without `#`, the template is used as it is, and ` (2)`, ` (3)`, … follow when that name is
+  taken.
+- *Position*: before the extension (`photo_01.jpg`, `archive_01.tar.gz`) or after the whole
+  name (`photo.jpg.bak01`). Folders have no extension.
+- *Duplicate* (*Ctrl+D*) uses the same template while the option is on (Dolphin: `photo
+  copy.jpg`), for local items.
+
+The settings page shows an example name. Pasting in the Folders panel is not affected.
+
 ## 11. Defaults for new users
 
 A new user (no Orcinus settings yet) starts with these differences from Dolphin's defaults:

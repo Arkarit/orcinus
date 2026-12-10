@@ -33,6 +33,10 @@
 
 using CommandType = KIO::FileUndoManager::CommandType;
 class QVBoxLayout;
+namespace KIO
+{
+class PasteJob;
+}
 class DolphinItemListView;
 class KFileItemModel;
 class KItemListContainer;
@@ -959,8 +963,21 @@ protected:
     /**
      * Helper method for DolphinView::paste() and DolphinView::pasteIntoFolder().
      * Pastes the clipboard data into the URL \a url.
+     *
+     * Whale (#31): with GeneralSettings::pasteRenameAutomatically(), copied local items whose
+     * folder is \a url are copied under a free name from the name template (CopyNameTemplate)
+     * instead of asking; the other items are pasted as usual.
      */
     void pasteToUrl(const QUrl &url);
+
+    /** Pastes the URLs or other data of @p mimeData into @p url. */
+    KIO::PasteJob *startPasteJob(const QMimeData *mimeData, const QUrl &url);
+
+    /** Dolphin's Duplicate: "<name> copy", then KIO's automatic renaming. */
+    void duplicateItemsWithCopySuffix(const KFileItemList &itemList);
+
+    /** Copies @p source to @p target, selecting the copy afterwards (Duplicate, #31). */
+    void copyItemAs(const QUrl &source, const QUrl &target);
 
     /** Updates the url without loading it, for a subclass that loads its own folders. */
     void updateUrl(const QUrl &url);
@@ -1374,6 +1391,7 @@ private:
     int m_defaultZoomLevel = -1;
 
     QList<QUrl> m_selectedUrls; // Used for making the view to remember selections after F5 and file operations
+    QSet<KJob *> m_selectionJobs; // Whale: jobs of one action whose items get selected together (#31)
 
     // Whale: showLinkedSelection()
     void applyLinkedSelection();

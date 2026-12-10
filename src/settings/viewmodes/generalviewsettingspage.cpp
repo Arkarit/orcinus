@@ -8,6 +8,7 @@
 #include "dolphin_generalsettings.h"
 #include "dolphindebug.h"
 #include "dolphinmainwindow.h"
+#include "views/copynametemplate.h"
 #include "views/viewproperties.h"
 
 #include <KActionCollection>
@@ -70,6 +71,28 @@ GeneralViewSettingsPage::GeneralViewSettingsPage(const QUrl &url, QWidget *paren
     topLayout->addRow(i18nc("@title:group", "Browsing: "), m_openArchivesAsFolder);
     topLayout->addRow(QString(), m_autoExpandFolders);
     topLayout->addRow(QString(), m_openCreatedFolders);
+
+    topLayout->addItem(new QSpacerItem(0, Dolphin::VERTICAL_SPACER_HEIGHT, QSizePolicy::Fixed, QSizePolicy::Fixed));
+
+    // Whale: copies into their own folder (#31)
+    m_pasteRenameAutomatically = new QCheckBox(i18nc("@option:check", "Rename copies in their own folder automatically"));
+    m_pasteRenameAutomatically->setToolTip(i18nc("@info:tooltip",
+                                                 "Pasting copied items into the folder they come from, and Duplicate, give the copies a new "
+                                                 "name from the template instead of asking."));
+    m_pasteRenameTemplate = new QLineEdit;
+    m_pasteRenameTemplate->setToolTip(xi18nc("@info:tooltip",
+                                             "<para>A run of <icode>#</icode> is a counter, padded with zeros to its length; the first free "
+                                             "number is taken.</para><para>Without <icode>#</icode>, a number is added only when the name is "
+                                             "taken.</para>"));
+    m_pasteRenamePosition = new QComboBox;
+    m_pasteRenamePosition->addItem(i18nc("@item:inlistbox where the name template goes", "Before the extension"));
+    m_pasteRenamePosition->addItem(i18nc("@item:inlistbox where the name template goes", "After the whole name"));
+    m_pasteRenameExample = new QLabel;
+    m_pasteRenameExample->setTextFormat(Qt::PlainText);
+    topLayout->addRow(i18nc("@title:group", "Pasting: "), m_pasteRenameAutomatically);
+    topLayout->addRow(i18nc("@label:textbox", "Name template:"), m_pasteRenameTemplate);
+    topLayout->addRow(i18nc("@label:listbox", "Position:"), m_pasteRenamePosition);
+    topLayout->addRow(QString(), m_pasteRenameExample);
 
     topLayout->addItem(new QSpacerItem(0, Dolphin::VERTICAL_SPACER_HEIGHT, QSizePolicy::Fixed, QSizePolicy::Fixed));
 
@@ -204,6 +227,12 @@ GeneralViewSettingsPage::GeneralViewSettingsPage(const QUrl &url, QWidget *paren
     connect(m_openArchivesAsFolder, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
     connect(m_autoExpandFolders, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
     connect(m_openCreatedFolders, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
+    connect(m_pasteRenameAutomatically, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
+    connect(m_pasteRenameAutomatically, &QCheckBox::toggled, this, &GeneralViewSettingsPage::updatePasteRenameExample);
+    connect(m_pasteRenameTemplate, &QLineEdit::textChanged, this, &GeneralViewSettingsPage::changed);
+    connect(m_pasteRenameTemplate, &QLineEdit::textChanged, this, &GeneralViewSettingsPage::updatePasteRenameExample);
+    connect(m_pasteRenamePosition, &QComboBox::currentIndexChanged, this, &GeneralViewSettingsPage::changed);
+    connect(m_pasteRenamePosition, &QComboBox::currentIndexChanged, this, &GeneralViewSettingsPage::updatePasteRenameExample);
 #if HAVE_BALOO
     connect(m_showToolTips, &QCheckBox::toggled, this, &GeneralViewSettingsPage::changed);
 #endif
@@ -234,6 +263,10 @@ void GeneralViewSettingsPage::applySettings()
     settings->setDynamicView(m_dynamicView->isChecked());
     settings->setAutoExpandFolders(m_autoExpandFolders->isChecked());
     settings->setOpenCreatedFolders(m_openCreatedFolders->isChecked());
+    settings->setPasteRenameAutomatically(m_pasteRenameAutomatically->isChecked());
+    settings->setPasteRenameTemplate(m_pasteRenameTemplate->text());
+    settings->setPasteRenamePosition(m_pasteRenamePosition->currentIndex() == 1 ? GeneralSettings::EnumPasteRenamePosition::AfterName
+                                                                                : GeneralSettings::EnumPasteRenamePosition::BeforeExtension);
     settings->setBrowseThroughArchives(m_openArchivesAsFolder->isChecked());
     settings->setDoubleClickViewCustomAction(m_doubleClickViewCustomAction->text());
     settings->setDoubleClickViewAction(m_doubleClickViewComboBox->currentData().toString());
@@ -268,6 +301,10 @@ void GeneralViewSettingsPage::loadSettings()
     m_openArchivesAsFolder->setChecked(GeneralSettings::browseThroughArchives());
     m_autoExpandFolders->setChecked(GeneralSettings::autoExpandFolders());
     m_openCreatedFolders->setChecked(GeneralSettings::openCreatedFolders());
+    m_pasteRenameAutomatically->setChecked(GeneralSettings::pasteRenameAutomatically());
+    m_pasteRenameTemplate->setText(GeneralSettings::pasteRenameTemplate());
+    m_pasteRenamePosition->setCurrentIndex(GeneralSettings::pasteRenamePosition() == GeneralSettings::EnumPasteRenamePosition::AfterName ? 1 : 0);
+    updatePasteRenameExample();
 #if HAVE_BALOO
     m_showToolTips->setChecked(GeneralSettings::showToolTips());
 #endif
@@ -282,6 +319,27 @@ void GeneralViewSettingsPage::loadSettings()
     m_doubleClickViewComboBox->setCurrentIndex((index == -1) ? 0 : index);
     m_doubleClickViewCustomAction->setText(GeneralSettings::doubleClickViewCustomAction());
     updateCustomActionVisibility(m_doubleClickViewComboBox->currentIndex());
+}
+
+void GeneralViewSettingsPage::updatePasteRenameExample()
+{
+    const bool enabled = m_pasteRenameAutomatically->isChecked();
+    m_pasteRenameTemplate->setEnabled(enabled);
+    m_pasteRenamePosition->setEnabled(enabled);
+    m_pasteRenameExample->setEnabled(enabled);
+
+    const QString nameTemplate = m_pasteRenameTemplate->text();
+    const QString error = CopyNameTemplate::validationError(nameTemplate);
+    if (!error.isEmpty()) {
+        m_pasteRenameExample->setText(error);
+        return;
+    }
+    const auto position = m_pasteRenamePosition->currentIndex() == 1 ? CopyNameTemplate::Position::AfterName : CopyNameTemplate::Position::BeforeExtension;
+    const QString fileName = i18nc("@info example file name for the name template; keep the extension", "photo.jpg");
+    const QString copyName = CopyNameTemplate(nameTemplate, position).freeName(fileName, false, [](const QString &) {
+        return false;
+    });
+    m_pasteRenameExample->setText(i18nc("@info %1 is a file name, %2 the name of its copy", "Example: %1 → %2", fileName, copyName));
 }
 
 void GeneralViewSettingsPage::updateCustomActionVisibility(int doubleClickViewComboBoxCurrentIndex)

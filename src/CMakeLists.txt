@@ -126,6 +126,7 @@ target_sources(dolphinprivate PRIVATE
     views/dolphinviewactionhandler.cpp
     views/draganddrophelper.cpp
     views/syntheticexecutablebits.cpp
+    views/copynametemplate.cpp
     views/expansiontintsettings.cpp
     views/filenamehighlighter.cpp
     views/filenamehighlightingsettings.cpp
@@ -187,6 +188,7 @@ target_sources(dolphinprivate PRIVATE
     views/dolphinviewactionhandler.h
     views/draganddrophelper.h
     views/syntheticexecutablebits.h
+    views/copynametemplate.h
     views/expansiontintsettings.h
     views/filenamehighlighter.h
     views/filenamehighlightingsettings.h

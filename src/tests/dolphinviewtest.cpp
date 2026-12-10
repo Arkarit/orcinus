@@ -18,9 +18,13 @@
 
 #include <KIconLoader>
 
+#include <KUrlMimeData>
 #include <QApplication>
+#include <QClipboard>
 #include <QContextMenuEvent>
 #include <QDir>
+#include <QMimeData>
+#include <QRegularExpression>
 #include <QScopeGuard>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -55,6 +59,8 @@ private Q_SLOTS:
     void scrollBarReachesTheEdgeOfTheView();
     void aRefreshedFolderStaysWritable();
     void aNewFolderIsWritableOnceListed();
+    void copiesPastedIntoTheirOwnFolderGetANewName();
+    void duplicateUsesTheNameTemplate();
 
 private:
     void requestBackgroundContextMenu();
@@ -486,6 +492,70 @@ void DolphinViewTest::aNewFolderIsWritableOnceListed()
     QCOMPARE(writeStateSpy.at(0).at(0).toBool(), false);
     QCOMPARE(writeStateSpy.at(1).at(0).toBool(), true);
     QVERIFY(m_view->isFolderWritable());
+}
+
+namespace
+{
+/// Whale: turns automatic renaming of copies on with @p nameTemplate until the guard is gone.
+auto pasteRenameSetting(const QString &nameTemplate)
+{
+    GeneralSettings::setPasteRenameAutomatically(true);
+    GeneralSettings::setPasteRenameTemplate(nameTemplate);
+    GeneralSettings::setPasteRenamePosition(GeneralSettings::EnumPasteRenamePosition::BeforeExtension);
+    // Tests share their settings file.
+    return qScopeGuard([] {
+        GeneralSettings::self()->setDefaults();
+        GeneralSettings::self()->save();
+    });
+}
+}
+
+/**
+ * Whale (#31): with automatic renaming on, copies pasted into the folder they come from get the
+ * first free name from the template without the conflict dialog; items from other folders are
+ * pasted as usual. The copies are selected.
+ */
+void DolphinViewTest::copiesPastedIntoTheirOwnFolderGetANewName()
+{
+    const auto restore = pasteRenameSetting(QStringLiteral("_##"));
+    m_testDir->createFile(QStringLiteral("a_01.txt"));
+    TestDir otherDir;
+    otherDir.createFile(QStringLiteral("other.txt"));
+    QTRY_COMPARE(m_view->itemsCount(), 3);
+
+    auto *mimeData = new QMimeData;
+    KUrlMimeData::setUrls({QUrl::fromLocalFile(m_testDir->path() + QStringLiteral("/a.txt")),
+                           QUrl::fromLocalFile(m_testDir->path() + QStringLiteral("/b.txt")),
+                           QUrl::fromLocalFile(otherDir.path() + QStringLiteral("/other.txt"))},
+                          {},
+                          mimeData);
+    QApplication::clipboard()->setMimeData(mimeData);
+    auto clearClipboard = qScopeGuard([] {
+        QApplication::clipboard()->clear();
+    });
+
+    m_view->paste();
+
+    QTRY_COMPARE(m_view->itemsCount(), 6);
+    QVERIFY(QFile::exists(m_testDir->path() + QStringLiteral("/a_02.txt")));
+    QVERIFY(QFile::exists(m_testDir->path() + QStringLiteral("/b_01.txt")));
+    QVERIFY(QFile::exists(m_testDir->path() + QStringLiteral("/other.txt")));
+    QTRY_COMPARE(m_view->selectedItemsCount(), 3);
+}
+
+/**
+ * Whale (#31): with automatic renaming on, Duplicate names the copy from the template too.
+ */
+void DolphinViewTest::duplicateUsesTheNameTemplate()
+{
+    const auto restore = pasteRenameSetting(QStringLiteral(" (#)"));
+    m_view->selectItems(QRegularExpression(QStringLiteral("^a\\.txt$")), true);
+    QCOMPARE(m_view->selectedItemsCount(), 1);
+
+    m_view->duplicateSelectedItems();
+
+    QTRY_VERIFY(QFile::exists(m_testDir->path() + QStringLiteral("/a (1).txt")));
+    QTRY_COMPARE(m_view->itemsCount(), 3);
 }
 
 QTEST_MAIN(DolphinViewTest)

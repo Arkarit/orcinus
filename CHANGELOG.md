@@ -15,6 +15,10 @@ changes that come from Dolphin itself are not listed here. Versions follow
 
 - *View → General → Open newly created folders* (off by default): after *Create New → Folder*,
   the view goes into the new folder instead of selecting it (#30).
+- *View → General → Pasting: Rename copies in their own folder automatically* (off by default):
+  copies pasted into the folder they come from, and *Duplicate*, get the first free name from a
+  name template (default ` (#)`, e.g. `_####` or `.bak##`; before the extension or after the
+  whole name) instead of the "File Already Exists" dialog (#31).
 
 ### Display
 

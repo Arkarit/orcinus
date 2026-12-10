@@ -20,6 +20,9 @@ add_library(testdir STATIC testdir.cpp)
 target_link_libraries(testdir PUBLIC Qt6::Core)
 target_compile_definitions(testdir PRIVATE QT_FORCE_ASSERTS)
 
+# CopyNameTemplateTest (Whale: #31)
+ecm_add_test(copynametemplatetest.cpp LINK_LIBRARIES dolphinprivate Qt6::Test testdir)
+
 # KItemSetTest
 ecm_add_test(kitemsettest.cpp LINK_LIBRARIES dolphinprivate Qt6::Test)
 

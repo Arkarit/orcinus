@@ -153,6 +153,22 @@
             <label>Open a folder created with Create New in the view that created it</label>
             <default>false</default>
         </entry>
+        <entry name="PasteRenameAutomatically" type="Bool">
+            <label>Paste copies into their own folder under a new name made from the name template, without asking</label>
+            <default>false</default>
+        </entry>
+        <entry name="PasteRenameTemplate" type="String">
+            <label>Name template for copies in their own folder; a run of # is a counter</label>
+            <default> (#)</default>
+        </entry>
+        <entry name="PasteRenamePosition" type="Enum">
+            <label>Where the name template goes</label>
+            <choices>
+                <choice name="BeforeExtension" />
+                <choice name="AfterName" />
+            </choices>
+            <default>BeforeExtension</default>
+        </entry>
         <entry name="ShowStatusBar" type="Enum">
             <choices>
                 <choice name="Small" />

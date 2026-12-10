@@ -7,6 +7,7 @@
 
 #include "dolphinview.h"
 
+#include "copynametemplate.h"
 #include "dolphin_compactmodesettings.h" // Whale: CX1
 #include "dolphin_detailsmodesettings.h"
 #include "dolphin_generalsettings.h"
@@ -1360,11 +1361,37 @@ void DolphinView::duplicateItems(const KFileItemList &itemList)
         return;
     }
 
-    const QMimeDatabase db;
-
     m_clearSelectionBeforeSelectingNewItems = true;
     m_markFirstNewlySelectedItemAsCurrent = true;
     m_selectJobCreatedItems = true;
+
+    // Whale (#31): with automatic renaming, local items get a free name from the name template;
+    // remote ones keep Dolphin's "copy" name.
+    const CopyNameTemplate nameTemplate = CopyNameTemplate::fromSettings();
+    if (!GeneralSettings::pasteRenameAutomatically() || !nameTemplate.isValid()) {
+        duplicateItemsWithCopySuffix(itemList);
+        return;
+    }
+    QStringList reserved;
+    KFileItemList remoteItems;
+    for (const auto &item : itemList) {
+        if (!item.isLocalFile()) {
+            remoteItems.append(item);
+            continue;
+        }
+        const QString targetPath = nameTemplate.freeNameInFolder(item.localPath(), item.isDir(), reserved);
+        reserved.append(targetPath);
+        copyItemAs(item.url(), QUrl::fromLocalFile(targetPath));
+    }
+    duplicateItemsWithCopySuffix(remoteItems);
+}
+
+void DolphinView::duplicateItemsWithCopySuffix(const KFileItemList &itemList)
+{
+    if (itemList.isEmpty()) {
+        return;
+    }
+    const QMimeDatabase db;
 
     // Duplicate all selected items and append "copy" to the end of the file name
     // but before the filename extension, if present
@@ -1391,18 +1418,28 @@ void DolphinView::duplicateItems(const KFileItemList &itemList)
             duplicateURL.setPath(originalDirectoryPath + i18nc("<filename> copy", "%1 copy", originalFilenameWithoutExtension) + originalExtension);
         }
 
-        KIO::CopyJob *job = KIO::copyAs(originalURL, duplicateURL);
-        job->setAutoRename(true);
-        KJobWidgets::setWindow(job, this);
-
-        connect(job, &KIO::CopyJob::result, this, &DolphinView::slotJobResult);
-        connect(job, &KIO::CopyJob::copyingDone, this, &DolphinView::slotItemCreatedFromJob);
-        connect(job, &KIO::CopyJob::copyingLinkDone, this, &DolphinView::slotItemLinkCreatedFromJob);
-        connect(job, &KIO::CopyJob::warning, this, [this](KJob *job, const QString & /*warning*/) {
-            Q_EMIT errorMessage(job->errorString(), job->error());
-        });
-        KIO::FileUndoManager::self()->recordCopyJob(job);
+        copyItemAs(originalURL, duplicateURL);
     }
+}
+
+void DolphinView::copyItemAs(const QUrl &source, const QUrl &target)
+{
+    KIO::CopyJob *job = KIO::copyAs(source, target);
+    m_selectionJobs.insert(job);
+    connect(job, &QObject::destroyed, this, [this, job]() {
+        m_selectionJobs.remove(job); // also a job killed without a result
+    });
+    // A name that was free when it was chosen can be taken by the time the job gets there.
+    job->setAutoRename(true);
+    KJobWidgets::setWindow(job, this);
+
+    connect(job, &KIO::CopyJob::result, this, &DolphinView::slotJobResult);
+    connect(job, &KIO::CopyJob::copyingDone, this, &DolphinView::slotItemCreatedFromJob);
+    connect(job, &KIO::CopyJob::copyingLinkDone, this, &DolphinView::slotItemLinkCreatedFromJob);
+    connect(job, &KIO::CopyJob::warning, this, [this](KJob *job, const QString & /*warning*/) {
+        Q_EMIT errorMessage(job->errorString(), job->error());
+    });
+    KIO::FileUndoManager::self()->recordCopyJob(job);
 }
 
 void DolphinView::stopLoading()
@@ -2066,6 +2103,10 @@ void DolphinView::slotJobResult(KJob *job)
 {
     if (job->error() && job->error() != KIO::ERR_USER_CANCELED) {
         Q_EMIT errorMessage(job->errorString(), job->error());
+    }
+    // Whale (#31): one action that started several jobs selects their items once all are done.
+    if (m_selectionJobs.remove(job) && !m_selectionJobs.isEmpty()) {
+        return;
     }
     if (!m_selectJobCreatedItems) {
         m_selectedUrls.clear();
@@ -3238,7 +3279,48 @@ void DolphinView::applyDynamicView()
 
 void DolphinView::pasteToUrl(const QUrl &url)
 {
-    KIO::PasteJob *job = KIO::paste(QApplication::clipboard()->mimeData(), url);
+    const QMimeData *mimeData = QApplication::clipboard()->mimeData();
+    // Whale (#31): copies into their own folder get a new name without asking.
+    if (GeneralSettings::pasteRenameAutomatically() && url.isLocalFile() && mimeData && !KIO::isClipboardDataCut(mimeData)) {
+        const CopyNameTemplate nameTemplate = CopyNameTemplate::fromSettings();
+        const QList<QUrl> urls = KUrlMimeData::urlsFromMimeData(mimeData, KUrlMimeData::PreferLocalUrls);
+        const QString targetPath = QDir(url.toLocalFile()).canonicalPath();
+        QList<QUrl> sameFolder;
+        QList<QUrl> others;
+        for (const QUrl &source : urls) {
+            const bool inTarget = source.isLocalFile() && QFileInfo(source.toLocalFile()).dir().canonicalPath() == targetPath;
+            (inTarget ? sameFolder : others).append(source);
+        }
+        if (nameTemplate.isValid() && !sameFolder.isEmpty() && !targetPath.isEmpty()) {
+            m_clearSelectionBeforeSelectingNewItems = true;
+            m_markFirstNewlySelectedItemAsCurrent = true;
+            m_selectJobCreatedItems = true;
+            QStringList reserved;
+            for (const QUrl &source : std::as_const(sameFolder)) {
+                const QFileInfo info(source.toLocalFile());
+                const QString copyPath = nameTemplate.freeNameInFolder(info.absoluteFilePath(), info.isDir(), reserved);
+                reserved.append(copyPath);
+                copyItemAs(source, QUrl::fromLocalFile(copyPath));
+            }
+            if (!others.isEmpty()) {
+                // The job reads the data once it starts, so the data lives as long as the job.
+                auto *rest = new QMimeData;
+                KUrlMimeData::setUrls(others, {}, rest);
+                rest->setParent(startPasteJob(rest, url));
+            }
+            return;
+        }
+    }
+    startPasteJob(mimeData, url);
+}
+
+KIO::PasteJob *DolphinView::startPasteJob(const QMimeData *mimeData, const QUrl &url)
+{
+    KIO::PasteJob *job = KIO::paste(mimeData, url);
+    m_selectionJobs.insert(job);
+    connect(job, &QObject::destroyed, this, [this, job]() {
+        m_selectionJobs.remove(job); // also a job killed without a result
+    });
     KJobWidgets::setWindow(job, this);
     connect(job, &KIO::PasteJob::copyJobStarted, job, &SyntheticExecutableBits::cleanUpAfter);
     m_clearSelectionBeforeSelectingNewItems = true;
@@ -3258,6 +3340,7 @@ void DolphinView::pasteToUrl(const QUrl &url)
         });
     });
     connect(job, &KIO::PasteJob::result, this, &DolphinView::slotJobResult);
+    return job;
 }
 
 QList<QUrl> DolphinView::simplifiedSelectedUrls() const

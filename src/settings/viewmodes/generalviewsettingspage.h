@@ -38,6 +38,7 @@ public:
 private:
     void loadSettings();
     void updateCustomActionVisibility(int doubleClickViewComboBoxCurrentIndex);
+    void updatePasteRenameExample(); // Whale: #31
 
 private:
     QUrl m_url;
@@ -51,6 +52,11 @@ private:
     QCheckBox *m_openArchivesAsFolder = nullptr;
     QCheckBox *m_autoExpandFolders = nullptr;
     QCheckBox *m_openCreatedFolders = nullptr; // Whale: #30
+    // Whale: #31
+    QCheckBox *m_pasteRenameAutomatically = nullptr;
+    QLineEdit *m_pasteRenameTemplate = nullptr;
+    QComboBox *m_pasteRenamePosition = nullptr;
+    QLabel *m_pasteRenameExample = nullptr;
     QCheckBox *m_hideXtrashFiles = nullptr;
     QCheckBox *m_dynamicView = nullptr;
     QComboBox *m_doubleClickViewComboBox = nullptr;
