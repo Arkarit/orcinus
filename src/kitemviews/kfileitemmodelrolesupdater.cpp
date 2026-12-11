@@ -159,6 +159,7 @@ void KFileItemModelRolesUpdater::setIconSize(const QSize &size)
 {
     if (size != m_iconSize) {
         m_iconSize = size;
+        m_filledFolderIcons.clear(); // Whale (#33)
         if (m_state == Paused) {
             m_iconSizeChangedDuringPausing = true;
         } else if (m_previewShown) {
@@ -179,6 +180,7 @@ void KFileItemModelRolesUpdater::setDevicePixelRatio(qreal devicePixelRatio)
 {
     if (m_devicePixelRatio != devicePixelRatio) {
         m_devicePixelRatio = devicePixelRatio;
+        m_filledFolderIcons.clear(); // Whale (#33)
         if (m_state == Paused) {
             m_iconSizeChangedDuringPausing = true;
         } else if (m_previewShown) {
@@ -644,6 +646,7 @@ void KFileItemModelRolesUpdater::slotGotPreview(const KFileItem &item, const QIm
     }
 
     m_changedItems.remove(item);
+    m_folderIconChecks.remove(item.url()); // Whale (#33): the preview wins over a pending check
 
     const int index = m_model->index(item);
     if (index < 0) {
@@ -671,43 +674,73 @@ void KFileItemModelRolesUpdater::slotPreviewFailed(const KFileItem &item)
 
     const int index = m_model->index(item);
     if (index >= 0) {
-        SmallHash data;
-        data.insert("iconPixmap", QPixmap());
-
-        setModelData(index, data);
+        // Whale (#33): a folder that gets the filled icon keeps its current icon until the check
+        // is done. Clearing it first would show the outline for a moment, and folders are asked
+        // again whenever they change (e.g. their contents, or a version control state), which
+        // made them flicker.
+        const bool checkFolder = fillsFolderIconWithoutPreview(item);
+        if (!checkFolder) {
+            SmallHash data;
+            data.insert("iconPixmap", QPixmap());
+            setModelData(index, data);
+        }
 
         applyResolvedRoles(index, ResolveAll, item);
         m_finishedItems.insert(item);
-        showFilledIconIfFolderNotEmpty(item); // Whale: #33
+        if (checkFolder) {
+            showFilledIconIfFolderNotEmpty(item);
+        }
     }
+}
+
+bool KFileItemModelRolesUpdater::fillsFolderIconWithoutPreview(const KFileItem &item) const
+{
+    return item.isDir() && item.isLocalFile() && hasSmallIconSize() && m_enabledPlugins.contains(QLatin1String("directorythumbnail"));
 }
 
 void KFileItemModelRolesUpdater::showFilledIconIfFolderNotEmpty(const KFileItem &item)
 {
-    if (!item.isDir() || !item.isLocalFile() || !hasSmallIconSize() || !m_enabledPlugins.contains(QLatin1String("directorythumbnail"))) {
-        return;
-    }
-
     const QSize iconSize = m_iconSize;
     const qreal devicePixelRatio = m_devicePixelRatio;
+    const quint64 check = ++m_folderIconCheckSerial;
+    m_folderIconChecks.insert(item.url(), check);
     auto *watcher = new QFutureWatcher<bool>(this);
-    connect(watcher, &QFutureWatcher<bool>::finished, this, [this, watcher, item, iconSize, devicePixelRatio]() {
+    connect(watcher, &QFutureWatcher<bool>::finished, this, [this, watcher, item, iconSize, devicePixelRatio, check]() {
         watcher->deleteLater();
-        if (!watcher->result() || !m_previewShown || m_iconSize != iconSize || m_devicePixelRatio != devicePixelRatio) {
+        // Only the latest check of the item counts, and none after a preview came in.
+        const auto pending = m_folderIconChecks.constFind(item.url());
+        if (pending == m_folderIconChecks.constEnd() || *pending != check) {
+            return;
+        }
+        m_folderIconChecks.erase(pending);
+        if (!m_previewShown || m_iconSize != iconSize || m_devicePixelRatio != devicePixelRatio) {
             return;
         }
         const int index = m_model->index(item);
-        // A preview that came in meanwhile stays.
-        if (index < 0 || !m_model->data(index).value("iconPixmap").value<QPixmap>().isNull()) {
+        if (index < 0) {
             return;
         }
-        const QIcon icon = QIcon::fromTheme(m_model->fileItem(index).iconName(), QIcon::fromTheme(QStringLiteral("folder")));
-        const QPixmap large = icon.pixmap(cacheSize(), m_devicePixelRatio);
-        if (large.isNull()) {
+        const QPixmap current = m_model->data(index).value("iconPixmap").value<QPixmap>();
+        QPixmap wanted; // empty: the theme's icon (the outline)
+        if (watcher->result()) {
+            const QString iconName = m_model->fileItem(index).iconName();
+            auto filled = m_filledFolderIcons.constFind(iconName);
+            if (filled == m_filledFolderIcons.constEnd()) {
+                const QIcon icon = QIcon::fromTheme(iconName, QIcon::fromTheme(QStringLiteral("folder")));
+                const QPixmap large = icon.pixmap(cacheSize(), m_devicePixelRatio);
+                if (large.isNull()) {
+                    return;
+                }
+                filled = m_filledFolderIcons.insert(iconName, transformPreviewImage(large.toImage()));
+            }
+            wanted = *filled;
+        }
+        // Setting the same picture again would only repaint it.
+        if (current.isNull() == wanted.isNull() && current.cacheKey() == wanted.cacheKey()) {
             return;
         }
         SmallHash data;
-        data.insert("iconPixmap", transformPreviewImage(large.toImage()));
+        data.insert("iconPixmap", wanted);
         setModelData(index, data);
     });
     watcher->setFuture(QtConcurrent::run([path = item.localPath()]() {

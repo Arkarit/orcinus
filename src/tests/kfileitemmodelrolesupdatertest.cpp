@@ -50,6 +50,7 @@ private Q_SLOTS:
     void testFolderItemCountFollowsHiddenFiles();
     void testANonEmptyFolderWithoutPreviewIsFilledAtSmallSizes();
     void testFolderPreviewsCanBeSkippedForSmallIcons();
+    void testAFilledFolderDoesNotFlickerWhenItChanges();
 };
 
 void KFileItemModelRolesUpdaterTest::testSharesChangedUpdatesOverlays()
@@ -451,6 +452,55 @@ void KFileItemModelRolesUpdaterTest::testFolderPreviewsCanBeSkippedForSmallIcons
     QTest::qWait(200); // UNAVOIDABLE: the check of the empty folder runs in a worker thread
     QVERIFY(pixmapOf(QStringLiteral("empty")).isNull());
     QCOMPARE(pixmapOf(QStringLiteral("data")).deviceIndependentSize().toSize(), QSize(16, 16));
+}
+
+// Whale: issue #33 follow-up. Folders are asked for their preview again whenever they change (e.g.
+// a version control state). A filled folder must not fall back to the outline meanwhile, which made
+// folders flicker for as long as they kept changing.
+void KFileItemModelRolesUpdaterTest::testAFilledFolderDoesNotFlickerWhenItChanges()
+{
+    if (!KIO::PreviewJob::availablePlugins().contains(QLatin1String("directorythumbnail"))) {
+        QSKIP("The folder thumbnailer of kio-extras is not installed.");
+    }
+    TestDir testDir;
+    testDir.createFile(QStringLiteral("data/blob.unknownextension"), QByteArray("\x01\x02\x03"));
+
+    KFileItemModel model;
+    KFileItemModelRolesUpdater updater(&model);
+    updater.setEnabledPlugins({QStringLiteral("directorythumbnail")});
+    updater.setIconSize(QSize(16, 16));
+    updater.setPreviewsShown(true);
+    QSignalSpy loadingCompletedSpy(&model, &KFileItemModel::directoryLoadingCompleted);
+    model.loadDirectory(testDir.url());
+    QVERIFY(loadingCompletedSpy.wait());
+    updater.setVisibleIndexRange(0, model.count());
+
+    const int index = model.index(QUrl::fromLocalFile(testDir.path() + QStringLiteral("/data")));
+    const auto pixmap = [&]() {
+        return model.data(index).value("iconPixmap").value<QPixmap>();
+    };
+    QTRY_VERIFY_WITH_TIMEOUT(!pixmap().isNull(), 10000);
+    const qint64 filledKey = pixmap().cacheKey();
+
+    int outlines = 0;
+    int pixmapChanges = 0;
+    connect(&model, &KFileItemModel::itemsChanged, this, [&](const KItemRangeList &, const QSet<QByteArray> &roles) {
+        if (roles.contains("iconPixmap")) {
+            ++pixmapChanges;
+            outlines += pixmap().isNull() ? 1 : 0;
+        }
+    });
+    for (int version = 1; version <= 3; ++version) {
+        SmallHash data;
+        data.insert("version", version);
+        model.setData(index, data);
+        QTRY_COMPARE_WITH_TIMEOUT(updater.m_finishedItems.count(), model.count(), 10000);
+        QTRY_VERIFY(updater.m_folderIconChecks.isEmpty());
+    }
+    QCOMPARE(outlines, 0);
+    // The very same picture: not even repainted.
+    QCOMPARE(pixmapChanges, 0);
+    QCOMPARE(pixmap().cacheKey(), filledKey);
 }
 
 QTEST_MAIN(KFileItemModelRolesUpdaterTest)

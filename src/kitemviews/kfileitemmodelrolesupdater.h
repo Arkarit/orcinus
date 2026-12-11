@@ -320,6 +320,11 @@ private:
     void showFilledIconIfFolderNotEmpty(const KFileItem &item);
 
     /**
+     * Whale (#33): true if a failed preview of @p item is followed by showFilledIconIfFolderNotEmpty().
+     */
+    bool fillsFolderIconWithoutPreview(const KFileItem &item) const;
+
+    /**
      * Whale: true if the icon size is at most 22 px, where the theme draws folders as outlines.
      */
     bool hasSmallIconSize() const;
@@ -439,6 +444,13 @@ private:
     QSet<QByteArray> m_roles;
     QSet<QByteArray> m_resolvableRoles;
     QStringList m_enabledPlugins;
+
+    // Whale (#33): the pending checks of showFilledIconIfFolderNotEmpty(), by item URL, and the
+    // filled folder icons by icon name (for the current icon size), so that a folder asked again
+    // gets the very same pixmap.
+    QHash<QUrl, quint64> m_folderIconChecks;
+    quint64 m_folderIconCheckSerial = 0;
+    QHash<QString, QPixmap> m_filledFolderIcons;
 
     // Items for which the sort role still has to be determined.
     QSet<KFileItem> m_pendingSortRoleItems;
