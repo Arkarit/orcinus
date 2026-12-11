@@ -6,6 +6,7 @@
 
 #include "kitemviews/kfileitemlistview.h"
 #include "kitemviews/kfileitemmodel.h"
+#include "kitemviews/kfileitemmodelrolesupdater.h"
 #include "kitemviews/private/kitemlistviewanimation.h"
 #include "testdir.h"
 #include "testenvironment.h"
@@ -33,6 +34,7 @@ private Q_SLOTS:
     void cleanup();
     void testGroupedItemChanges();
     void testInstantAnimationDuration();
+    void testSkipFolderPreviewsSurvivesModelChange();
 
 private:
     KFileItemListView *m_listView;
@@ -145,6 +147,23 @@ void KFileItemListViewTest::testInstantAnimationDuration()
     // and completes in the next event loop tick.
     QVERIFY(finishedSpy.wait(100));
     QVERIFY(!anim.isStarted(&widget, KItemListViewAnimation::DeleteAnimation));
+}
+
+// Whale: issue #37. The view reads its settings before it has a model, i.e. before the roles
+// updater exists; the option must still reach the updater created with the model.
+void KFileItemListViewTest::testSkipFolderPreviewsSurvivesModelChange()
+{
+    KFileItemModel model;
+    KFileItemListView view;
+    QVERIFY(!view.m_modelRolesUpdater);
+    view.setSkipFolderPreviewsForSmallIcons(true);
+
+    view.onModelChanged(&model, nullptr);
+    QVERIFY(view.m_modelRolesUpdater);
+    QVERIFY(view.m_modelRolesUpdater->skipFolderPreviewsForSmallIcons());
+
+    view.setSkipFolderPreviewsForSmallIcons(false);
+    QVERIFY(!view.m_modelRolesUpdater->skipFolderPreviewsForSmallIcons());
 }
 
 QTEST_MAIN(KFileItemListViewTest)

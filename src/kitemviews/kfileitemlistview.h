@@ -126,6 +126,8 @@ private:
     void updateSelectedWidgets();
 
     KFileItemModelRolesUpdater *m_modelRolesUpdater;
+    // Whale (#37): kept here, since the roles updater only exists once a model is set.
+    bool m_skipFolderPreviewsForSmallIcons = false;
     QTimer *m_updateVisibleIndexRangeTimer;
     QTimer *m_updateIconSizeTimer;
 

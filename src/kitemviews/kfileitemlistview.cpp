@@ -95,6 +95,7 @@ bool KFileItemListView::enlargeSmallPreviews() const
 
 void KFileItemListView::setSkipFolderPreviewsForSmallIcons(bool skip)
 {
+    m_skipFolderPreviewsForSmallIcons = skip;
     if (m_modelRolesUpdater) {
         m_modelRolesUpdater->setSkipFolderPreviewsForSmallIcons(skip);
     }
@@ -250,6 +251,7 @@ void KFileItemListView::onModelChanged(KItemModelBase *current, KItemModelBase *
         m_modelRolesUpdater = new KFileItemModelRolesUpdater(static_cast<KFileItemModel *>(current), this);
         m_modelRolesUpdater->setIconSize(availableIconSize());
         m_modelRolesUpdater->setDevicePixelRatio(KItemViewsUtils::devicePixelRatio(this));
+        m_modelRolesUpdater->setSkipFolderPreviewsForSmallIcons(m_skipFolderPreviewsForSmallIcons);
 
         applyRolesToModel();
     }
