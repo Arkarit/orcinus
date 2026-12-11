@@ -1,0 +1,235 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Orcinus contributors
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+#include "whalewindowplugins.h"
+
+#include "dolphindockwidget.h"
+#include "dolphinmainwindow.h"
+#include "orcinus/panel.h"
+#include "orcinus/windowextension.h"
+#include "orcinus/windowplugin.h"
+#include "whalepluginregistry.h"
+#include "whaleviewdebug.h"
+#include "whalewindowcontextimpl.h"
+
+#include <KActionCollection>
+#include <KXMLGUIFactory>
+
+#include <QAction>
+#include <QEvent>
+#include <QMenu>
+#include <QMenuBar>
+
+namespace
+{
+QString pluginName(const QString &pluginId, const QString &id)
+{
+    return QStringLiteral("plugin_%1_%2").arg(pluginId, id);
+}
+}
+
+WhaleWindowPlugins::WhaleWindowPlugins(DolphinMainWindow *window)
+    : QObject(window)
+    , m_window(window)
+{
+}
+
+WhaleWindowPlugins::~WhaleWindowPlugins()
+{
+    tearDown();
+}
+
+void WhaleWindowPlugins::createExtensions(bool lockPanels)
+{
+    const QList<WhalePluginRegistry::WindowPluginEntry> plugins = WhalePluginRegistry::instance()->windowPlugins();
+    if (plugins.isEmpty()) {
+        return;
+    }
+
+    m_context = new WhaleWindowContextImpl(m_window);
+    for (const WhalePluginRegistry::WindowPluginEntry &plugin : plugins) {
+        Orcinus::WindowExtension *extension = plugin.plugin->createExtension(m_context);
+        if (!extension) {
+            continue;
+        }
+        extension->setParent(this);
+        const ExtensionEntry entry{plugin.pluginId, extension};
+        m_extensions.append(entry);
+        addPanels(entry, lockPanels);
+        addActions(entry);
+    }
+}
+
+void WhaleWindowPlugins::addPanels(const ExtensionEntry &entry, bool lockPanels)
+{
+    const QList<Orcinus::PanelInfo> panels = entry.extension->panels();
+    for (const Orcinus::PanelInfo &info : panels) {
+        if (info.id().isEmpty()) {
+            qCWarning(WhaleViewDebug) << "Ignoring a panel without ID of the plugin" << entry.pluginId;
+            continue;
+        }
+        const QString name = pluginName(entry.pluginId, info.id());
+        auto *dock = new DolphinDockWidget(info.title(), m_window);
+        dock->setLocked(lockPanels);
+        dock->setObjectName(name);
+        // Until the panel is shown for the first time, it is not created.
+        dock->setWidget(new QWidget(dock));
+
+        QAction *toggleAction = dock->toggleViewAction();
+        toggleAction->setIcon(info.icon());
+        toggleAction->setEnabled(true);
+        m_window->actionCollection()->addAction(QStringLiteral("show_%1_panel").arg(name), toggleAction);
+        m_window->actionCollection()->setDefaultShortcut(toggleAction, info.defaultShortcut());
+        m_panelActions.append(toggleAction);
+
+        m_window->addDockWidget(info.defaultArea(), dock);
+        // Hidden until the user opens it; a saved window state that has it open shows it again.
+        dock->hide();
+
+        auto *slot = new PanelSlot{entry.pluginId, info.id(), entry.extension, dock};
+        m_panels.append(slot);
+        // Show and hide events, not QDockWidget::visibilityChanged(): that one reports a dock
+        // shown before its first layout as invisible (empty geometry). Docks in a tab group
+        // that is not the current one are hidden as well.
+        dock->installEventFilter(this);
+    }
+}
+
+bool WhaleWindowPlugins::eventFilter(QObject *watched, QEvent *event)
+{
+    if (event->type() == QEvent::Show || event->type() == QEvent::Hide) {
+        for (PanelSlot *slot : std::as_const(m_panels)) {
+            if (slot->dock == watched) {
+                slotDockVisibilityChanged(slot, event->type() == QEvent::Show);
+                break;
+            }
+        }
+    }
+    return QObject::eventFilter(watched, event);
+}
+
+void WhaleWindowPlugins::slotDockVisibilityChanged(PanelSlot *slot, bool visible)
+{
+    if (visible && !slot->panel) {
+        Orcinus::Panel *panel = slot->extension->createPanel(slot->panelId);
+        if (!panel) {
+            qCWarning(WhaleViewDebug) << "The plugin" << slot->pluginId << "did not create its panel" << slot->panelId;
+            return;
+        }
+        panel->setParent(slot->extension);
+        slot->panel = panel;
+        QWidget *placeholder = slot->dock->widget();
+        slot->dock->setWidget(panel->widget());
+        delete placeholder;
+    }
+    if (!slot->panel) {
+        return;
+    }
+    if (visible) {
+        slot->panel->activate();
+    } else {
+        slot->panel->deactivate();
+    }
+}
+
+void WhaleWindowPlugins::addActions(const ExtensionEntry &entry)
+{
+    const QList<QAction *> actions = entry.extension->actions();
+    for (QAction *action : actions) {
+        if (!action || action->isSeparator()) {
+            continue;
+        }
+        if (action->objectName().isEmpty()) {
+            qCWarning(WhaleViewDebug) << "Ignoring an action without objectName() of the plugin" << entry.pluginId << ":" << action->text();
+            continue;
+        }
+        const QList<QKeySequence> shortcuts = action->shortcuts();
+        m_window->actionCollection()->addAction(pluginName(entry.pluginId, action->objectName()), action);
+        m_window->actionCollection()->setDefaultShortcuts(action, shortcuts);
+    }
+}
+
+QList<QAction *> WhaleWindowPlugins::panelActions() const
+{
+    return m_panelActions;
+}
+
+void WhaleWindowPlugins::plugMenus()
+{
+    // Called again when the window rebuilds its GUI.
+    for (const QPointer<QMenu> &menu : std::as_const(m_menus)) {
+        delete menu.data();
+    }
+    m_menus.clear();
+
+    QAction *before = nullptr;
+    if (m_window->guiFactory()) {
+        if (auto *settingsMenu = qobject_cast<QMenu *>(m_window->guiFactory()->container(QStringLiteral("settings"), m_window))) {
+            before = settingsMenu->menuAction();
+        }
+    }
+    for (const ExtensionEntry &entry : std::as_const(m_extensions)) {
+        const QString title = entry.extension->menuTitle();
+        const QList<QAction *> actions = entry.extension->actions();
+        if (title.isEmpty() || actions.isEmpty()) {
+            continue;
+        }
+        auto *menu = new QMenu(title, m_window);
+        menu->setObjectName(pluginName(entry.pluginId, QStringLiteral("menu")));
+        menu->addActions(actions);
+        m_window->menuBar()->insertMenu(before, menu);
+        m_menus.append(menu);
+    }
+}
+
+void WhaleWindowPlugins::tearDown()
+{
+    for (const QPointer<QMenu> &menu : std::as_const(m_menus)) {
+        delete menu.data();
+    }
+    m_menus.clear();
+    m_panelActions.clear();
+
+    // A panel owns its widget (Orcinus::Panel::widget()): take it out of the dock first.
+    for (PanelSlot *slot : std::as_const(m_panels)) {
+        slot->dock->removeEventFilter(this);
+        if (slot->panel) {
+            QPointer<QWidget> widget = slot->panel->widget();
+            if (widget) {
+                widget->hide();
+                widget->setParent(nullptr);
+            }
+            delete slot->panel;
+            delete widget.data(); // in case the panel did not delete it
+        }
+        delete slot;
+    }
+    m_panels.clear();
+
+    for (const ExtensionEntry &entry : std::as_const(m_extensions)) {
+        delete entry.extension;
+    }
+    m_extensions.clear();
+
+    delete m_context;
+    m_context = nullptr;
+}
+
+QList<Orcinus::WindowExtension *> WhaleWindowPlugins::extensions() const
+{
+    QList<Orcinus::WindowExtension *> extensions;
+    for (const ExtensionEntry &entry : m_extensions) {
+        extensions.append(entry.extension);
+    }
+    return extensions;
+}
+
+Orcinus::WindowContext *WhaleWindowPlugins::context() const
+{
+    return m_context;
+}
+
+#include "moc_whalewindowplugins.cpp"

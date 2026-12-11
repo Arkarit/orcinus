@@ -40,6 +40,7 @@ class DolphinSettingsDialog;
 class DolphinViewContainer;
 class DolphinRemoteEncoding;
 class DolphinTabWidget;
+class WhaleWindowPlugins;
 class KFileItem;
 class KFileItemList;
 class KJob;
@@ -86,6 +87,14 @@ public:
      * is usually shown in darker colors.
      */
     DolphinViewContainer *activeViewContainer() const;
+
+    /**
+     * Whale (#35): the panels and menus of the window plugins of this window.
+     */
+    WhaleWindowPlugins *whaleWindowPlugins() const
+    {
+        return m_whaleWindowPlugins;
+    }
 
     /**
      * Returns view container for all tabs
@@ -801,6 +810,7 @@ private:
     };
 
     KNewFileMenu *m_newFileMenu;
+    WhaleWindowPlugins *m_whaleWindowPlugins = nullptr; // Whale: #35, panels and menus of plugins
     DolphinTabWidget *m_tabWidget;
     DolphinViewContainer *m_activeViewContainer;
 
@@ -840,6 +850,8 @@ private:
     KRecentFilesAction *m_recentFiles = nullptr;
 
     friend class DolphinMainWindowTest;
+    friend class WhaleWindowContextImpl; // Whale: #35, opens folders in tabs and split views
+    friend class WhaleWindowPluginsTest;
 };
 
 inline DolphinViewContainer *DolphinMainWindow::activeViewContainer() const

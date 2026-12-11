@@ -42,6 +42,10 @@ set_target_properties(whale_test_dynamic PROPERTIES
     PREFIX ""
     LIBRARY_OUTPUT_DIRECTORY ${WHALE_TEST_DYNAMIC_PLUGIN_DIR}/orcinus/views)
 
+# Window plugin modules (#35, P3) for whalewindowpluginstest.
+set(WHALE_TEST_WINDOW_PLUGIN_DIR ${CMAKE_CURRENT_BINARY_DIR}/testwindowplugins)
+add_subdirectory(plugins/testwindow)
+
 ecm_add_test(whaleviewregistrytest.cpp
     TEST_NAME whaleviewregistrytest
     LINK_LIBRARIES whaleviewhost Qt6::Test)
@@ -96,6 +100,13 @@ ecm_add_test(whaletoolbarmigrationtest.cpp ../../tests/testdir.cpp ${CMAKE_SOURC
     LINK_LIBRARIES whaleviewhost dolphinstatic Qt6::Test)
 target_include_directories(whaletoolbarmigrationtest PRIVATE ${CMAKE_SOURCE_DIR}/src/tests)
 target_compile_definitions(whaletoolbarmigrationtest PRIVATE WHALE_TEST_PLUGIN_DIR="${WHALE_VIEW_PLUGIN_BUILD_DIR}")
+
+ecm_add_test(whalewindowpluginstest.cpp ../../tests/testdir.cpp ${CMAKE_SOURCE_DIR}/src/dolphin.qrc
+    TEST_NAME whalewindowpluginstest
+    LINK_LIBRARIES whaleviewhost dolphinstatic Qt6::Test)
+target_include_directories(whalewindowpluginstest PRIVATE ${CMAKE_SOURCE_DIR}/src/tests)
+target_compile_definitions(whalewindowpluginstest PRIVATE WHALE_TEST_WINDOW_PLUGIN_DIR="${WHALE_TEST_WINDOW_PLUGIN_DIR}")
+add_dependencies(whalewindowpluginstest orcinus_testwindow orcinus_testwindow_off orcinus_testwindow_wrongapi whale_hello)
 
 ecm_add_test(whaledensitystyletest.cpp
     TEST_NAME whaledensitystyletest

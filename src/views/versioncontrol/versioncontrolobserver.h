@@ -60,6 +60,11 @@ public:
 
     QList<QAction *> actions(const KFileItemList &items) const;
 
+    /**
+     * Whale (#35): asks the plugin again for the states of the items, without messages.
+     */
+    void refresh();
+
 Q_SIGNALS:
     /**
      * Is emitted if an information message with the content \a msg
@@ -161,6 +166,7 @@ private:
 
     friend class UpdateItemStatesThread;
     friend class VersionControlObserverTest;
+    friend class WhaleWindowPluginsTest;
 };
 
 #endif // REVISIONCONTROLOBSERVER_H

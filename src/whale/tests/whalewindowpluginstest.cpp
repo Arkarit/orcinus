@@ -1,0 +1,442 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Orcinus contributors
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+// Window plugins (#35, P3): loading, enabling, panels, actions, menus and the window context,
+// with the test modules of plugins/testwindow.
+
+#include "whalewindowplugins.h"
+#include "config-dolphin.h"
+#include "dolphin_generalsettings.h"
+#include "dolphindockwidget.h"
+#include "dolphinmainwindow.h"
+#include "dolphintabpage.h"
+#include "dolphintabwidget.h"
+#include "dolphinviewcontainer.h"
+#include "orcinus/windowcontext.h"
+#include "orcinus/windowextension.h"
+#include "testdir.h"
+#include "testhelpers.h"
+#include "views/dolphinview.h"
+#include "views/versioncontrol/kversioncontrolplugin.h"
+#include "views/versioncontrol/versioncontrolobserver.h"
+#include "whalepluginmetadata.h"
+#include "whalepluginregistry.h"
+#include "whalepluginssettingspage.h"
+#include "whaleviewregistry.h"
+
+#include <KActionCollection>
+#include <KFileItem>
+#include <KLocalizedString>
+#include <KXMLGUIFactory>
+
+#include <QLabel>
+#include <QMenu>
+#include <QMenuBar>
+#include <QPointer>
+#include <QStandardPaths>
+#include <QTest>
+
+namespace
+{
+const QString testId = QStringLiteral("orcinus_testwindow");
+const QString offId = QStringLiteral("orcinus_testwindow_off");
+
+// The IDs of the test modules in @p list.
+QStringList ids(const QList<KPluginMetaData> &list)
+{
+    QStringList result;
+    for (const KPluginMetaData &metaData : list) {
+        if (metaData.pluginId().startsWith(QLatin1String("orcinus_testwindow"))) {
+            result.append(metaData.pluginId());
+        }
+    }
+    return result;
+}
+
+void setEnabled(const QString &pluginId, std::optional<bool> enabled)
+{
+    KConfigGroup group = WhalePluginMetaData::enabledStateConfig();
+    const QString key = pluginId + QStringLiteral("Enabled");
+    if (enabled) {
+        group.writeEntry(key, *enabled);
+    } else {
+        group.deleteEntry(key);
+    }
+    group.sync();
+}
+}
+
+class WhaleWindowPluginsTest : public QObject
+{
+    Q_OBJECT
+
+private Q_SLOTS:
+    void initTestCase();
+    void init();
+    void cleanup();
+
+    void testOnlyCompatibleEnabledModulesAreLoaded();
+    void testTheConfigurationEnablesAndDisables();
+    void testDisabledViewPluginsAreNotListed();
+    void testSettingsPageListsPlugins();
+    void testTheModuleProvidesItsVersionControlPlugin();
+
+    void testActionsAreRegisteredWithTheirDefaultShortcuts();
+    void testTheMenuComesBeforeSettings();
+    void testThePanelIsCreatedWhenShown();
+    void testTheContextFollowsTheActiveView();
+    void testSelectItemsReplacesTheSelection();
+    void testSelectItemsAfterOpeningAFolder();
+    void testOpenUrlTargets();
+    void testClosingTheWindowWithAShownPanel();
+
+private:
+    bool showMainWindow();
+    WhaleWindowPlugins *plugins() const;
+    Orcinus::WindowExtension *extension() const;
+    QDockWidget *dock() const;
+
+    QTemporaryDir m_tmpHome;
+    QScopedPointer<TestDir> m_dir;
+    QScopedPointer<DolphinMainWindow> m_mainWindow;
+};
+
+void WhaleWindowPluginsTest::initTestCase()
+{
+    QVERIFY(m_tmpHome.isValid());
+    QCoreApplication::setApplicationName(QStringLiteral(WHALE_COMPONENT));
+    QCoreApplication::setOrganizationDomain(QStringLiteral(WHALE_ORG_DOMAIN));
+    qputenv("HOME", m_tmpHome.path().toUtf8());
+    QStandardPaths::setTestModeEnabled(true);
+    TestHelpers::disableAnimations();
+    TestHelpers::hideJobProgress();
+    TestHelpers::openNewWindowsInSingleView();
+    KLocalizedString::setApplicationDomain(TRANSLATION_DOMAIN);
+    // Added, not replacing the paths: KIO finds its workers through them. Installed plugin
+    // modules are therefore found as well; the tests only look at the test modules.
+    QCoreApplication::addLibraryPath(QStringLiteral(WHALE_TEST_WINDOW_PLUGIN_DIR));
+    QCoreApplication::addLibraryPath(QStringLiteral(WHALE_TEST_VIEW_PLUGIN_DIR));
+
+    GeneralSettings::self()->setRememberOpenedTabs(false);
+    GeneralSettings::self()->save();
+}
+
+void WhaleWindowPluginsTest::init()
+{
+    m_dir.reset(new TestDir());
+    m_dir->createFile(QStringLiteral("a.txt"));
+    m_dir->createFile(QStringLiteral("b.txt"));
+    m_dir->createFile(QStringLiteral("sub/inner.txt"));
+    m_dir->createFile(QStringLiteral("sub/other.txt"));
+}
+
+void WhaleWindowPluginsTest::cleanup()
+{
+    m_mainWindow.reset();
+    m_dir.reset();
+    setEnabled(testId, std::nullopt);
+    setEnabled(offId, std::nullopt);
+    setEnabled(QStringLiteral("whale_hello"), std::nullopt);
+}
+
+bool WhaleWindowPluginsTest::showMainWindow()
+{
+    m_mainWindow.reset(new DolphinMainWindow());
+    m_mainWindow->openDirectories({m_dir->url()}, false);
+    m_mainWindow->resize(1000, 700);
+    m_mainWindow->show();
+    if (!QTest::qWaitForWindowExposed(m_mainWindow.data())) {
+        return false;
+    }
+    DolphinView *view = m_mainWindow->activeViewContainer()->view();
+    const bool ok = QTest::qWaitFor(
+        [view]() {
+            return view->itemsCount() == 3;
+        },
+        5000);
+    if (!ok) {
+        qWarning() << "items" << view->itemsCount() << view->url();
+    }
+    return ok;
+}
+
+WhaleWindowPlugins *WhaleWindowPluginsTest::plugins() const
+{
+    return m_mainWindow->whaleWindowPlugins();
+}
+
+Orcinus::WindowExtension *WhaleWindowPluginsTest::extension() const
+{
+    const auto extensions = plugins()->extensions();
+    for (Orcinus::WindowExtension *extension : extensions) {
+        if (extension->objectName() == QLatin1String("orcinusTestExtension")) {
+            return extension;
+        }
+    }
+    return nullptr;
+}
+
+QDockWidget *WhaleWindowPluginsTest::dock() const
+{
+    return m_mainWindow->findChild<QDockWidget *>(QStringLiteral("plugin_orcinus_testwindow_testpanel"));
+}
+
+void WhaleWindowPluginsTest::testOnlyCompatibleEnabledModulesAreLoaded()
+{
+    QList<WhalePluginMetaData::Rejected> rejected;
+    const QList<KPluginMetaData> compatible = WhalePluginMetaData::findCompatible(WhalePluginMetaData::moduleNamespace(), &rejected);
+    QCOMPARE(ids(compatible), QStringList({testId, offId}));
+    const auto wrongApi = std::find_if(rejected.cbegin(), rejected.cend(), [](const WhalePluginMetaData::Rejected &plugin) {
+        return plugin.metaData.pluginId() == QLatin1String("orcinus_testwindow_wrongapi");
+    });
+    QVERIFY(wrongApi != rejected.cend());
+    QVERIFY(wrongApi->reason.contains(QLatin1String("rebuild the plugin")));
+
+    WhalePluginRegistry registry;
+    QCOMPARE(ids(registry.modules()), QStringList({testId}));
+    const auto windowPlugins = registry.windowPlugins();
+    const auto test = std::find_if(windowPlugins.cbegin(), windowPlugins.cend(), [](const WhalePluginRegistry::WindowPluginEntry &entry) {
+        return entry.pluginId == testId;
+    });
+    QVERIFY(test != windowPlugins.cend());
+    QVERIFY(test->plugin);
+    // Loaded once.
+    QCOMPARE(registry.windowPlugins().size(), windowPlugins.size());
+}
+
+void WhaleWindowPluginsTest::testTheConfigurationEnablesAndDisables()
+{
+    setEnabled(testId, false);
+    setEnabled(offId, true);
+    WhalePluginRegistry registry;
+    QCOMPARE(ids(registry.modules()), QStringList({offId}));
+}
+
+void WhaleWindowPluginsTest::testDisabledViewPluginsAreNotListed()
+{
+    {
+        WhaleViewRegistry registry;
+        QVERIFY(registry.pluginMetaData(QStringLiteral("whale_hello")).isValid());
+    }
+    setEnabled(QStringLiteral("whale_hello"), false);
+    WhaleViewRegistry registry;
+    QVERIFY(!registry.pluginMetaData(QStringLiteral("whale_hello")).isValid());
+    QVERIFY(!registry.plugin(QStringLiteral("whale_hello")));
+}
+
+void WhaleWindowPluginsTest::testSettingsPageListsPlugins()
+{
+    WhalePluginsSettingsPage page;
+    auto *rejected = page.findChild<QLabel *>(QStringLiteral("rejectedPlugins"));
+    QVERIFY(rejected);
+    QVERIFY(rejected->text().contains(QLatin1String("orcinus_testwindow_wrongapi")));
+    // Applying without changes writes the current states, which keeps the defaults.
+    page.applySettings();
+    WhalePluginRegistry registry;
+    QCOMPARE(ids(registry.modules()), QStringList({testId}));
+}
+
+// E1: one module, one enable switch, also for its version control plugin; it is not listed on
+// the Context Menu page (VersionControlObserver::availablePlugins()).
+void WhaleWindowPluginsTest::testTheModuleProvidesItsVersionControlPlugin()
+{
+    m_dir->createDir(QStringLiteral("repo/.testwindowvcs"));
+    const QUrl repo = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/repo"));
+    const auto pluginFor = [&repo]() {
+        VersionControlObserver observer;
+        KVersionControlPlugin *plugin = observer.searchPlugin(repo);
+        return plugin ? QString::fromLatin1(plugin->metaObject()->className()) : QString();
+    };
+    QVERIFY2(pluginFor().endsWith(QLatin1String("TestModuleVcsPlugin")), qPrintable(pluginFor()));
+
+    setEnabled(testId, false);
+    QCOMPARE(pluginFor(), QString());
+
+    for (const KPluginMetaData &metaData : VersionControlObserver::availablePlugins()) {
+        QVERIFY(!metaData.pluginId().startsWith(QLatin1String("orcinus_testwindow")));
+    }
+}
+
+void WhaleWindowPluginsTest::testActionsAreRegisteredWithTheirDefaultShortcuts()
+{
+    QVERIFY(showMainWindow());
+    KActionCollection *collection = m_mainWindow->actionCollection();
+
+    QAction *hello = collection->action(QStringLiteral("plugin_orcinus_testwindow_hello"));
+    QVERIFY(hello);
+    QCOMPARE(hello->text(), QStringLiteral("Say Hello"));
+    QCOMPARE(collection->defaultShortcut(hello), QKeySequence(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_H));
+    QAction *refresh = collection->action(QStringLiteral("plugin_orcinus_testwindow_refresh"));
+    QVERIFY(refresh);
+    refresh->trigger(); // WindowContext::refreshItemStates() on all views of the window
+
+    QAction *showPanel = collection->action(QStringLiteral("show_plugin_orcinus_testwindow_testpanel_panel"));
+    QVERIFY(showPanel);
+    QCOMPARE(collection->defaultShortcut(showPanel), QKeySequence(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_P));
+    QVERIFY(plugins()->panelActions().contains(showPanel));
+    // In the Panels menu.
+    auto *panelsMenu = qobject_cast<KActionMenu *>(collection->action(QStringLiteral("panels")));
+    QVERIFY(panelsMenu);
+    QVERIFY(panelsMenu->menu()->actions().contains(showPanel));
+}
+
+void WhaleWindowPluginsTest::testTheMenuComesBeforeSettings()
+{
+    QVERIFY(showMainWindow());
+    const QList<QAction *> menuBarActions = m_mainWindow->menuBar()->actions();
+    int pluginIndex = -1;
+    int settingsIndex = -1;
+    for (int i = 0; i < menuBarActions.size(); ++i) {
+        QMenu *menu = menuBarActions.at(i)->menu();
+        if (!menu) {
+            continue;
+        }
+        if (menu->objectName() == QLatin1String("plugin_orcinus_testwindow_menu")) {
+            pluginIndex = i;
+        } else if (menu == m_mainWindow->guiFactory()->container(QStringLiteral("settings"), m_mainWindow.data())) {
+            settingsIndex = i;
+        }
+    }
+    QVERIFY(pluginIndex >= 0);
+    QVERIFY(settingsIndex >= 0);
+    QCOMPARE(pluginIndex, settingsIndex - 1);
+
+    QMenu *menu = menuBarActions.at(pluginIndex)->menu();
+    QCOMPARE(menu->title(), QStringLiteral("Test Plugin"));
+    const QList<QAction *> actions = menu->actions();
+    QCOMPARE(actions.size(), 3);
+    // Registering an action names it after its place in the action collection.
+    QCOMPARE(actions.at(0)->objectName(), QStringLiteral("plugin_orcinus_testwindow_hello"));
+    QVERIFY(actions.at(1)->isSeparator());
+    QCOMPARE(actions.at(2)->objectName(), QStringLiteral("plugin_orcinus_testwindow_refresh"));
+
+    // Rebuilding the menu bar does not add the menu twice.
+    plugins()->plugMenus();
+    int count = 0;
+    for (QAction *action : m_mainWindow->menuBar()->actions()) {
+        count += (action->menu() && action->menu()->objectName() == QLatin1String("plugin_orcinus_testwindow_menu")) ? 1 : 0;
+    }
+    QCOMPARE(count, 1);
+}
+
+void WhaleWindowPluginsTest::testThePanelIsCreatedWhenShown()
+{
+    QVERIFY(showMainWindow());
+    QDockWidget *panelDock = dock();
+    QVERIFY(panelDock);
+    QVERIFY(!panelDock->isVisible());
+    QVERIFY(!m_mainWindow->findChild<QObject *>(QStringLiteral("orcinusTestPanel")));
+
+    panelDock->show();
+    QTRY_VERIFY(panelDock->isVisible());
+    QObject *panel = extension()->findChild<QObject *>(QStringLiteral("orcinusTestPanel"));
+    QVERIFY(panel);
+    auto *label = qobject_cast<QLabel *>(panelDock->widget());
+    QVERIFY(label);
+    QCOMPARE(label->objectName(), QStringLiteral("orcinusTestPanelLabel"));
+    QCOMPARE(label->text(), m_dir->url().toString());
+    QTRY_COMPARE(panel->property("activations").toInt(), 1);
+
+    panelDock->hide();
+    QTRY_COMPARE(panel->property("deactivations").toInt(), 1);
+    panelDock->show();
+    QTRY_COMPARE(panel->property("activations").toInt(), 2);
+    // Still the same panel.
+    QCOMPARE(extension()->findChildren<QObject *>(QStringLiteral("orcinusTestPanel")).size(), 1);
+}
+
+void WhaleWindowPluginsTest::testTheContextFollowsTheActiveView()
+{
+    QVERIFY(showMainWindow());
+    Orcinus::WindowContext *context = plugins()->context();
+    QVERIFY(context);
+    QCOMPARE(context->url(), m_dir->url());
+    QCOMPARE(context->window(), m_mainWindow.data());
+
+    const QUrl sub = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub"));
+    m_mainWindow->changeUrl(sub);
+    QTRY_COMPARE(extension()->property("lastUrl").toUrl(), sub);
+    QCOMPARE(context->url(), sub);
+
+    // Another half of a split view becomes active: the context follows it.
+    DolphinTabPage *tabPage = m_mainWindow->m_tabWidget->currentTabPage();
+    tabPage->setSplitViewEnabled(true, WithoutAnimation, m_dir->url());
+    QTRY_VERIFY(tabPage->splitViewEnabled());
+    tabPage->secondaryViewContainer()->setActive(true);
+    QTRY_COMPARE(context->url(), m_dir->url());
+    QTRY_COMPARE(extension()->property("lastUrl").toUrl(), m_dir->url());
+}
+
+void WhaleWindowPluginsTest::testSelectItemsReplacesTheSelection()
+{
+    QVERIFY(showMainWindow());
+    Orcinus::WindowContext *context = plugins()->context();
+    DolphinView *view = m_mainWindow->activeViewContainer()->view();
+    const QUrl a = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/a.txt"));
+    const QUrl b = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/b.txt"));
+
+    context->selectItems({a});
+    QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({a}));
+    QCOMPARE(context->selectedItems(), QList<QUrl>({a}));
+    QTRY_COMPARE(extension()->property("lastSelection").value<QList<QUrl>>(), QList<QUrl>({a}));
+
+    context->selectItems({b});
+    QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({b}));
+    QCOMPARE(view->currentItemUrl(), b);
+}
+
+void WhaleWindowPluginsTest::testSelectItemsAfterOpeningAFolder()
+{
+    QVERIFY(showMainWindow());
+    Orcinus::WindowContext *context = plugins()->context();
+    const QUrl sub = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub"));
+    const QUrl inner = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub/inner.txt"));
+
+    context->openUrl(sub);
+    context->selectItems({inner});
+    DolphinView *view = m_mainWindow->activeViewContainer()->view();
+    QTRY_COMPARE(view->url(), sub);
+    QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({inner}));
+}
+
+void WhaleWindowPluginsTest::testOpenUrlTargets()
+{
+    QVERIFY(showMainWindow());
+    Orcinus::WindowContext *context = plugins()->context();
+    const QUrl sub = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub"));
+
+    context->openUrl(sub, Orcinus::WindowContext::OpenTarget::NewTab);
+    QTRY_COMPARE(m_mainWindow->m_tabWidget->count(), 2);
+    QCOMPARE(m_mainWindow->m_tabWidget->currentIndex(), 1);
+    QTRY_COMPARE(context->url(), sub);
+
+    m_mainWindow->m_tabWidget->setCurrentIndex(0);
+    QTRY_COMPARE(context->url(), m_dir->url());
+    context->openUrl(sub, Orcinus::WindowContext::OpenTarget::OtherView);
+    DolphinTabPage *tabPage = m_mainWindow->m_tabWidget->currentTabPage();
+    QTRY_VERIFY(tabPage->splitViewEnabled());
+    QTRY_COMPARE(tabPage->inactiveViewContainer()->url(), sub);
+    QCOMPARE(context->url(), m_dir->url());
+
+    context->openUrl(m_dir->url(), Orcinus::WindowContext::OpenTarget::OtherView);
+    QTRY_COMPARE(tabPage->inactiveViewContainer()->url(), m_dir->url());
+}
+
+void WhaleWindowPluginsTest::testClosingTheWindowWithAShownPanel()
+{
+    QVERIFY(showMainWindow());
+    dock()->show();
+    QTRY_VERIFY(extension()->findChild<QObject *>(QStringLiteral("orcinusTestPanel")));
+    QPointer<QWidget> label = dock()->widget();
+    QPointer<QObject> ext = extension();
+    m_mainWindow.reset();
+    QVERIFY(!label);
+    QVERIFY(!ext);
+}
+
+QTEST_MAIN(WhaleWindowPluginsTest)
+
+#include "whalewindowpluginstest.moc"

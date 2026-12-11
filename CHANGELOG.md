@@ -20,6 +20,14 @@ changes that come from Dolphin itself are not listed here. Versions follow
   name template (default ` (#)`, e.g. `_####` or `.bak##`; before the extension or after the
   whole name) instead of the "File Already Exists" dialog (#31).
 
+### Plugins
+
+- *Settings → Plugins* switches view plugins and plugin modules on and off (#35).
+- Plugin modules (`orcinus/plugins`) can add panels, window actions with a menu of their own,
+  and a version control plugin. The plugin API is a preview (0.2): with
+  `-DWHALE_INSTALL_PLUGIN_SDK=ON` Orcinus installs headers and the CMake package
+  `OrcinusPlugins`; plugins must be built for the exact Orcinus version (#35).
+
 ### Display
 
 - With previews on and small icons (16 and 22 px), a local folder that has no preview but is not

@@ -13,6 +13,7 @@
 #include "interface/interfacesettingspage.h"
 #include "trash/trashsettingspage.h"
 #include "viewmodes/viewsettingspage.h"
+#include "whalepluginssettingspage.h"
 #include "whalestylessettingspage.h"
 #include "whaleviewersettingspage.h"
 #if WHALE_ENABLE_AI
@@ -97,6 +98,12 @@ DolphinSettingsDialog::DolphinSettingsDialog(const QUrl &url, QWidget *parent, K
     contextMenuSettingsFrame->setIcon(QIcon::fromTheme(QStringLiteral("preferences-desktop-menu-edit")));
     connect(contextMenuSettingsPage, &ContextMenuSettingsPage::changed, this, &DolphinSettingsDialog::enableApply);
 
+    // Whale (#35, D8): plugins
+    auto pluginsSettingsPage = new WhalePluginsSettingsPage(this);
+    KPageWidgetItem *pluginsSettingsFrame = addPage(pluginsSettingsPage, i18nc("@title:group", "Plugins"));
+    pluginsSettingsFrame->setIcon(WhalePluginsSettingsPage::icon());
+    connect(pluginsSettingsPage, &WhalePluginsSettingsPage::changed, this, &DolphinSettingsDialog::enableApply);
+
     // Trash
     SettingsPageBase *trashSettingsPage = nullptr;
 #ifndef Q_OS_WIN
@@ -127,6 +134,7 @@ DolphinSettingsDialog::DolphinSettingsDialog(const QUrl &url, QWidget *parent, K
     m_pages.append(aiSettingsPage); // Whale: AI2
 #endif
     m_pages.append(contextMenuSettingsPage);
+    m_pages.append(pluginsSettingsPage); // Whale: #35
     if (trashSettingsPage) {
         m_pages.append(trashSettingsPage);
     }

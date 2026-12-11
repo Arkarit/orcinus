@@ -19,7 +19,7 @@ execute_process(COMMAND ${CMAKE_COMMAND} --build ${BUILD_DIR} RESULT_VARIABLE re
 if(NOT result EQUAL 0)
     message(FATAL_ERROR "Building the example plugin failed")
 endif()
-file(READ ${BUILD_DIR}/orcinus_helloview.json metadata)
+file(READ ${BUILD_DIR}/${PLUGIN_NAME}.json metadata)
 if(NOT metadata MATCHES "\"X-Orcinus-PluginApi\": \"${API_VERSION}\"")
     message(FATAL_ERROR "The example plugin does not name API version ${API_VERSION}:\n${metadata}")
 endif()

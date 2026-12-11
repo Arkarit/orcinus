@@ -4,7 +4,8 @@
         "Icon": "face-smile",
         "License": "GPL-2.0-or-later",
         "Name": "Hello",
-        "Version": "0.1"
+        "Version": "0.1",
+        "EnabledByDefault": true
     },
     "X-Orcinus-PluginApi": "@ORCINUS_PLUGIN_API_VERSION@"
 }

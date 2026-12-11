@@ -213,6 +213,18 @@ public:
      */
     void markUrlAsCurrent(const QUrl &url);
 
+    /**
+     * Whale (#35): replaces the selection by @p urls and makes the first one the current item.
+     * Items that are listed already are selected at once, the others when the folder has been
+     * listed (e.g. right after setUrl()).
+     */
+    void selectUrls(const QList<QUrl> &urls);
+
+    /**
+     * Whale (#35): asks the version control plugin again for the states of the items.
+     */
+    void refreshVersionControlStates();
+
     /// Gives the selection to the part of the view that shows url(), where marked and created items are selected.
     virtual void activateUrlFolder();
 

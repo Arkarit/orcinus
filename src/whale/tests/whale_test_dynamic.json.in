@@ -3,7 +3,8 @@
         "Description": "Test view whose capabilities depend on the location and its state",
         "License": "GPL-2.0-or-later",
         "Name": "Dynamic Test",
-        "Version": "0.1"
+        "Version": "0.1",
+        "EnabledByDefault": true
     },
     "X-Orcinus-PluginApi": "@ORCINUS_PLUGIN_API_VERSION@"
 }

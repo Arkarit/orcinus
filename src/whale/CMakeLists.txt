@@ -35,6 +35,7 @@ target_sources(whaleviewhost PRIVATE
     host/whaletreescannerimpl.cpp
     host/whaletreewalker.cpp
     host/whaletreewatch.cpp
+    host/whalepluginregistry.cpp
     host/whaleviewactions.cpp
     host/whaleviewcontextimpl.cpp
     host/whaleviewhost.cpp
@@ -106,6 +107,16 @@ target_sources(dolphinstatic PRIVATE
     styles/whalestylestore.cpp
 )
 target_include_directories(dolphinstatic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/styles)
+
+########### Window plugins: panels and menus of plugins (#35, P3) ###############
+
+# See .privatedoc/plugin-api-plan.md.
+target_sources(dolphinstatic PRIVATE
+    windowplugins/whalepluginssettingspage.cpp
+    windowplugins/whalewindowcontextimpl.cpp
+    windowplugins/whalewindowplugins.cpp
+)
+target_include_directories(dolphinstatic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/windowplugins)
 
 ########### Menu bar in the toolbar, part of the application ###############
 

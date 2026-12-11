@@ -4,7 +4,8 @@
         "Icon": "folder-chart",
         "License": "GPL-2.0-or-later",
         "Name": "Cushion Treemap",
-        "Version": "0.1"
+        "Version": "0.1",
+        "EnabledByDefault": true
     },
     "X-Orcinus-Capabilities": [
         "Selection",

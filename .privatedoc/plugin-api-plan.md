@@ -213,3 +213,18 @@ one commit with tests, both builds green. API version 0.1 → 0.2 (preview, exac
 
 Decisions (user, 2026-12-11): E1–E5 as recommended. Orcinus side P3a–P3f first, then a joint
 review of the interface before the `orcinus-git` steps G1–G5.
+
+### P3 progress (2026-12-11)
+
+P3a–P3f done on `dev-2.0` (Orcinus side), API 0.2. Notes for the interface review:
+- `WindowContext` has no `fileOperations()` yet: `Orcinus::FileOperations` belongs to one view
+  (`DolphinViewBridge`); the Git plugin does not need it so far.
+- Registering an action in the window's `KActionCollection` renames it
+  (`objectName()` = `plugin_<pluginId>_<id>`); documented in `WindowExtension::actions()`.
+- `OpenTarget::OtherView` keeps the active view (Dolphin would activate the new half).
+- Panels are created lazily, on the first show (show/hide events of the dock, not
+  `QDockWidget::visibilityChanged`, which reports a dock shown before its first layout as invisible).
+- View plugins without `"EnabledByDefault": true` in their metadata are now off by default
+  (KPluginMetaData semantics); the in-tree ones have it.
+- Plugin menus are inserted into the menu bar after `setupGUI()` (and again after `createGUI()`);
+  the hamburger menu is not checked yet.

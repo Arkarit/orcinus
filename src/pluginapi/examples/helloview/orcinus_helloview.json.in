@@ -4,7 +4,8 @@
         "Name": "Hello View",
         "Description": "Example view plugin built outside the Orcinus tree",
         "Icon": "view-list-text",
-        "License": "GPL-2.0-or-later"
+        "License": "GPL-2.0-or-later",
+        "EnabledByDefault": true
     },
     "X-Orcinus-PluginApi": "@OrcinusPlugins_VERSION@"
 }

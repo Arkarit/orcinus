@@ -228,7 +228,7 @@ void ignoreWrongApiWarning()
 {
     QTest::ignoreMessage(
         QtWarningMsg,
-        QRegularExpression(QStringLiteral("^Ignoring view plugin .*whale_test_wrongapi.* plugin API version %1\\.%2, but this Orcinus provides version %1\\.%3")
+        QRegularExpression(QStringLiteral("^Ignoring plugin .*whale_test_wrongapi.* plugin API version %1\\.%2, but this Orcinus provides version %1\\.%3")
                                .arg(ORCINUS_PLUGIN_API_VERSION_MAJOR)
                                .arg(ORCINUS_PLUGIN_API_VERSION_MINOR + 1)
                                .arg(ORCINUS_PLUGIN_API_VERSION_MINOR)));

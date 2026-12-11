@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "orcinus_hellopanel",
+        "Name": "Hello Panel",
+        "Description": "Example window plugin built outside the Orcinus tree",
+        "Icon": "face-smile",
+        "License": "GPL-2.0-or-later",
+        "EnabledByDefault": true
+    },
+    "X-Orcinus-PluginApi": "@OrcinusPlugins_VERSION@"
+}

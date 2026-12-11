@@ -145,6 +145,7 @@ target_sources(dolphinprivate PRIVATE
     views/filenamehighlightingsettings.cpp
     views/versioncontrol/updateitemstatesthread.cpp
     views/versioncontrol/versioncontrolobserver.cpp
+    whale/pluginsupport/whalepluginmetadata.cpp
     views/viewmodecontroller.cpp
     views/viewproperties.cpp
     views/zoomlevelinfo.cpp
@@ -249,6 +250,13 @@ kconfig_add_kcfg_files(dolphinprivate
 )
 
 generate_export_header(dolphinprivate BASE_NAME dolphin)
+
+# Whale (#35): whale/pluginsupport checks the plugin API version of plugin metadata
+# (orcinus/version.h, generated in src/pluginapi).
+target_include_directories(dolphinprivate
+    PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/whale/pluginsupport>"
+    PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/pluginapi
+)
 
 target_link_libraries(
     dolphinprivate PUBLIC

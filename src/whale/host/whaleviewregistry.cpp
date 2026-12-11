@@ -6,14 +6,11 @@
 
 #include "whaleviewregistry.h"
 
-#include "orcinus/version.h"
 #include "orcinus/viewplugin.h"
+#include "whalepluginmetadata.h"
 #include "whaleviewdebug.h"
 
 #include <KPluginFactory>
-
-#include <QJsonValue>
-#include <QRegularExpression>
 
 WhaleViewRegistry::WhaleViewRegistry(QObject *parent)
     : QObject(parent)
@@ -29,48 +26,12 @@ QString WhaleViewRegistry::pluginNamespace()
 
 bool WhaleViewRegistry::isCompatible(const KPluginMetaData &metaData, QString *reason)
 {
-    auto reject = [reason](const QString &text) {
-        if (reason) {
-            *reason = text;
-        }
-        return false;
-    };
-
-    if (metaData.pluginId().isEmpty()) {
-        return reject(QStringLiteral("the metadata has no plugin ID"));
-    }
-
-    const QJsonValue version = metaData.rawData().value(QLatin1String(ORCINUS_PLUGIN_API_VERSION_KEY));
-    if (version.isUndefined()) {
-        return reject(QStringLiteral("the metadata has no \"%1\" entry").arg(QLatin1String(ORCINUS_PLUGIN_API_VERSION_KEY)));
-    }
-    if (!version.isString()) {
-        return reject(QStringLiteral("\"%1\" is not a string \"major.minor\"").arg(QLatin1String(ORCINUS_PLUGIN_API_VERSION_KEY)));
-    }
-    return isApiVersionCompatible(version.toString(), ORCINUS_PLUGIN_API_VERSION_MAJOR, ORCINUS_PLUGIN_API_VERSION_MINOR, reason);
+    return WhalePluginMetaData::isCompatible(metaData, reason);
 }
 
 bool WhaleViewRegistry::isApiVersionCompatible(const QString &pluginVersion, int hostMajor, int hostMinor, QString *reason)
 {
-    static const QRegularExpression format(QStringLiteral("^(\\d{1,4})\\.(\\d{1,4})$"));
-    const QRegularExpressionMatch match = format.match(pluginVersion);
-    const QString hostVersion = QStringLiteral("%1.%2").arg(hostMajor).arg(hostMinor);
-    QString why;
-    if (!match.hasMatch()) {
-        why = QStringLiteral("its plugin API version \"%1\" is not of the form \"major.minor\"").arg(pluginVersion);
-    } else {
-        const int major = match.captured(1).toInt();
-        const int minor = match.captured(2).toInt();
-        const bool fits = (hostMajor == 0) ? (major == 0 && minor == hostMinor) : (major == hostMajor && minor <= hostMinor);
-        if (!fits) {
-            why = QStringLiteral("it was built for plugin API version %1, but this Orcinus provides version %2; rebuild the plugin against this Orcinus")
-                      .arg(pluginVersion, hostVersion);
-        }
-    }
-    if (reason) {
-        *reason = why;
-    }
-    return why.isEmpty();
+    return WhalePluginMetaData::isApiVersionCompatible(pluginVersion, hostMajor, hostMinor, reason);
 }
 
 QList<KPluginMetaData> WhaleViewRegistry::plugins()
@@ -148,19 +109,15 @@ void WhaleViewRegistry::scan()
     }
     m_scanned = true;
 
-    const QList<KPluginMetaData> candidates = KPluginMetaData::findPlugins(pluginNamespace());
-    for (const KPluginMetaData &metaData : candidates) {
-        QString reason;
-        if (isCompatible(metaData, &reason)) {
+    // Whale (#35, D8): disabled view plugins are treated as not installed.
+    const QList<KPluginMetaData> compatible = WhalePluginMetaData::findCompatible(pluginNamespace());
+    for (const KPluginMetaData &metaData : compatible) {
+        if (WhalePluginMetaData::isEnabled(metaData)) {
             m_plugins.append(metaData);
         } else {
-            qCWarning(WhaleViewDebug).noquote() << "Ignoring view plugin" << metaData.fileName() << ":" << reason;
+            qCDebug(WhaleViewDebug) << "The view plugin" << metaData.pluginId() << "is disabled";
         }
     }
-    // A stable order for the menus, whatever order the plugin directories are read in.
-    std::stable_sort(m_plugins.begin(), m_plugins.end(), [](const KPluginMetaData &a, const KPluginMetaData &b) {
-        return a.pluginId() < b.pluginId();
-    });
 }
 
 #include "moc_whaleviewregistry.cpp"

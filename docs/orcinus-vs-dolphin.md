@@ -144,10 +144,20 @@ the View menu and in the view mode button of the file view toolbar; with more th
 they move into a *View Modes* submenu. Options a view does not support stay visible but
 disabled.
 
-> **Note:** The plugin API (`liborcinusplugins`) is internal for now. Orcinus installs no
-> headers for it by default and does not keep it stable, so there are no third-party view plugins and no
-> place to get them from. New views come with Orcinus releases. Third-party plugins may become
-> possible once the API has settled.
+> **Note:** The plugin API (`liborcinusplugins`) is a preview for Orcinus 2.0 and not stable
+> yet. Built with `-DWHALE_INSTALL_PLUGIN_SDK=ON`, Orcinus installs its headers and the CMake
+> package `OrcinusPlugins`; a plugin has to be built against exactly the Orcinus it runs in
+> (API version 0.N). Examples: `src/pluginapi/examples`.
+
+Besides views (namespace `orcinus/views`), plugin modules in `orcinus/plugins` can add panels
+(with an entry in *Show Panels*), window actions (shortcuts and toolbars as for Orcinus' own) in
+a menu of their own before *Settings*, and a version control plugin (Dolphin's
+`KVersionControlPlugin`) that is preferred to Dolphin's for the same system.
+
+*Settings → Plugins* lists the installed plugins of both kinds and switches them on and off;
+plugins built for another API version are listed below with the reason. Changes take effect
+after a restart. A plugin is on by default if its metadata says so (`EnabledByDefault`).
+Dolphin's version control plugins stay on the *Context Menu* page.
 
 The view chosen for a location is remembered for that location only (not for its
 subfolders), and in the history and the session. The display style saved for the folder is

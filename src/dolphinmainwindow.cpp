@@ -63,6 +63,7 @@
 #include "whaletoolbarmanager.h"
 #include "whaleviewactions.h"
 #include "whaleviewhost.h"
+#include "whalewindowplugins.h"
 
 #include <KAboutApplicationDialog>
 #include <KAboutData>
@@ -303,6 +304,7 @@ DolphinMainWindow::DolphinMainWindow()
     setupGUI(Save | Create | ToolBar, usePhoneUi ? QStringLiteral("dolphinuiforphones.rc") : QStringLiteral("dolphinui.rc"));
     m_whaleViewActions->plugViewModes(this); // Whale: view modes in the View menu
     WhaleStyleManager::ensure(this)->plugStyles(); // Whale: ST3, after setupGUI() (see there)
+    m_whaleWindowPlugins->plugMenus(); // Whale: #35, menus of the window plugins
     WhaleToolbarConfigurator::install(this, [this]() {
         saveNewToolbarConfig();
     }); // Whale: Configure Toolbars with the File View Toolbar
@@ -374,6 +376,11 @@ DolphinMainWindow::DolphinMainWindow()
 
 DolphinMainWindow::~DolphinMainWindow()
 {
+    // Whale (#35): plugin panels and extensions go first, while the window is intact.
+    if (m_whaleWindowPlugins) {
+        m_whaleWindowPlugins->tearDown();
+    }
+
     // This fixes a crash on Wayland when closing the mainwindow while another dialog is open.
     disconnect(QGuiApplication::clipboard(), &QClipboard::dataChanged, this, &DolphinMainWindow::updatePasteAction);
 
@@ -3114,6 +3121,10 @@ void DolphinMainWindow::setupDockWidgets()
     connect(focusPlacesPanel, &QAction::triggered, this, &DolphinMainWindow::togglePlacesPanelFocus);
 
     // Add actions into the "Panels" menu
+    // Whale (#35): panels and actions of the window plugins.
+    m_whaleWindowPlugins = new WhaleWindowPlugins(this);
+    m_whaleWindowPlugins->createExtensions(lock);
+
     KActionMenu *panelsMenu = new KActionMenu(i18nc("@action:inmenu View", "Show Panels"), this);
     actionCollection()->addAction(QStringLiteral("panels"), panelsMenu);
     panelsMenu->setIcon(QIcon::fromTheme(QStringLiteral("view-sidetree")));
@@ -3131,6 +3142,10 @@ void DolphinMainWindow::setupDockWidgets()
     panelsMenu->addAction(ac->action(QStringLiteral("show_ai_canvas_panel")));
 #endif
 #endif
+    const QList<QAction *> pluginPanelActions = m_whaleWindowPlugins->panelActions(); // Whale: #35
+    for (QAction *action : pluginPanelActions) {
+        panelsMenu->addAction(action);
+    }
     panelsMenu->addSeparator();
     panelsMenu->addAction(lockLayoutAction);
     panelsMenu->addSeparator();
@@ -3742,6 +3757,7 @@ bool DolphinMainWindow::addHamburgerMenuToToolbar()
     createGUI();
     m_whaleViewActions->plugViewModes(this); // Whale: view modes in the View menu
     WhaleStyleManager::ensure(this)->plugStyles(); // Whale: ST3, after setupGUI() (see there)
+    m_whaleWindowPlugins->plugMenus(); // Whale: #35, menus of the window plugins
     return true;
     // Make sure to also remove the <KXMLGUIFactory> and <QDomDocument> include
     // whenever this method is removed (maybe in the year ~2026).

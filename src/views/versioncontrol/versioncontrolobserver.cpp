@@ -11,6 +11,7 @@
 #include "kitemviews/kfileitemmodel.h"
 #include "updateitemstatesthread.h"
 #include "views/dolphinview.h"
+#include "whalepluginmetadata.h"
 
 #include <KLocalizedString>
 #include <KPluginFactory>
@@ -137,6 +138,11 @@ void VersionControlObserver::delayedDirectoryVerification()
 
     m_silentUpdate = false;
     m_dirVerificationTimer->start();
+}
+
+void VersionControlObserver::refresh()
+{
+    silentDirectoryVerification();
 }
 
 void VersionControlObserver::silentDirectoryVerification()
@@ -309,6 +315,23 @@ void VersionControlObserver::initPlugins()
 
         // The installed plugins do not change while Dolphin runs, and each view has an observer.
         static const QList<KPluginMetaData> plugins = availablePlugins();
+
+        // Whale (#35, E1): plugin modules of Orcinus (orcinus/plugins) may provide a version
+        // control plugin next to their window plugin. They come first, and follow the module's
+        // enable switch (Settings → Plugins) instead of the Context Menu page.
+        static const QList<KPluginMetaData> modules = WhalePluginMetaData::findCompatible(WhalePluginMetaData::moduleNamespace());
+        for (const KPluginMetaData &module : modules) {
+            if (!WhalePluginMetaData::isEnabled(module)) {
+                continue;
+            }
+            const auto factory = KPluginFactory::loadFactory(module);
+            if (!factory) {
+                continue;
+            }
+            if (auto *plugin = factory.plugin->create<KVersionControlPlugin>(this)) {
+                m_plugins.append(plugin);
+            }
+        }
 
         for (const auto &p : plugins) {
             if (enabledPlugins.contains(p.name())) {

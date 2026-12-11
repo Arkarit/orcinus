@@ -546,6 +546,22 @@ void DolphinView::markUrlAsCurrent(const QUrl &url)
     m_scrollToCurrentItem = true;
 }
 
+void DolphinView::selectUrls(const QList<QUrl> &urls)
+{
+    // updateSelectionState() keeps an existing selection.
+    activeSelectionManager()->clearSelection();
+    markUrlsAsSelected(urls);
+    if (!urls.isEmpty()) {
+        markUrlAsCurrent(urls.first());
+    }
+    updateViewState();
+}
+
+void DolphinView::refreshVersionControlStates()
+{
+    m_versionControlObserver->refresh();
+}
+
 void DolphinView::selectItems(const QRegularExpression &regexp, bool enabled)
 {
     const KItemListSelectionManager::SelectionMode mode = enabled ? KItemListSelectionManager::Select : KItemListSelectionManager::Deselect;

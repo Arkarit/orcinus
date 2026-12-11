@@ -1,0 +1,11 @@
+{
+    "KPlugin": {
+        "Id": "orcinus_testwindow",
+        "Name": "Test Window Plugin (orcinus_testwindow)",
+        "Description": "Test plugin with a panel, actions and a menu",
+        "License": "GPL-2.0-or-later",
+        "Version": "0.1",
+        "EnabledByDefault": true
+    },
+    "X-Orcinus-PluginApi": "@ORCINUS_PLUGIN_API_VERSION@"
+}
