@@ -1,6 +1,6 @@
 # Plan: stable plugin API (#35) with the Git plugin (#18) as first consumer
 
-Status: reviewed 2026-12-10, decisions below; P1 in progress. Branch `dev-2.0`, milestone 2.0.
+Status: reviewed 2026-12-10, decisions below; P1, P2 done; P3 sub-plan accepted 2026-12-11. Branch `dev-2.0`, milestone 2.0.
 
 ## Goal
 
@@ -127,3 +127,89 @@ both builds green; no CI on `dev-2.0` (merge into master after 1.0).
 - D2: (a), reuse `KVersionControlPlugin`, plugin in `orcinus/vcs`.
 - D4: an own top-level *Git* menu is fine (only while the plugin is installed and enabled).
 - `orcinus-git` is shipped separately, not with Orcinus releases.
+
+## P3 sub-plan (draft 2026-12-11, for review)
+
+P3 turns D3, D4 and D8 into code. Orcinus first (P3a–P3f), then `orcinus-git` (G1–G5), each step
+one commit with tests, both builds green. API version 0.1 → 0.2 (preview, exact match).
+
+### Shape of the API (proposal)
+
+- **One namespace for new plugins: `orcinus/plugins`.** One module, one JSON (`X-Orcinus-PluginApi`),
+  one enable switch. Its `KPluginFactory` may register several classes; the host asks it for what
+  it supports: `create<Orcinus::WindowPlugin>()` and `create<KVersionControlPlugin>()`. So
+  `orcinus-git` is a single module that provides the overlays/context menu (D2a) *and* the
+  workbench. `orcinus/vcs` (P2) and `orcinus/views` keep working unchanged.
+- **`Orcinus::WindowPlugin`** (from the factory, once per process):
+  `virtual WindowExtension *createExtension(WindowContext *context, QObject *parent) = 0;`
+- **`Orcinus::WindowExtension`** (one per main window, owned by the host, d-pointer):
+  - `virtual QList<PanelInfo> panels() const;` + `virtual Panel *createPanel(const QString &id, QWidget *parent);`
+    `PanelInfo` = id, title, icon, default dock area, default shortcut.
+  - `virtual QList<QAction *> actions() const;`: action IDs from `objectName()`, registered in the
+    window's `KActionCollection` as `plugin_<pluginId>_<id>`, so shortcuts and *Configure Toolbars*
+    work. `virtual QString menuTitle() const;`: if not empty, these actions also form one top-level
+    menu (before *Settings*), only while the plugin is enabled. The extension keeps its actions'
+    enabled state itself, from the context's signals.
+- **`Orcinus::Panel`** (`QObject`, like `View`): `widget()`, `activate()`/`deactivate()` when the dock is
+  shown/hidden. The host creates the `DolphinDockWidget` (object name `plugin_<pluginId>_<panelId>`,
+  so the window state remembers it), the *Panels* menu entry and the lock-layout handling.
+- **`Orcinus::WindowContext`** (small, D3): `url()` and `selectedItems()` of the active view, with
+  `urlChanged`/`selectionChanged` (also when the active split view changes); `openUrl(url, Target)`
+  (current view / new tab / other view); `selectItems(urls)`; `refreshItemStates()` (re-asks the
+  version control plugins, e.g. after a commit); `window()` as dialog parent; `fileOperations()`.
+- **Enabling (D8):** new settings page *Plugins* with `KPluginWidget` (KCMUtils, already linked)
+  for `orcinus/plugins` and `orcinus/views` (name, description, version, author, checkbox; config
+  group `[Plugins]`, `<id>Enabled`). Version control plugins of an `orcinus/plugins` module follow
+  this switch, no longer *Context Menu*; Dolphin's `dolphin/vcs` plugins stay on the *Context Menu*
+  page as in Dolphin. Changes apply after a restart (no unloading at runtime, see "Not goals"); the
+  page says so.
+
+### Orcinus steps
+
+- **P3a – Plugin loading + Plugins page.** Namespace `orcinus/plugins`, version check
+  (`isApiVersionCompatible()`), `WindowPlugin` base, plugin registry (load once, keep the
+  factories), *Plugins* page, view plugins can be disabled. Test plugins `orcinus_testplugin`
+  (in `src/tests`), test: found/skipped by version/disabled.
+- **P3b – `WindowContext` + `WindowExtension`.** Implementation over `DolphinMainWindow` (active
+  container, split view switch), one extension per window, destroyed with the window. Test:
+  context follows URL/selection/active split side; `openUrl`, `selectItems`.
+- **P3c – Panels.** Dock creation, *Panels* menu, saved window state, lock layout, `activate()`.
+  Test: panel appears, toggles, state restored in a second window.
+- **P3d – Actions + menu.** Action collection registration, top-level menu, also in the menu bar
+  as toolbar element / burger menu (`src/whale/menubar`). Test: shortcut configurable, menu
+  present only with an enabled plugin, toolbar can hold the action.
+- **P3e – Version control from `orcinus/plugins`.** `VersionControlObserver` also takes
+  `KVersionControlPlugin`s from enabled `orcinus/plugins` modules (precedence as P2:
+  `orcinus/plugins` = `orcinus/vcs` > `dolphin/vcs` for the same `fileName()`).
+  `refreshItemStates()` wired. Test with a combined test module.
+- **P3f – SDK + docs.** Headers/CMake package include the new classes; example
+  `src/pluginapi/examples/hellopanel` (panel + action) built out of tree in ctest; API 0.2;
+  `docs/orcinus-vs-dolphin.md` §4.1, CHANGELOG.
+
+### `orcinus-git` steps
+
+- **G1 – Move to `orcinus/plugins`.** One module: factory registers `GitPlugin`
+  (`KVersionControlPlugin`) and `GitWindowPlugin`; README: enable under *Plugins*.
+- **G2 – *Git* menu: Fetch, Pull, Push.** As `KJob`s (progress + cancel via KUiServer), enabled only
+  inside a repository; errors with git's output in a dialog; afterwards `refreshItemStates()`.
+- **G3 – Workbench panel.** Branch, upstream ahead/behind, changed files (staged/unstaged/untracked;
+  activating one selects it in the view), last 20 commits. Refresh on `KDirWatch` of `.git/HEAD`,
+  `.git/index`, refs, and after own actions.
+- **G4 – Branches.** Switch/create/delete in the menu (submenu) and in the panel; refused with
+  local changes that would be lost (git's own check, message shown).
+- **G5 – Commit dialog with diff.** File list with check boxes (staged = checked), diff of the
+  current file as coloured plain text (+/-/hunk lines), message with summary-line hint, *Amend*.
+
+### Decisions for P3 (recommendation first)
+
+- **E1** One combined module in `orcinus/plugins` (recommended) vs. two modules (vcs + workbench)
+  with two switches.
+- **E2** One `WindowExtension` per window holding panels and actions (recommended) vs. separate
+  `PanelPlugin` and `ActionProvider` objects (closer to D3/D4 wording, more classes).
+- **E3** Enabling changes take effect after a restart (recommended) vs. live.
+- **E4** Plugins enabled by default once installed (`"EnabledByDefault": true` in their JSON;
+  installing is already the user's choice) (recommended) vs. off until enabled.
+- **E5** Commit dialog diff as coloured plain text (recommended) vs. KTextEditor/side-by-side.
+
+Decisions (user, 2026-12-11): E1–E5 as recommended. Orcinus side P3a–P3f first, then a joint
+review of the interface before the `orcinus-git` steps G1–G5.
