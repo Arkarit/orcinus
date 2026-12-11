@@ -29,6 +29,8 @@ DolphinItemListView::DolphinItemListView(QGraphicsWidget *parent)
     const FileNameHighlightingSettings highlighting = FileNameHighlightingSettings::load();
     m_fileNameHighlighter = std::make_shared<const FileNameHighlighter>(highlighting.enabled, highlighting.rules);
     loadExpansionTint();
+    // Whale (#37): readSettings() only runs when the settings change, not for a new view.
+    setSkipFolderPreviewsForSmallIcons(GeneralSettings::skipFolderPreviewsForSmallIcons());
 
     DolphinItemListView::updateFont();
     updateGridSize();

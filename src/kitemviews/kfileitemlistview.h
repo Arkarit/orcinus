@@ -45,6 +45,7 @@ public:
 
     /** Whale (#37): @see KFileItemModelRolesUpdater::setSkipFolderPreviewsForSmallIcons() */
     void setSkipFolderPreviewsForSmallIcons(bool skip);
+    bool skipFolderPreviewsForSmallIcons() const;
 
     /**
      * Sets the list of enabled thumbnail plugins that are used for previews.

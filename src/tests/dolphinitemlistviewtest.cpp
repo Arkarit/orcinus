@@ -40,6 +40,8 @@ private Q_SLOTS:
     void init();
     void cleanup();
 
+    void testNewViewSkipsFolderPreviewsForSmallIconsIfConfigured();
+
     void testFreshViewFallsBackToTheConfiguredIconSize();
 
     void testFreshViewFallsBackToTheConfiguredPreviewSize_data();
@@ -138,6 +140,24 @@ void DolphinItemListViewTest::cleanup()
     m_testDir.reset();
 
     GeneralSettings::setGlobalViewProps(m_globalViewProps);
+}
+
+// Whale: issue #37. The option must reach the roles updater of a view created at startup, without
+// a settings change (readSettings() only runs on a settings change).
+void DolphinItemListViewTest::testNewViewSkipsFolderPreviewsForSmallIconsIfConfigured()
+{
+    QVERIFY(!m_view->skipFolderPreviewsForSmallIcons());
+
+    const bool saved = GeneralSettings::skipFolderPreviewsForSmallIcons();
+    const auto restore = qScopeGuard([saved] {
+        GeneralSettings::setSkipFolderPreviewsForSmallIcons(saved);
+    });
+    GeneralSettings::setSkipFolderPreviewsForSmallIcons(true);
+
+    auto *model = new KFileItemModel();
+    auto *view = new DolphinItemListView();
+    const std::unique_ptr<KItemListController> controller(new KItemListController(model, view, nullptr));
+    QVERIFY(view->skipFolderPreviewsForSmallIcons());
 }
 
 int DolphinItemListViewTest::configuredSize(KStandardItemListView::ItemLayout layout, bool previewsShown)

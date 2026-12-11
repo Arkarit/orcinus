@@ -101,6 +101,11 @@ void KFileItemListView::setSkipFolderPreviewsForSmallIcons(bool skip)
     }
 }
 
+bool KFileItemListView::skipFolderPreviewsForSmallIcons() const
+{
+    return m_modelRolesUpdater ? m_modelRolesUpdater->skipFolderPreviewsForSmallIcons() : m_skipFolderPreviewsForSmallIcons;
+}
+
 void KFileItemListView::setEnabledPlugins(const QStringList &list)
 {
     if (m_modelRolesUpdater) {
