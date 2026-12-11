@@ -91,6 +91,9 @@ private:
     void addPanels(const ExtensionEntry &entry, bool lockPanels);
     void addActions(const ExtensionEntry &entry);
     void slotDockVisibilityChanged(PanelSlot *slot, bool visible);
+    QAction *settingsMenuAction() const;
+    /// Moves the plugins' menus back right before "Settings", after the menu bar was rebuilt.
+    void placeMenus();
 
     DolphinMainWindow *const m_window;
     WhaleWindowContextImpl *m_context = nullptr;
@@ -98,6 +101,9 @@ private:
     QList<PanelSlot *> m_panels;
     QList<QAction *> m_panelActions;
     QList<QPointer<QMenu>> m_menus;
+    bool m_watchingMenuBar = false;
+    bool m_placingMenus = false;
+    bool m_placeMenusScheduled = false;
 };
 
 #endif

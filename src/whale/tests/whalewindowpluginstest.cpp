@@ -313,6 +313,21 @@ void WhaleWindowPluginsTest::testTheMenuComesBeforeSettings()
     QVERIFY(actions.at(1)->isSeparator());
     QCOMPARE(actions.at(2)->objectName(), QStringLiteral("plugin_orcinus_testwindow_refresh"));
 
+    // KXMLGUI rebuilding the menu bar (here: the GUI of the window again) puts the menu back
+    // before "Settings".
+    m_mainWindow->guiFactory()->removeClient(m_mainWindow.data());
+    m_mainWindow->guiFactory()->addClient(m_mainWindow.data());
+    const auto menuIndex = [this](const QString &objectName) {
+        const QList<QAction *> actions = m_mainWindow->menuBar()->actions();
+        for (int i = 0; i < actions.size(); ++i) {
+            if (actions.at(i)->menu() && actions.at(i)->menu()->objectName() == objectName) {
+                return i;
+            }
+        }
+        return -1;
+    };
+    QTRY_COMPARE(menuIndex(QStringLiteral("plugin_orcinus_testwindow_menu")) + 1, menuIndex(QStringLiteral("settings")));
+
     // Rebuilding the menu bar does not add the menu twice.
     plugins()->plugMenus();
     int count = 0;

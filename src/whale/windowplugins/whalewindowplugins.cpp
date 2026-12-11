@@ -22,6 +22,8 @@
 #include <QEvent>
 #include <QMenu>
 #include <QMenuBar>
+#include <QScopedValueRollback>
+#include <QTimer>
 
 namespace
 {
@@ -100,6 +102,13 @@ void WhaleWindowPlugins::addPanels(const ExtensionEntry &entry, bool lockPanels)
 
 bool WhaleWindowPlugins::eventFilter(QObject *watched, QEvent *event)
 {
+    if (watched == m_window->menuBar() && (event->type() == QEvent::ActionAdded || event->type() == QEvent::ActionRemoved)) {
+        if (!m_placingMenus && !m_placeMenusScheduled && !m_menus.isEmpty()) {
+            m_placeMenusScheduled = true;
+            QTimer::singleShot(0, this, &WhaleWindowPlugins::placeMenus);
+        }
+        return QObject::eventFilter(watched, event);
+    }
     if (event->type() == QEvent::Show || event->type() == QEvent::Hide) {
         for (PanelSlot *slot : std::as_const(m_panels)) {
             if (slot->dock == watched) {
@@ -157,6 +166,53 @@ QList<QAction *> WhaleWindowPlugins::panelActions() const
     return m_panelActions;
 }
 
+QAction *WhaleWindowPlugins::settingsMenuAction() const
+{
+    if (m_window->guiFactory()) {
+        if (auto *settingsMenu = qobject_cast<QMenu *>(m_window->guiFactory()->container(QStringLiteral("settings"), m_window))) {
+            return settingsMenu->menuAction();
+        }
+    }
+    return nullptr;
+}
+
+void WhaleWindowPlugins::placeMenus()
+{
+    m_placeMenusScheduled = false;
+    QMenuBar *menuBar = m_window->menuBar();
+    QAction *before = settingsMenuAction();
+    const QList<QAction *> current = menuBar->actions();
+    if (!before || !current.contains(before)) {
+        return;
+    }
+
+    // The wanted order: the menu bar without the plugins' menus, those inserted before "Settings".
+    QList<QAction *> ours;
+    for (const QPointer<QMenu> &menu : std::as_const(m_menus)) {
+        if (menu) {
+            ours.append(menu->menuAction());
+        }
+    }
+    QList<QAction *> wanted;
+    for (QAction *action : current) {
+        if (action == before) {
+            wanted.append(ours);
+        }
+        if (!ours.contains(action)) {
+            wanted.append(action);
+        }
+    }
+    if (wanted == current) {
+        return;
+    }
+
+    const QScopedValueRollback<bool> guard(m_placingMenus, true);
+    for (QAction *action : std::as_const(ours)) {
+        menuBar->removeAction(action);
+    }
+    menuBar->insertActions(before, ours);
+}
+
 void WhaleWindowPlugins::plugMenus()
 {
     // Called again when the window rebuilds its GUI.
@@ -165,11 +221,12 @@ void WhaleWindowPlugins::plugMenus()
     }
     m_menus.clear();
 
-    QAction *before = nullptr;
-    if (m_window->guiFactory()) {
-        if (auto *settingsMenu = qobject_cast<QMenu *>(m_window->guiFactory()->container(QStringLiteral("settings"), m_window))) {
-            before = settingsMenu->menuAction();
-        }
+    QAction *before = settingsMenuAction();
+    if (!m_watchingMenuBar) {
+        // KXMLGUI rebuilds the menu bar (Configure Toolbars, the menu bar as a toolbar element);
+        // the menus of the plugins then end up after "Help". Put them back each time.
+        m_window->menuBar()->installEventFilter(this);
+        m_watchingMenuBar = true;
     }
     for (const ExtensionEntry &entry : std::as_const(m_extensions)) {
         const QString title = entry.extension->menuTitle();
@@ -187,6 +244,10 @@ void WhaleWindowPlugins::plugMenus()
 
 void WhaleWindowPlugins::tearDown()
 {
+    if (m_watchingMenuBar) {
+        m_window->menuBar()->removeEventFilter(this);
+        m_watchingMenuBar = false;
+    }
     for (const QPointer<QMenu> &menu : std::as_const(m_menus)) {
         delete menu.data();
     }
