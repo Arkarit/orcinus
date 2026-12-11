@@ -478,6 +478,10 @@ A new user (no Orcinus settings yet) starts with these differences from Dolphin'
 - With previews on and small icons (16 and 22 px), Breeze draws folders as outlines, while
   folders with a preview appear filled. Orcinus also fills local folders that are not empty but
   have no preview, so an outline really means an empty folder.
+- *Interface → Previews → Folders: Don't show folder previews for small icons (22 px and
+  smaller)* (off by default) leaves out the folder previews at these sizes, where their tiny
+  thumbnails show nothing useful. Non-empty folders then show the filled icon, empty ones the
+  outline. File previews and folder previews at larger sizes are not affected.
 
 ## 13. Known limitations
 

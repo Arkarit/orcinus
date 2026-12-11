@@ -49,6 +49,7 @@ private Q_SLOTS:
     void testFolderItemCountFollowsHiddenFiles_data();
     void testFolderItemCountFollowsHiddenFiles();
     void testANonEmptyFolderWithoutPreviewIsFilledAtSmallSizes();
+    void testFolderPreviewsCanBeSkippedForSmallIcons();
 };
 
 void KFileItemModelRolesUpdaterTest::testSharesChangedUpdatesOverlays()
@@ -399,6 +400,53 @@ void KFileItemModelRolesUpdaterTest::testANonEmptyFolderWithoutPreviewIsFilledAt
     };
     QTRY_VERIFY_WITH_TIMEOUT(!pixmapOf(QStringLiteral("data")).isNull(), 10000);
     QTRY_VERIFY_WITH_TIMEOUT(!pixmapOf(QStringLiteral("hidden-only")).isNull(), 10000);
+    QTRY_COMPARE(updater.m_finishedItems.count(), model.count());
+    QTest::qWait(200); // UNAVOIDABLE: the check of the empty folder runs in a worker thread
+    QVERIFY(pixmapOf(QStringLiteral("empty")).isNull());
+    QCOMPARE(pixmapOf(QStringLiteral("data")).deviceIndependentSize().toSize(), QSize(16, 16));
+}
+
+// Whale: issue #37. With the option on, the folder thumbnailer is left out of the preview job at
+// 16 and 22 px only; folders then fail and get the filled icon of #33 if they are not empty.
+void KFileItemModelRolesUpdaterTest::testFolderPreviewsCanBeSkippedForSmallIcons()
+{
+    const QString folderPlugin = QStringLiteral("directorythumbnail");
+    const QString imagePlugin = QStringLiteral("imagethumbnail");
+
+    KFileItemModel model;
+    KFileItemModelRolesUpdater updater(&model);
+    updater.setEnabledPlugins({folderPlugin, imagePlugin});
+    QVERIFY(!updater.skipFolderPreviewsForSmallIcons());
+
+    updater.setIconSize(QSize(16, 16));
+    QCOMPARE(updater.previewJobPlugins(), QStringList({folderPlugin, imagePlugin}));
+
+    updater.setSkipFolderPreviewsForSmallIcons(true);
+    QCOMPARE(updater.previewJobPlugins(), QStringList({imagePlugin}));
+    updater.setIconSize(QSize(22, 22));
+    QCOMPARE(updater.previewJobPlugins(), QStringList({imagePlugin}));
+    updater.setIconSize(QSize(32, 32));
+    QCOMPARE(updater.previewJobPlugins(), QStringList({folderPlugin, imagePlugin}));
+
+    if (!KIO::PreviewJob::availablePlugins().contains(folderPlugin)) {
+        QSKIP("The folder thumbnailer of kio-extras is not installed.");
+    }
+    TestDir testDir;
+    testDir.createDir(QStringLiteral("empty"));
+    testDir.createFile(QStringLiteral("data/blob.unknownextension"), QByteArray("\x01\x02\x03"));
+
+    updater.setIconSize(QSize(16, 16));
+    updater.setPreviewsShown(true);
+    QSignalSpy loadingCompletedSpy(&model, &KFileItemModel::directoryLoadingCompleted);
+    model.loadDirectory(testDir.url());
+    QVERIFY(loadingCompletedSpy.wait());
+    QCOMPARE(model.count(), 2);
+    updater.setVisibleIndexRange(0, model.count());
+
+    const auto pixmapOf = [&](const QString &name) {
+        return model.data(model.index(QUrl::fromLocalFile(testDir.path() + QLatin1Char('/') + name))).value("iconPixmap").value<QPixmap>();
+    };
+    QTRY_VERIFY_WITH_TIMEOUT(!pixmapOf(QStringLiteral("data")).isNull(), 10000);
     QTRY_COMPARE(updater.m_finishedItems.count(), model.count());
     QTest::qWait(200); // UNAVOIDABLE: the check of the empty folder runs in a worker thread
     QVERIFY(pixmapOf(QStringLiteral("empty")).isNull());

@@ -253,6 +253,37 @@ bool KFileItemModelRolesUpdater::enlargeSmallPreviews() const
     return m_enlargeSmallPreviews;
 }
 
+void KFileItemModelRolesUpdater::setSkipFolderPreviewsForSmallIcons(bool skip)
+{
+    if (skip != m_skipFolderPreviewsForSmallIcons) {
+        m_skipFolderPreviewsForSmallIcons = skip;
+        if (m_previewShown && hasSmallIconSize()) {
+            updateAllPreviews();
+        }
+    }
+}
+
+bool KFileItemModelRolesUpdater::skipFolderPreviewsForSmallIcons() const
+{
+    return m_skipFolderPreviewsForSmallIcons;
+}
+
+QStringList KFileItemModelRolesUpdater::previewJobPlugins() const
+{
+    // Whale (#37): without the folder thumbnailer the previews of folders fail, and
+    // slotPreviewFailed() gives non-empty folders the filled icon (#33).
+    QStringList plugins = m_enabledPlugins;
+    if (m_skipFolderPreviewsForSmallIcons && hasSmallIconSize()) {
+        plugins.removeAll(QStringLiteral("directorythumbnail"));
+    }
+    return plugins;
+}
+
+bool KFileItemModelRolesUpdater::hasSmallIconSize() const
+{
+    return m_iconSize.width() <= KIconLoader::SizeSmallMedium && m_iconSize.height() <= KIconLoader::SizeSmallMedium;
+}
+
 void KFileItemModelRolesUpdater::setEnabledPlugins(const QStringList &list)
 {
     if (m_enabledPlugins != list) {
@@ -653,8 +684,7 @@ void KFileItemModelRolesUpdater::slotPreviewFailed(const KFileItem &item)
 
 void KFileItemModelRolesUpdater::showFilledIconIfFolderNotEmpty(const KFileItem &item)
 {
-    if (!item.isDir() || !item.isLocalFile() || m_iconSize.width() > KIconLoader::SizeSmallMedium || m_iconSize.height() > KIconLoader::SizeSmallMedium
-        || !m_enabledPlugins.contains(QLatin1String("directorythumbnail"))) {
+    if (!item.isDir() || !item.isLocalFile() || !hasSmallIconSize() || !m_enabledPlugins.contains(QLatin1String("directorythumbnail"))) {
         return;
     }
 
@@ -1076,7 +1106,8 @@ void KFileItemModelRolesUpdater::startPreviewJob()
     const KFileItemList items = m_pendingPreviewItems;
     m_pendingPreviewItems.clear();
 
-    KIO::PreviewJob *job = new KIO::PreviewJob(items, cacheSize(), &m_enabledPlugins);
+    const QStringList plugins = previewJobPlugins();
+    KIO::PreviewJob *job = new KIO::PreviewJob(items, cacheSize(), &plugins);
     job->setDevicePixelRatio(m_devicePixelRatio);
     if (job->uiDelegate()) {
         KJobWidgets::setWindow(job, qApp->activeWindow());

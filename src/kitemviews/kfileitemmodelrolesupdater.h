@@ -120,6 +120,14 @@ public:
     bool enlargeSmallPreviews() const;
 
     /**
+     * Whale (#37): if enabled, folders get no preview at small icon sizes (up to 22 px). They
+     * show their own icon instead, filled if they are not empty (see #33). Previews of files
+     * are not affected. Disabled by default.
+     */
+    void setSkipFolderPreviewsForSmallIcons(bool skip);
+    bool skipFolderPreviewsForSmallIcons() const;
+
+    /**
      * If \a paused is set to true the asynchronous resolving of roles will be paused.
      * State changes during pauses like changing the icon size or the preview-shown
      * will be remembered and handled after unpausing.
@@ -312,6 +320,17 @@ private:
     void showFilledIconIfFolderNotEmpty(const KFileItem &item);
 
     /**
+     * Whale: true if the icon size is at most 22 px, where the theme draws folders as outlines.
+     */
+    bool hasSmallIconSize() const;
+
+    /**
+     * Whale (#37): the plugins for the next preview job: the enabled ones, without the folder
+     * thumbnailer at small icon sizes if setSkipFolderPreviewsForSmallIcons() is on.
+     */
+    QStringList previewJobPlugins() const;
+
+    /**
      * Starts a PreviewJob for loading the next hover sequence image.
      */
     void loadNextHoverSequencePreview();
@@ -394,6 +413,9 @@ private:
 
     // Property for setEnlargeSmallPreviews()/enlargeSmallPreviews()
     bool m_enlargeSmallPreviews;
+
+    // Whale (#37): property for setSkipFolderPreviewsForSmallIcons()
+    bool m_skipFolderPreviewsForSmallIcons = false;
 
     // True if the role "iconPixmap" should be cleared when resolving the next
     // role with resolveRole(). Is necessary if the preview gets disabled

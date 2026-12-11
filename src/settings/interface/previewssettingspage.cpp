@@ -41,6 +41,7 @@ PreviewsSettingsPage::PreviewsSettingsPage(QWidget *parent)
     , m_localFileSizeBox(nullptr)
     , m_remoteFileSizeBox(nullptr)
     , m_enableRemoteFolderThumbnail(nullptr)
+    , m_skipFolderPreviewsForSmallIcons(nullptr)
 {
     QVBoxLayout *topLayout = new QVBoxLayout(this);
 
@@ -121,6 +122,11 @@ PreviewsSettingsPage::PreviewsSettingsPage(QWidget *parent)
 
     formLayout->addRow(QString(), enableRemoteFolderThumbnailLayout);
 
+    // Whale (#37): at 16 and 22 px a folder preview is too small to show anything useful.
+    m_skipFolderPreviewsForSmallIcons = new QCheckBox(i18nc("@option:check", "Don't show folder previews for small icons (22 px and smaller)"), this);
+    QLabel *foldersGroupLabel = new QLabel(i18nc("@title:group", "Folders:"));
+    formLayout->addRow(foldersGroupLabel, m_skipFolderPreviewsForSmallIcons);
+
     topLayout->addWidget(showPreviewsLabel);
     topLayout->addWidget(m_listView);
     topLayout->addLayout(formLayout);
@@ -134,6 +140,7 @@ PreviewsSettingsPage::PreviewsSettingsPage(QWidget *parent)
     connect(m_localFileSizeBox, &QSpinBox::valueChanged, this, &PreviewsSettingsPage::changed);
     connect(m_remoteFileSizeBox, &QSpinBox::valueChanged, this, &PreviewsSettingsPage::changed);
     connect(m_enableRemoteFolderThumbnail, &QCheckBox::toggled, this, &PreviewsSettingsPage::changed);
+    connect(m_skipFolderPreviewsForSmallIcons, &QCheckBox::toggled, this, &PreviewsSettingsPage::changed);
 }
 
 PreviewsSettingsPage::~PreviewsSettingsPage() = default;
@@ -170,6 +177,9 @@ void PreviewsSettingsPage::applySettings()
     globalConfig.writeEntry("EnableRemoteFolderThumbnail", m_enableRemoteFolderThumbnail->isChecked(), KConfigBase::Normal | KConfigBase::Global);
 
     Dolphin::syncConfig(globalConfig);
+
+    GeneralSettings::setSkipFolderPreviewsForSmallIcons(m_skipFolderPreviewsForSmallIcons->isChecked());
+    GeneralSettings::self()->save();
 }
 
 void PreviewsSettingsPage::restoreDefaults()
@@ -177,6 +187,7 @@ void PreviewsSettingsPage::restoreDefaults()
     m_localFileSizeBox->setValue(DefaultMaxLocalPreviewSize);
     m_remoteFileSizeBox->setValue(DefaultMaxRemotePreviewSize);
     m_enableRemoteFolderThumbnail->setChecked(EnableRemoteFolderThumbnail);
+    m_skipFolderPreviewsForSmallIcons->setChecked(false);
 }
 
 void PreviewsSettingsPage::showEvent(QShowEvent *event)
@@ -238,6 +249,7 @@ void PreviewsSettingsPage::loadSettings()
     m_remoteFileSizeBox->setValue(maxRemoteMByteSize);
 
     m_enableRemoteFolderThumbnail->setChecked(globalConfig.readEntry("EnableRemoteFolderThumbnail", EnableRemoteFolderThumbnail));
+    m_skipFolderPreviewsForSmallIcons->setChecked(GeneralSettings::skipFolderPreviewsForSmallIcons());
 }
 
 #include "moc_previewssettingspage.cpp"

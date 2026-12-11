@@ -146,6 +146,7 @@ void DolphinItemListView::readSettings()
 
     const KConfigGroup globalConfig(KSharedConfig::openConfig(), QStringLiteral("PreviewSettings"));
     setEnabledPlugins(globalConfig.readEntry("Plugins", KIO::PreviewJob::defaultPlugins()));
+    setSkipFolderPreviewsForSmallIcons(GeneralSettings::skipFolderPreviewsForSmallIcons());
 
     const FileNameHighlightingSettings highlighting = FileNameHighlightingSettings::load();
     if (!m_fileNameHighlighter || m_fileNameHighlighter->isEnabled() != highlighting.enabled || m_fileNameHighlighter->rules() != highlighting.rules) {

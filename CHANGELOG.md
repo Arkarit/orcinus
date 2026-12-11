@@ -25,6 +25,9 @@ changes that come from Dolphin itself are not listed here. Versions follow
 - With previews on and small icons (16 and 22 px), a local folder that has no preview but is not
   empty is shown with the filled folder icon, like the folders with previews next to it; only
   empty folders keep the outline (#33).
+- *Interface → Previews → Folders: Don't show folder previews for small icons* (off by default):
+  at 16 and 22 px folders get no preview, which is too small to show anything; non-empty folders
+  show the filled folder icon instead. File previews and larger sizes are not affected (#37).
 
 ## 1.0.0-beta.1 (2026-12-08)
 

@@ -43,6 +43,9 @@ public:
     void setEnlargeSmallPreviews(bool enlarge);
     bool enlargeSmallPreviews() const;
 
+    /** Whale (#37): @see KFileItemModelRolesUpdater::setSkipFolderPreviewsForSmallIcons() */
+    void setSkipFolderPreviewsForSmallIcons(bool skip);
+
     /**
      * Sets the list of enabled thumbnail plugins that are used for previews.
      * Per default all plugins enabled in the KConfigGroup "PreviewSettings"

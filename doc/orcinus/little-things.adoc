@@ -90,6 +90,10 @@ Want a quick backup copy right next to a file? Copy and paste it into the same f
 
 Copies from other folders, and cut files, still get the usual dialog.
 
+=== Folder previews only where they help
+
+At 16 and 22 px, the little pictures inside a folder preview are too small to show anything. With _Interface → Previews → Don't show folder previews for small icons_ (off by default), folders at these sizes show their plain icon instead: filled if there is something inside, as an outline if they are empty. File previews, and folder previews at larger sizes, stay as they are.
+
 [#little-exec-bit]
 === USB sticks without the Christmas tree effect
 

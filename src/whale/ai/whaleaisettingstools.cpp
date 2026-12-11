@@ -61,6 +61,7 @@ const QList<Allowed> &allowed()
           QStringLiteral("ShowStatusBar"),
           QStringLiteral("ShowZoomSlider"),
           QStringLiteral("EnlargeSmallPreviews"),
+          QStringLiteral("SkipFolderPreviewsForSmallIcons"),
           QStringLiteral("SortingChoice"),
           QStringLiteral("HideXTrashFile"),
           QStringLiteral("DynamicView")}},

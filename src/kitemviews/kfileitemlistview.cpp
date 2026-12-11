@@ -93,6 +93,13 @@ bool KFileItemListView::enlargeSmallPreviews() const
     return m_modelRolesUpdater ? m_modelRolesUpdater->enlargeSmallPreviews() : false;
 }
 
+void KFileItemListView::setSkipFolderPreviewsForSmallIcons(bool skip)
+{
+    if (m_modelRolesUpdater) {
+        m_modelRolesUpdater->setSkipFolderPreviewsForSmallIcons(skip);
+    }
+}
+
 void KFileItemListView::setEnabledPlugins(const QStringList &list)
 {
     if (m_modelRolesUpdater) {

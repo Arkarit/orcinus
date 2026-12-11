@@ -193,6 +193,11 @@
             <label>Enlarge Small Previews</label>
             <default>true</default>
         </entry>
+        <!-- Whale (#37) -->
+        <entry name="SkipFolderPreviewsForSmallIcons" type="Bool">
+            <label>Do not show folder previews for icons of 22 px and smaller</label>
+            <default>false</default>
+        </entry>
         <entry name="SortingChoice" type="Enum">
             <choices>
                 <choice name="NaturalSorting" />

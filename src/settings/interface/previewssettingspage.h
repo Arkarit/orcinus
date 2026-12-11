@@ -54,6 +54,7 @@ private:
     QSpinBox *m_localFileSizeBox;
     QSpinBox *m_remoteFileSizeBox;
     QCheckBox *m_enableRemoteFolderThumbnail;
+    QCheckBox *m_skipFolderPreviewsForSmallIcons; // Whale (#37)
 };
 
 #endif
