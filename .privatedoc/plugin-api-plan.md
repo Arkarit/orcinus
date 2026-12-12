@@ -238,6 +238,10 @@ P3a–P3f done on `dev-2.0` (Orcinus side), API 0.2. Notes for the interface rev
   `GitWindowExtension`). Checked in an offscreen Orcinus: menu, enabled state, pull, status message.
   After a job the plugin refreshes the views of all windows itself (`itemVersionsChanged()` of its
   `KVersionControlPlugin`s) instead of `refreshItemStates()`, which covers one window.
+- G3-G5 done 2026-12-13 in one commit: workbench panel (`GitPanel`), `BranchMenu` (menu and panel),
+  commit dialog with diff, staged parts, amend, concluding a merge. Beyond the plan: *Commit…* also in
+  the *Git* menu and the panel. Left out: resolving conflicts, continuing or aborting a rebase.
+  Next: the user's GUI test, then the interface review.
 
 Findings for the interface review after G5:
 - The SDK package did not name the namespace `orcinus/plugins`; added as `ORCINUS_PLUGIN_NAMESPACE`.
@@ -249,3 +253,6 @@ Findings for the interface review after G5:
 - `WindowContext` cannot show a message in the status bar. `orcinus-git` sends it through its
   `KVersionControlPlugin` (`operationCompletedMessage()`); a plugin without one has no way.
 - `WindowContext::url()` is the path as shown, maybe through a symbolic link; document it.
+- A panel cannot tell whether the window is active, or that files in the view changed; `orcinus-git`
+  uses `applicationStateChanged()` and its `KVersionControlPlugin` (`beginRetrieval()`).
+- The dev MCP triggers only a fixed list of actions, so it cannot test the actions of plugins.
