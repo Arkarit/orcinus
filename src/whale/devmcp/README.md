@@ -371,7 +371,8 @@ system itself.
 - Only the current tab's panes are addressed.
 - The automation answers before Dolphin restores its session at start-up; wait for
   the restored state (e.g. `tabs.count`) before acting.
-- Restart tests need a private session bus (`test_m6_acceptance.py` starts one with
-  `dbus-run-session`): Dolphin restores its session only as the only instance.
+- Every acceptance test runs on a private session bus (`run_on_private_bus()` in
+  `mcp_test_support.py`). It starts no services, so no second document portal unmounts the one
+  of the desktop. Restart tests need it too: Dolphin restores its session only as the only instance.
 - Without a window manager (offscreen) the main window is not activated again after
   a dialog closes; only the logical focus (`focus.role`) can be checked then.

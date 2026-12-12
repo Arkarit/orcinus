@@ -30,7 +30,7 @@ import time
 import urllib.parse
 
 sys.dont_write_bytecode = True  # no __pycache__ next to the sources
-from mcp_test_support import Failure, McpClient, Scenario, start_whale, wait_for_instance
+from mcp_test_support import Failure, McpClient, Scenario, run_on_private_bus, start_whale, wait_for_instance
 
 MB = 1024 * 1024
 
@@ -406,19 +406,8 @@ def main():
                         help="files of the tree for the loading state (0: skip that step)")
     parser.add_argument("--keep", action="store_true", help="keep the temporary folder")
     args = parser.parse_args()
-    if not shutil.which("dbus-run-session"):
-        print("skipped: dbus-run-session is missing")
-        return 77
-    if os.environ.get("WHALE_M9_PRIVATE_BUS") != "1":
-        # See test_m6_acceptance.py: a private session bus, output through a file.
-        env = dict(os.environ, WHALE_M9_PRIVATE_BUS="1", PYTHONUNBUFFERED="1")
-        with tempfile.TemporaryFile() as output:
-            code = subprocess.call(["dbus-run-session", "--", sys.executable, *sys.argv], env=env, stdin=subprocess.DEVNULL,
-                                   stdout=output, stderr=subprocess.STDOUT)
-            output.seek(0)
-            for line in output.read().decode(errors="replace").splitlines():
-                if not line.startswith(("dbus-daemon[", "kf.wallet", "qt.qpa.services", "A connection to the bus")):
-                    print(line)
+    code = run_on_private_bus(args.platform)
+    if code is not None:
         return code
     if args.screenshots:
         os.makedirs(args.screenshots, exist_ok=True)

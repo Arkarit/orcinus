@@ -25,7 +25,7 @@ import sys
 import tempfile
 
 sys.dont_write_bytecode = True  # no __pycache__ next to the sources
-from mcp_test_support import Failure, McpClient, Scenario, start_whale, wait_for_instance
+from mcp_test_support import Failure, McpClient, Scenario, run_on_private_bus, start_whale, wait_for_instance
 
 
 def files(folder):
@@ -228,9 +228,9 @@ def main():
     parser.add_argument("--clipboard", action="store_true", help="run C also on a real platform (uses its clipboard)")
     parser.add_argument("--keep", action="store_true", help="keep the temporary folder")
     args = parser.parse_args()
-    if not os.environ.get("DBUS_SESSION_BUS_ADDRESS"):
-        print("skipped: no D-Bus session bus")
-        return 77
+    code = run_on_private_bus(args.platform)
+    if code is not None:
+        return code
     if args.screenshots:
         os.makedirs(args.screenshots, exist_ok=True)
 

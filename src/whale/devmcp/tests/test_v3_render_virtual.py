@@ -26,24 +26,11 @@ import tempfile
 import time
 
 sys.dont_write_bytecode = True  # no __pycache__ next to the sources
-from mcp_test_support import Failure, McpClient, Scenario, start_whale, wait_for_instance
+from mcp_test_support import BUS_CONFIG, Failure, McpClient, Scenario, start_whale, wait_for_instance
 from test_v3_acceptance import png, test_video
 
 SKIPPED = 77
 PRIVATE_BUS = "WHALE_V3_RENDER_PRIVATE_BUS"
-# A session bus that starts no services: portals or a wallet started on it would outlive it.
-BUS_CONFIG = """<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
- "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
-<busconfig>
-  <type>session</type>
-  <listen>unix:tmpdir=/tmp</listen>
-  <policy context="default">
-    <allow send_destination="*" eavesdrop="true"/>
-    <allow eavesdrop="true"/>
-    <allow own="*"/>
-  </policy>
-</busconfig>
-"""
 
 
 def screenshot(client, path):

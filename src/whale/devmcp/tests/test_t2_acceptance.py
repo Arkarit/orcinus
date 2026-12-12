@@ -30,14 +30,13 @@ import json
 import os
 import pathlib
 import shutil
-import subprocess
 import sys
 import tempfile
 import time
 import urllib.parse
 
 sys.dont_write_bytecode = True  # no __pycache__ next to the sources
-from mcp_test_support import Failure, McpClient, Scenario, start_whale, wait_for_instance
+from mcp_test_support import Failure, McpClient, Scenario, run_on_private_bus, start_whale, wait_for_instance
 import wayland_real_input
 
 ROUTED = ["movetotrash", "deletefile", "renamefile", "edit_cut", "edit_copy", "copy_location"]
@@ -340,19 +339,8 @@ def main():
     parser.add_argument("--screenshots", help="directory for a screenshot after every step")
     parser.add_argument("--keep", action="store_true", help="keep the temporary folder")
     args = parser.parse_args()
-    if not shutil.which("dbus-run-session"):
-        print("skipped: dbus-run-session is missing")
-        return 77
-    if os.environ.get("WHALE_T2_PRIVATE_BUS") != "1":
-        env = dict(os.environ, WHALE_T2_PRIVATE_BUS="1", PYTHONUNBUFFERED="1")
-        env["WHALE_SESSION_BUS_ADDRESS"] = os.environ.get("DBUS_SESSION_BUS_ADDRESS", "")
-        with tempfile.TemporaryFile() as output:
-            code = subprocess.call(["dbus-run-session", "--", sys.executable, *sys.argv], env=env, stdin=subprocess.DEVNULL,
-                                   stdout=output, stderr=subprocess.STDOUT)
-            output.seek(0)
-            for line in output.read().decode(errors="replace").splitlines():
-                if not line.startswith(("dbus-daemon[", "kf.wallet", "qt.qpa.services", "A connection to the bus")):
-                    print(line)
+    code = run_on_private_bus(args.platform)
+    if code is not None:
         return code
     if args.screenshots:
         os.makedirs(args.screenshots, exist_ok=True)

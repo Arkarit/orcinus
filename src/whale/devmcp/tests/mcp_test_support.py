@@ -8,9 +8,15 @@ runner that waits inside Whale, and starting a Whale in a profile of its own."""
 
 import json
 import os
+import pathlib
+import shutil
+import signal
 import subprocess
 import sys
+import tempfile
 import time
+
+SKIPPED = 77
 
 class Failure(Exception):
     pass
@@ -37,6 +43,90 @@ def portal_hint():
             + (" and systemd stopped restarting it" if limited else "")
             + "; Whale blocks while exporting URLs to it, so this is likely not a Whale bug."
             " See journalctl --user -u xdg-document-portal.service]")
+
+
+# A session bus that starts no services. A second document portal would unmount the one of the
+# developer's session (both use $XDG_RUNTIME_DIR/doc), and portals or a wallet would outlive the bus.
+BUS_CONFIG = """<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <type>session</type>
+  <listen>unix:tmpdir=/tmp</listen>
+  <policy context="default">
+    <allow send_destination="*" eavesdrop="true"/>
+    <allow eavesdrop="true"/>
+    <allow own="*"/>
+  </policy>
+</busconfig>
+"""
+PRIVATE_BUS = "WHALE_TEST_PRIVATE_BUS"
+
+
+def processes_with_environment(entry):
+    """The pids of the user's processes that were started with @p entry ("NAME=value")."""
+    pids = []
+    for process in pathlib.Path("/proc").glob("[0-9]*"):
+        try:
+            if entry.encode() in (process / "environ").read_bytes().split(b"\0"):
+                pids.append(int(process.name))
+        except OSError:
+            pass  # ended meanwhile, or not ours
+    return pids
+
+
+def end_processes_with_environment(entry):
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        for pid in processes_with_environment(entry):
+            try:
+                os.kill(pid, sig)
+            except ProcessLookupError:
+                pass
+        deadline = time.monotonic() + 3
+        while processes_with_environment(entry):
+            if time.monotonic() > deadline:
+                break
+            time.sleep(0.05)
+        else:
+            return
+
+
+def run_on_private_bus(platform):
+    """Runs the test script again on a D-Bus session of its own (see BUS_CONFIG) and returns its
+    exit code; returns None in that second run, which does the testing.
+    On the @p platform offscreen the test also gets a runtime directory of its own and no
+    display, so nothing it starts can reach the developer's desktop. Other platforms keep both:
+    the Wayland socket is in the runtime directory. WHALE_SESSION_BUS_ADDRESS is the bus of the
+    session, for the real input through its KWin."""
+    if os.environ.get(PRIVATE_BUS) == "1":
+        return None
+    if not shutil.which("dbus-run-session"):
+        print("skipped: dbus-run-session is missing")
+        return SKIPPED
+    env = dict(os.environ, PYTHONUNBUFFERED="1", **{PRIVATE_BUS: "1"})
+    env["WHALE_SESSION_BUS_ADDRESS"] = os.environ.get("DBUS_SESSION_BUS_ADDRESS", "")
+    directory = tempfile.mkdtemp(prefix="whale-bus-")  # mode 700, as a runtime directory needs
+    if platform == "offscreen":
+        env["XDG_RUNTIME_DIR"] = directory
+        for name in ("DISPLAY", "WAYLAND_DISPLAY", "WAYLAND_SOCKET"):
+            env.pop(name, None)
+    config = pathlib.Path(directory) / "bus.conf"
+    config.write_text(BUS_CONFIG)
+    try:
+        # The output goes through a file: a process that outlives the test would keep a
+        # caller like ctest waiting on a pipe.
+        with tempfile.TemporaryFile() as output:
+            code = subprocess.call(["dbus-run-session", "--config-file", str(config), "--", sys.executable, *sys.argv],
+                                   env=env, stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT)
+            output.seek(0)
+            for line in output.read().decode(errors="replace").splitlines():
+                # The private bus' own messages are noise here.
+                if not line.startswith(("dbus-daemon[", "kf.wallet", "qt.qpa.services", "A connection to the bus")):
+                    print(line)
+        return code
+    finally:
+        if platform == "offscreen":
+            end_processes_with_environment(f"XDG_RUNTIME_DIR={directory}")
+        shutil.rmtree(directory, ignore_errors=True)
 
 
 class McpClient:
