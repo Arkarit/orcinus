@@ -213,6 +213,7 @@ one commit with tests, both builds green. API version 0.1 → 0.2 (preview, exac
 
 Decisions (user, 2026-12-11): E1–E5 as recommended. Orcinus side P3a–P3f first, then a joint
 review of the interface before the `orcinus-git` steps G1–G5.
+Changed 2026-12-12 (user): the joint review comes after G5, before the freeze (P5).
 
 ### P3 progress (2026-12-11)
 
@@ -228,3 +229,16 @@ P3a–P3f done on `dev-2.0` (Orcinus side), API 0.2. Notes for the interface rev
   (KPluginMetaData semantics); the in-tree ones have it.
 - Plugin menus are inserted into the menu bar after `setupGUI()` (and again after `createGUI()`);
   the hamburger menu is not checked yet.
+
+### G progress
+
+- G1 done 2026-12-12: one module in `orcinus/plugins`, `GitPlugin` + `GitWindowPlugin` (its extension
+  is still empty). Checked in an offscreen Orcinus: on by default, the *Plugins* switch works.
+
+Findings for the interface review after G5:
+- The SDK package did not name the namespace `orcinus/plugins`; added as `ORCINUS_PLUGIN_NAMESPACE`.
+- There is no `<Orcinus/Version>` header next to `<orcinus/version.h>`, unlike for the classes.
+- A plugin whose metadata comes from a `.json.in` keeps the old metadata (and API version) after a
+  change: AUTOMOC does not track the file. `orcinus-git` sets `AUTOMOC_DEPEND_FILTERS` and
+  `OBJECT_DEPENDS` itself; the SDK could offer a CMake function (configure, add, install) instead.
+- The example plugins state an `Id` in their JSON, which KCoreAddons warns about.
