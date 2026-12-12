@@ -20,10 +20,38 @@
 #include <QDir>
 #include <QFile>
 #include <QGraphicsView>
+#include <QPaintEvent>
+#include <QPixmap>
 #include <QSignalSpy>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
+
+/**
+ * Collects the area of a viewport that gets repainted.
+ */
+class PaintRecorder : public QObject
+{
+public:
+    explicit PaintRecorder(QWidget *widget)
+        : m_widget(widget)
+    {
+        widget->installEventFilter(this);
+    }
+
+    bool eventFilter(QObject *watched, QEvent *event) override
+    {
+        if (watched == m_widget && event->type() == QEvent::Paint) {
+            region += static_cast<QPaintEvent *>(event)->region();
+        }
+        return false;
+    }
+
+    QRegion region;
+
+private:
+    QWidget *m_widget;
+};
 
 /**
  * Tinting the background of expanded folders in the compact view by depth (ET2).
@@ -61,6 +89,9 @@ private Q_SLOTS:
     void testDetailsNamesStickToTheTop();
     void testDetailsNamesWithoutColorsAreNotCoveredByStripes();
     void testDetailsScreenshots();
+    void testChangedIconRepaintsOnlyItsItem_data();
+    void testChangedIconRepaintsOnlyItsItem();
+    void testRenamedFolderRepaintsItsName();
     void testScreenshots();
 
 private:
@@ -561,6 +592,75 @@ void WhaleExpansionTintTest::testScreenshots()
             QVERIFY(m_container->grab().save(dir + QLatin1Char('/') + name));
         }
     }
+}
+
+void WhaleExpansionTintTest::testChangedIconRepaintsOnlyItsItem_data()
+{
+    QTest::addColumn<bool>("details");
+
+    QTest::newRow("compact") << false;
+    QTest::newRow("details") << true;
+}
+
+/**
+ * The previews of a folder arrive one by one. Each of them must not repaint the entire view.
+ */
+void WhaleExpansionTintTest::testChangedIconRepaintsOnlyItsItem()
+{
+    QFETCH(bool, details);
+
+    if (details) {
+        setUpDetailsView();
+    } else {
+        setUpNamesView();
+    }
+    m_view->setExpansionTintColors({QColor(255, 200, 200), QColor(200, 255, 200)});
+    m_view->setExpansionNameOpacity(0.5);
+    QTest::qWait(100);
+
+    const int index = indexOf(QStringLiteral("projects/settings/interface/settingspage03.cpp"));
+    QVERIFY(index >= 0);
+    QPixmap pixmap(16, 16);
+    pixmap.fill(Qt::red);
+    SmallHash data;
+    data.insert("iconPixmap", pixmap);
+
+    // The first change after switching the tints on may repaint everything once.
+    QVERIFY(m_model->setData(index + 1, data));
+    QTest::qWait(100);
+
+    auto graphicsView = qobject_cast<QGraphicsView *>(m_container->viewport());
+    QVERIFY(graphicsView);
+    PaintRecorder recorder(graphicsView->viewport());
+    QVERIFY(m_model->setData(index, data));
+    QTRY_VERIFY(!recorder.region.isEmpty());
+    QTest::qWait(50);
+
+    const QRect item = m_view->itemRect(index).toAlignedRect();
+    QVERIFY2(recorder.region.boundingRect().height() <= item.height() + 8, qPrintable(QString::number(recorder.region.boundingRect().height())));
+    QVERIFY(recorder.region.intersects(item));
+}
+
+/**
+ * The name of an expanded folder is also painted next to its contents, outside of its item.
+ */
+void WhaleExpansionTintTest::testRenamedFolderRepaintsItsName()
+{
+    setUpNamesView();
+    m_view->setExpansionNameOpacity(0.5);
+    QTest::qWait(100);
+
+    const int index = indexOf(QStringLiteral("projects/settings/interface"));
+    QVERIFY(index >= 0);
+    const QRect child = m_view->itemSlotRect(index + 3).toAlignedRect();
+
+    auto graphicsView = qobject_cast<QGraphicsView *>(m_container->viewport());
+    QVERIFY(graphicsView);
+    PaintRecorder recorder(graphicsView->viewport());
+    SmallHash data;
+    data.insert("text", QStringLiteral("interfacf")); // as wide and at the same place as before
+    QVERIFY(m_model->setData(index, data));
+    QTRY_VERIFY(recorder.region.intersects(child));
 }
 
 void WhaleExpansionTintTest::setUpNamesView()

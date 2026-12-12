@@ -36,6 +36,8 @@ changes that come from Dolphin itself are not listed here. Versions follow
 - *Interface → Previews → Folders: Don't show folder previews for small icons* (off by default):
   at 16 and 22 px folders get no preview, which is too small to show anything; non-empty folders
   show the filled folder icon instead. File previews and larger sizes are not affected (#37).
+- Previews appear faster in the Compact and Details view: with the tints or names of expanded
+  folders switched on (the default), each single preview repainted the entire view.
 
 ## 1.0.0-beta.1 (2026-12-08)
 
