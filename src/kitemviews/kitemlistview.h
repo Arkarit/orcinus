@@ -840,6 +840,13 @@ private:
     void updateExpansionTintItem();
 
     /**
+     * @return The position of everything the tints and names are painted along: the slots of
+     *         the visible items and the name column. While it stays the same, changed data of an
+     *         item other than its name does not change the tints and names.
+     */
+    QList<QRectF> expansionTintGeometry() const;
+
+    /**
      * Helper method for updateExpansionIndicators().
      * @return True if the item with the index \a index has a sibling successor
      *         (= the item is not the last item of the current hierarchy).
@@ -882,6 +889,8 @@ private:
     qreal m_expansionNameOpacity;
     bool m_treeLinesShown;
     KItemListExpansionTintItem *m_expansionTintItem;
+    QList<QRectF> m_expansionTintGeometry; // at the last update of m_expansionTintItem in doLayout()
+    bool m_keepUnmovedExpansionTints = false; // during slotItemsChanged()
     bool m_horizontalScrollingEnabled = true;
 
     // The widget that shows the scene. The items paint with its palette, except for Base.

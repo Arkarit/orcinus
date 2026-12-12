@@ -31,6 +31,7 @@
 #include <QGraphicsView>
 #include <QGuiApplication>
 #include <QPropertyAnimation>
+#include <QScopedValueRollback>
 #include <QStyleOptionRubberBand>
 #include <QTimer>
 #include <QVariantAnimation>
@@ -1844,6 +1845,9 @@ void KItemListView::slotItemsMoved(const KItemRange &itemRange, const QList<int>
 
 void KItemListView::slotItemsChanged(const KItemRangeList &itemRanges, const QSet<QByteArray> &roles)
 {
+    // The names of expanded folders are painted behind their contents too.
+    const QScopedValueRollback<bool> keepTints(m_keepUnmovedExpansionTints, !roles.isEmpty() && !roles.contains("text"));
+
     const bool updateSizeHints = itemSizeHintUpdateRequired(roles);
     if (updateSizeHints && m_itemSize.isEmpty()) {
         updatePreferredColumnWidths(itemRanges);
@@ -2450,7 +2454,13 @@ void KItemListView::doLayout(LayoutAnimationHint hint, int changedIndex, int cha
 
     if (m_expansionTintItem->isVisible()) {
         // The tints and names reach beyond the item widgets up to the end of their columns.
-        m_expansionTintItem->update();
+        // Updating them repaints the entire view, which is too expensive for each single preview
+        // that arrives: slotItemsChanged() only needs it if something moved.
+        const QList<QRectF> geometry = expansionTintGeometry();
+        if (!m_keepUnmovedExpansionTints || m_expansionTintGeometry != geometry) {
+            m_expansionTintGeometry = geometry;
+            m_expansionTintItem->update();
+        }
     }
     emitOffsetChanges();
 }
@@ -3430,6 +3440,28 @@ void KItemListView::updateExpansionTintItem()
 {
     m_expansionTintItem->setVisible(!m_expansionTintColors.isEmpty() || m_expansionNameOpacity > 0);
     m_expansionTintItem->update();
+}
+
+QList<QRectF> KItemListView::expansionTintGeometry() const
+{
+    QList<QRectF> geometry;
+    const int first = m_layouter->firstVisibleIndex();
+    const int last = m_layouter->lastVisibleIndex();
+    if (first < 0 || last < first) {
+        return geometry;
+    }
+
+    const bool details = scrollOrientation() == Qt::Vertical;
+    geometry.reserve(last - first + 2);
+    if (details && !m_visibleRoles.isEmpty()) {
+        geometry.append(QRectF(m_headerWidget->leftPadding(), 0, m_headerWidget->columnWidth(m_visibleRoles.first()), first));
+    } else {
+        geometry.append(QRectF(0, 0, 0, first));
+    }
+    for (int index = first; index <= last; ++index) {
+        geometry.append(details ? m_layouter->itemRect(index) : itemSlotRect(index));
+    }
+    return geometry;
 }
 
 void KItemListView::updateSiblingsInformation(int firstIndex, int lastIndex)
