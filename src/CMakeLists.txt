@@ -83,6 +83,7 @@ target_sources(dolphinprivate PRIVATE
     kitemviews/kfileitemmodel.cpp
     kitemviews/kfileitemmodelrolesupdater.cpp
     kitemviews/previewjobkill.cpp
+    kitemviews/previewmemorycache.cpp
     kitemviews/kitemlistcontainer.cpp
     kitemviews/kitemlistcontroller.cpp
     kitemviews/kitemlistgroupheader.cpp
@@ -145,6 +146,7 @@ target_sources(dolphinprivate PRIVATE
     kitemviews/kfileitemmodel.h
     kitemviews/kfileitemmodelrolesupdater.h
     kitemviews/previewjobkill.h
+    kitemviews/previewmemorycache.h
     kitemviews/kitemlistcontainer.h
     kitemviews/kitemlistcontroller.h
     kitemviews/kitemlistgroupheader.h

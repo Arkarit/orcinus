@@ -13,6 +13,8 @@ changes that come from Dolphin itself are not listed here. Versions follow
 
 - Previews appear faster in the Compact and Details view: with the tints or names of expanded
   folders switched on (the default), each single preview repainted the entire view.
+- The previews of files are there at once when a folder is entered again: they are kept in memory
+  (up to 128 MiB) instead of being loaded from disk one by one each time.
 
 ## 1.0.0-beta.1 (2026-12-08)
 

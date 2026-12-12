@@ -293,6 +293,12 @@ private:
     void startPreviewJob();
 
     /**
+     * Applies the previews that PreviewMemoryCache still has to the items in
+     * m_pendingPreviewItems and removes these items from there.
+     */
+    void applyCachedPreviews();
+
+    /**
      * Transforms a raw preview image from a PreviewJob, applying scale and frame.
      * The transform is done in QImage space and converted to a QPixmap once.
      *

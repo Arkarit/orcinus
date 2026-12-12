@@ -25,6 +25,7 @@
 
 #include "dolphin_contentdisplaysettings.h"
 #include "previewjobkill.h"
+#include "previewmemorycache.h"
 
 #if HAVE_BALOO
 #include "private/kbaloorolesprovider.h"
@@ -61,6 +62,9 @@ namespace
 // Maximum time in ms that the KFileItemModelRolesUpdater
 // may perform a blocking operation
 const int MaxBlockTimeout = 200;
+
+// Maximum time in ms for applying previews that are still in memory.
+const int MaxCachedPreviewsTime = 100;
 
 // If the number of items is smaller than ResolveAllItemsLimit,
 // the roles of all items will be resolved.
@@ -615,6 +619,8 @@ void KFileItemModelRolesUpdater::slotGotPreview(const KFileItem &item, const QIm
         return;
     }
 
+    PreviewMemoryCache::instance().insert(item, cacheSize(), m_devicePixelRatio, m_enabledPlugins, {image, m_previewJob->handlesSequences()});
+
     SmallHash data = rolesData(item, index);
     data.insert("iconPixmap", transformPreviewImage(image));
     data.insert("supportsSequencing", m_previewJob->handlesSequences());
@@ -989,6 +995,7 @@ void KFileItemModelRolesUpdater::startUpdating()
             }
         }
 
+        applyCachedPreviews();
         startPreviewJob();
     } else {
         m_pendingIndexes = indexes;
@@ -1022,6 +1029,36 @@ void KFileItemModelRolesUpdater::updateVisibleIcons()
     // KFileItemListView::initializeItemListWidget(KItemListWidget*) will load
     // preliminary icons (i.e., without mime type determination) for the
     // remaining items.
+}
+
+void KFileItemModelRolesUpdater::applyCachedPreviews()
+{
+    QElapsedTimer timer;
+    timer.start();
+
+    const KFileItemList items = m_pendingPreviewItems;
+    KFileItemList missingItems;
+    missingItems.reserve(items.count());
+    for (const KFileItem &item : items) {
+        // The visible items come first. If time runs out, the preview job does the rest.
+        const bool timeLeft = timer.elapsed() < MaxCachedPreviewsTime;
+        const auto preview = timeLeft ? PreviewMemoryCache::instance().find(item, cacheSize(), m_devicePixelRatio, m_enabledPlugins) : std::nullopt;
+        const int index = preview ? m_model->index(item) : -1;
+        if (index < 0) {
+            missingItems.append(item);
+            continue;
+        }
+
+        // As in slotGotPreview().
+        m_changedItems.remove(item);
+        SmallHash data = rolesData(item, index);
+        data.insert("iconPixmap", transformPreviewImage(preview->image));
+        data.insert("supportsSequencing", preview->supportsSequencing);
+        setModelData(index, data);
+        applyResolvedRoles(index, ResolveAll, item);
+        m_finishedItems.insert(item);
+    }
+    m_pendingPreviewItems = missingItems;
 }
 
 void KFileItemModelRolesUpdater::startPreviewJob()
