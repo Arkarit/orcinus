@@ -7,6 +7,7 @@
 #include "kitemviews/kfileitemmodelrolesupdater.h"
 #include "dolphin_contentdisplaysettings.h"
 #include "kitemviews/kfileitemmodel.h"
+#include "kitemviews/previewmemorycache.h"
 #include "testdir.h"
 
 #include <KIO/CopyJob>
@@ -51,6 +52,8 @@ private Q_SLOTS:
     void testANonEmptyFolderWithoutPreviewIsFilledAtSmallSizes();
     void testFolderPreviewsCanBeSkippedForSmallIcons();
     void testAFilledFolderDoesNotFlickerWhenItChanges();
+    void testPreviewsInMemoryAreAppliedAtOnce();
+    void testPreviewMemoryCacheValidity();
 };
 
 void KFileItemModelRolesUpdaterTest::testSharesChangedUpdatesOverlays()
@@ -501,6 +504,89 @@ void KFileItemModelRolesUpdaterTest::testAFilledFolderDoesNotFlickerWhenItChange
     // The very same picture: not even repainted.
     QCOMPARE(pixmapChanges, 0);
     QCOMPARE(pixmap().cacheKey(), filledKey);
+}
+
+// When a folder is entered again, the previews of its files come from memory, before the view
+// is painted, instead of one by one from KIO.
+void KFileItemModelRolesUpdaterTest::testPreviewsInMemoryAreAppliedAtOnce()
+{
+    TestDir testDir;
+    const QDateTime lastYear = QDateTime::currentDateTime().addYears(-1);
+    testDir.createFile(QStringLiteral("known.txt"), "known\n", lastYear);
+    testDir.createFile(QStringLiteral("unknown.txt"), "unknown\n", lastYear);
+
+    // No preview plugin: KIO delivers nothing, only the memory can.
+    const QStringList plugins;
+    QImage image(128, 128, QImage::Format_RGB32);
+    image.fill(Qt::red);
+
+    KFileItemModel model;
+    model.setRoles({"text", "size"});
+    KFileItemModelRolesUpdater updater(&model);
+    updater.setEnabledPlugins(plugins);
+    updater.setDevicePixelRatio(1.0);
+    updater.setIconSize(QSize(64, 64));
+    QSignalSpy loadingCompletedSpy(&model, &KFileItemModel::directoryLoadingCompleted);
+    model.loadDirectory(testDir.url());
+    QVERIFY(loadingCompletedSpy.wait());
+    QCOMPARE(model.count(), 2);
+    updater.setVisibleIndexRange(0, model.count());
+
+    const int known = model.index(QUrl::fromLocalFile(testDir.path() + QStringLiteral("/known.txt")));
+    const int unknown = model.index(QUrl::fromLocalFile(testDir.path() + QStringLiteral("/unknown.txt")));
+    PreviewMemoryCache::instance().insert(model.fileItem(known), QSize(128, 128), 1.0, plugins, {image, true});
+
+    updater.setPreviewsShown(true);
+    // Without returning to the event loop.
+    const QPixmap pixmap = model.data(known).value("iconPixmap").value<QPixmap>();
+    QVERIFY(!pixmap.isNull());
+    QCOMPARE(pixmap.toImage().pixelColor(pixmap.rect().center()), QColor(Qt::red));
+    QVERIFY(model.data(known).value("supportsSequencing").toBool());
+    QVERIFY(model.data(unknown).value("iconPixmap").value<QPixmap>().isNull());
+}
+
+void KFileItemModelRolesUpdaterTest::testPreviewMemoryCacheValidity()
+{
+    TestDir testDir;
+    const QDateTime lastYear = QDateTime::currentDateTime().addYears(-1);
+    testDir.createFile(QStringLiteral("file.txt"), "one\n", lastYear);
+    testDir.createFile(QStringLiteral("new.txt"), "new\n");
+    testDir.createDir(QStringLiteral("folder"), lastYear);
+    const auto itemFor = [&testDir](const QString &name) {
+        return KFileItem(QUrl::fromLocalFile(testDir.path() + QLatin1Char('/') + name));
+    };
+
+    const QSize size(128, 128);
+    const QStringList plugins{QStringLiteral("textthumbnail")};
+    QImage image(size, QImage::Format_RGB32);
+    image.fill(Qt::red);
+    PreviewMemoryCache &cache = PreviewMemoryCache::instance();
+
+    const KFileItem file = itemFor(QStringLiteral("file.txt"));
+    cache.insert(file, size, 1.0, plugins, {image, false});
+    QVERIFY(cache.find(file, size, 1.0, plugins));
+    // Other sizes and scale factors have previews of their own.
+    QVERIFY(!cache.find(file, QSize(256, 256), 1.0, plugins));
+    QVERIFY(!cache.find(file, size, 2.0, plugins));
+
+    // The preview of a folder depends on its contents.
+    const KFileItem folder = itemFor(QStringLiteral("folder"));
+    cache.insert(folder, size, 1.0, plugins, {image, false});
+    QVERIFY(!cache.find(folder, size, 1.0, plugins));
+
+    // A file written just now might change again with the same modification time.
+    const KFileItem newFile = itemFor(QStringLiteral("new.txt"));
+    cache.insert(newFile, size, 1.0, plugins, {image, false});
+    QVERIFY(!cache.find(newFile, size, 1.0, plugins));
+
+    // A changed file, with the same size.
+    testDir.createFile(QStringLiteral("file.txt"), "two\n", lastYear.addDays(1));
+    QVERIFY(!cache.find(itemFor(QStringLiteral("file.txt")), size, 1.0, plugins));
+    QVERIFY(cache.find(file, size, 1.0, plugins));
+
+    // With other plugins the previews might look different.
+    QVERIFY(!cache.find(file, size, 1.0, {}));
+    QVERIFY(!cache.find(file, size, 1.0, plugins));
 }
 
 QTEST_MAIN(KFileItemModelRolesUpdaterTest)
