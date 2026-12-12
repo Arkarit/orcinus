@@ -234,6 +234,10 @@ P3a–P3f done on `dev-2.0` (Orcinus side), API 0.2. Notes for the interface rev
 
 - G1 done 2026-12-12: one module in `orcinus/plugins`, `GitPlugin` + `GitWindowPlugin` (its extension
   is still empty). Checked in an offscreen Orcinus: on by default, the *Plugins* switch works.
+- G2 done 2026-12-12: *Git* menu with Fetch, Pull, Push (`GitJob`, `GitOperations`,
+  `GitWindowExtension`). Checked in an offscreen Orcinus: menu, enabled state, pull, status message.
+  After a job the plugin refreshes the views of all windows itself (`itemVersionsChanged()` of its
+  `KVersionControlPlugin`s) instead of `refreshItemStates()`, which covers one window.
 
 Findings for the interface review after G5:
 - The SDK package did not name the namespace `orcinus/plugins`; added as `ORCINUS_PLUGIN_NAMESPACE`.
@@ -242,3 +246,6 @@ Findings for the interface review after G5:
   change: AUTOMOC does not track the file. `orcinus-git` sets `AUTOMOC_DEPEND_FILTERS` and
   `OBJECT_DEPENDS` itself; the SDK could offer a CMake function (configure, add, install) instead.
 - The example plugins state an `Id` in their JSON, which KCoreAddons warns about.
+- `WindowContext` cannot show a message in the status bar. `orcinus-git` sends it through its
+  `KVersionControlPlugin` (`operationCompletedMessage()`); a plugin without one has no way.
+- `WindowContext::url()` is the path as shown, maybe through a symbolic link; document it.
