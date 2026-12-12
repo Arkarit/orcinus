@@ -17,6 +17,7 @@
 
 #include <QElapsedTimer>
 #include <QHash>
+#include <QImage>
 #include <QObject>
 #include <QSet>
 #include <QSize>
@@ -354,6 +355,24 @@ private:
 
     void killPreviewJob();
 
+    /** A result of the preview job that is not shown yet. */
+    struct ReceivedPreview {
+        KFileItem item;
+        QImage image;
+        bool supportsSequencing;
+        bool failed;
+    };
+
+    /**
+     * Collects \a preview for applyReceivedPreviews().
+     *
+     * Each preview set on the model updates the window. If the window contains an OpenGL or
+     * Qt Quick widget, even a hidden one, Qt composes it on the GPU and every update waits for
+     * the next refresh of the screen. Previews shown one by one then arrive at the refresh rate.
+     */
+    void addReceivedPreview(const ReceivedPreview &preview);
+    void applyReceivedPreviews();
+
     QList<int> indexesToResolve() const;
 
     void trimHoverSequenceLoadedItems();
@@ -426,6 +445,10 @@ private:
     KFileItemList m_pendingPreviewItems;
 
     KIO::PreviewJob *m_previewJob;
+
+    // Results of the preview job, shown together when the timer fires.
+    QList<ReceivedPreview> m_receivedPreviews;
+    QTimer *m_receivedPreviewsTimer;
 
     // Info about the item that the user currently hovers, and the current sequence
     // index for thumb generation.

@@ -66,6 +66,9 @@ const int MaxBlockTimeout = 200;
 // Maximum time in ms for applying previews that are still in memory.
 const int MaxCachedPreviewsTime = 100;
 
+// Time in ms during which arriving previews are collected before they are shown together.
+const int ReceivedPreviewsInterval = 40;
+
 // If the number of items is smaller than ResolveAllItemsLimit,
 // the roles of all items will be resolved.
 const int ResolveAllItemsLimit = 500;
@@ -98,6 +101,7 @@ KFileItemModelRolesUpdater::KFileItemModelRolesUpdater(KFileItemModel *model, QO
     , m_pendingIndexes()
     , m_pendingPreviewItems()
     , m_previewJob()
+    , m_receivedPreviewsTimer(new QTimer(this))
     , m_hoverSequenceItem()
     , m_hoverSequenceIndex(0)
     , m_hoverSequencePreviewJob(nullptr)
@@ -120,6 +124,10 @@ KFileItemModelRolesUpdater::KFileItemModelRolesUpdater(KFileItemModel *model, QO
     connect(m_model, &KFileItemModel::itemsChanged, this, &KFileItemModelRolesUpdater::slotItemsChanged);
     connect(m_model, &KFileItemModel::itemsMoved, this, &KFileItemModelRolesUpdater::slotItemsMoved);
     connect(m_model, &KFileItemModel::sortRoleChanged, this, &KFileItemModelRolesUpdater::slotSortRoleChanged);
+
+    m_receivedPreviewsTimer->setSingleShot(true);
+    m_receivedPreviewsTimer->setInterval(ReceivedPreviewsInterval);
+    connect(m_receivedPreviewsTimer, &QTimer::timeout, this, &KFileItemModelRolesUpdater::applyReceivedPreviews);
 
     m_recentlyChangedItemsTimer = new QTimer(this);
     m_recentlyChangedItemsTimer->setSingleShot(true);
@@ -614,22 +622,13 @@ void KFileItemModelRolesUpdater::slotGotPreview(const KFileItem &item, const QIm
 
     m_changedItems.remove(item);
 
-    const int index = m_model->index(item);
-    if (index < 0) {
+    if (m_model->index(item) < 0) {
         return;
     }
 
-    PreviewMemoryCache::instance().insert(item, cacheSize(), m_devicePixelRatio, m_enabledPlugins, {image, m_previewJob->handlesSequences()});
-
-    SmallHash data = rolesData(item, index);
-    data.insert("iconPixmap", transformPreviewImage(image));
-    data.insert("supportsSequencing", m_previewJob->handlesSequences());
-
-    setModelData(index, data);
-    Q_EMIT previewJobFinished(); // For unit testing
-
-    applyResolvedRoles(index, ResolveAll, item);
-    m_finishedItems.insert(item);
+    const bool supportsSequencing = m_previewJob->handlesSequences();
+    PreviewMemoryCache::instance().insert(item, cacheSize(), m_devicePixelRatio, m_enabledPlugins, {image, supportsSequencing});
+    addReceivedPreview({item, image, supportsSequencing, false});
 }
 
 void KFileItemModelRolesUpdater::slotPreviewFailed(const KFileItem &item)
@@ -639,16 +638,44 @@ void KFileItemModelRolesUpdater::slotPreviewFailed(const KFileItem &item)
     }
 
     m_changedItems.remove(item);
+    addReceivedPreview({item, QImage(), false, true});
+}
 
-    const int index = m_model->index(item);
-    if (index >= 0) {
+void KFileItemModelRolesUpdater::addReceivedPreview(const ReceivedPreview &preview)
+{
+    m_receivedPreviews.append(preview);
+    if (!m_receivedPreviewsTimer->isActive()) {
+        m_receivedPreviewsTimer->start();
+    }
+}
+
+void KFileItemModelRolesUpdater::applyReceivedPreviews()
+{
+    m_receivedPreviewsTimer->stop();
+
+    const QList<ReceivedPreview> previews = std::exchange(m_receivedPreviews, {});
+    for (const ReceivedPreview &preview : previews) {
+        const int index = m_model->index(preview.item);
+        if (index < 0) {
+            continue;
+        }
+
         SmallHash data;
-        data.insert("iconPixmap", QPixmap());
+        if (preview.failed) {
+            data.insert("iconPixmap", QPixmap());
+        } else {
+            data = rolesData(preview.item, index);
+            data.insert("iconPixmap", transformPreviewImage(preview.image));
+            data.insert("supportsSequencing", preview.supportsSequencing);
+        }
 
         setModelData(index, data);
+        if (!preview.failed) {
+            Q_EMIT previewJobFinished(); // For unit testing
+        }
 
-        applyResolvedRoles(index, ResolveAll, item);
-        m_finishedItems.insert(item);
+        applyResolvedRoles(index, ResolveAll, preview.item);
+        m_finishedItems.insert(preview.item);
     }
 }
 
@@ -660,6 +687,7 @@ void KFileItemModelRolesUpdater::slotPreviewJobFinished()
         return;
     }
 
+    applyReceivedPreviews();
     m_state = Idle;
 
     if (!m_pendingPreviewItems.isEmpty()) {
@@ -1561,6 +1589,10 @@ void KFileItemModelRolesUpdater::killPreviewJob()
         m_previewJob = nullptr;
         m_pendingPreviewItems.clear();
     }
+
+    // Their items are not finished yet, so the next update gets them again, from memory.
+    m_receivedPreviewsTimer->stop();
+    m_receivedPreviews.clear();
 }
 
 QList<int> KFileItemModelRolesUpdater::indexesToResolve() const
