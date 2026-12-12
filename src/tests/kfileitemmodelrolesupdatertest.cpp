@@ -54,6 +54,7 @@ private Q_SLOTS:
     void testAFilledFolderDoesNotFlickerWhenItChanges();
     void testPreviewsInMemoryAreAppliedAtOnce();
     void testPreviewMemoryCacheValidity();
+    void testReceivedPreviewsAreShownTogether();
 };
 
 void KFileItemModelRolesUpdaterTest::testSharesChangedUpdatesOverlays()
@@ -587,6 +588,39 @@ void KFileItemModelRolesUpdaterTest::testPreviewMemoryCacheValidity()
     // With other plugins the previews might look different.
     QVERIFY(!cache.find(file, size, 1.0, {}));
     QVERIFY(!cache.find(file, size, 1.0, plugins));
+}
+
+// Each update of the window may wait for the screen, so the previews must not come one by one.
+void KFileItemModelRolesUpdaterTest::testReceivedPreviewsAreShownTogether()
+{
+    TestDir testDir;
+    testDir.createFiles({QStringLiteral("a.txt"), QStringLiteral("b.txt")});
+    QImage image(128, 128, QImage::Format_RGB32);
+    image.fill(Qt::red);
+
+    KFileItemModel model;
+    model.setRoles({"text"});
+    KFileItemModelRolesUpdater updater(&model);
+    updater.setIconSize(QSize(64, 64));
+    QSignalSpy loadingCompletedSpy(&model, &KFileItemModel::directoryLoadingCompleted);
+    model.loadDirectory(testDir.url());
+    QVERIFY(loadingCompletedSpy.wait());
+    QCOMPARE(model.count(), 2);
+
+    QSignalSpy shownSpy(&updater, &KFileItemModelRolesUpdater::previewJobFinished);
+    updater.addReceivedPreview({model.fileItem(0), image, false, false});
+    updater.addReceivedPreview({model.fileItem(1), image, false, false});
+    QCOMPARE(shownSpy.count(), 0);
+    QVERIFY(shownSpy.wait());
+    // Both before the event loop continued, so there is one update of the window.
+    QCOMPARE(shownSpy.count(), 2);
+    QVERIFY(!model.data(0).value("iconPixmap").value<QPixmap>().isNull());
+    QVERIFY(!model.data(1).value("iconPixmap").value<QPixmap>().isNull());
+
+    // What a stopped job delivered is dropped; the next update gets it again.
+    updater.addReceivedPreview({model.fileItem(0), image, false, false});
+    updater.killPreviewJob();
+    QVERIFY(!shownSpy.wait(200));
 }
 
 QTEST_MAIN(KFileItemModelRolesUpdaterTest)
