@@ -9,11 +9,28 @@ Hier seht ihr Orcinus rechts neben seinem direkten Vorfahren Dolphin.
 Schauen wir uns mal an, was die beiden unterscheidet.
 
 Als erstes fällt ins Auge, dass Orcinus platzsparender ist als Dolphin.
-Mehr Infos können auf kleinerer Fläche dargestellt werden. Natürlich ist das konfigurierbar, so dass ihr selbst einstellen könnt, wie viel Platz Euch gefällt.
+Mehr Infos können auf kleinerer Fläche dargestellt werden. Natürlich ist das konfigurierbar, sodass ihr selbst bestimmen könnt, wie kompakt die Darstellung sein soll.
 
 Ein weiteres kleines Detail: Schaut mal, wie lang ihr braucht, die drei Executables links und rechts zu finden. Muss ich mehr sagen?
 
-Ein etwas größeres Detail: Ordner können jetzt inplace auch im Kompaktmodus aufgeklappt werden. Das wird schnell unübersichtlich, aber eine Einfärbung hilft dabei, auch in größeren Ordnern die Übersicht zu behalten. Ich persönlich nutze fast nichts anderes mehr.
+Ein etwas größeres Detail: Ordner können jetzt inplace auch im Kompaktmodus aufgeklappt werden. Dabei kann es schnell unübersichtlich werden, aber die farbliche Unterscheidung hilft, auch in größeren Verzeichnisstrukturen den Überblick zu behalten. Ich persönlich nutze fast nichts anderes mehr.
 
 An Detailverbesserungen gibt es noch eine Menge mehr, schaut Euch dazu die Videobeschreibung an.
 
+Noch ein paar Verbesserungen:
+
+Es gibt nun Profile, die das gesamte Aussehen des Dateimanagers ändern können.
+Je nachdem, was ihr braucht, kann Orcinus ein Dateimanager, ... Bildbetrachter, ... Dateigrößen-Manager, oder sogar eine KI-Werkbank sein.
+
+Ihr könnt in der aktuellen Version Claude Code, Codex oder Eure lokale KI verwenden, z.B. Strata.
+Auf der linken Seite gibt es ein "Leinwand"-Panel, auf dem Euer KI-Agent Tools für Euch bauen kann.
+
+Das war natürlich nur ein kleiner Einblick in die Möglichkeiten von Orcinus. Es gibt noch eine ganze Menge mehr zu entdecken.
+
+Orcinus ist Open Source, kostenlos und befindet sich in aktiver Entwicklung. Und ich habe noch eine Menge Ideen.
+
+Wenn ich Euch neugierig gemacht habe, probiert Orcinus einfach mal aus. Die Links zur Website, zum Download und zum GitHub-Repository findet Ihr in der Videobeschreibung.
+
+Über Feedback, Anregungen und natürlich auch konstruktive Kritik würde ich mich sehr freuen.
+
+Vielen Dank fürs Zuschauen und bis zum nächsten Mal!
