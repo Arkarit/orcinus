@@ -1,6 +1,19 @@
-Hallo und herzlich willkommen zu einem kurzen Teaser zu Orcinus, einem neuen Dateimanager unter Linux/KDE.
-Der Name "Orcinus" ist der Gattungsname der Orcas, der größten Delfine. Und ein Delfin ist Orcinus in der Tat - denn er basiert auf dem bekannten, zuverlässigen KDE-Standard-Dateimanager Dolphin.
+Hallo und herzlich willkommen zu einem kurzen Teaser zu Orcinus, einem neuen Dateimanager für Linux.
 
-Orcinus habe ich kurz nach meinem Umstieg auf Linux begonnen. Zwar ist Dolphin bereits out of the box ein hervorragender Dateimanager, der eigentlich alles hat, was man braucht. Doch ich persönlich bin von der langjährigen Arbeit mit Directory Opus übelst verwöhnt - und so begann ich schnell, meinen persönlichen Dateimanager zu schreiben, wobei KI natürlich eine enorme Hilfe ist.
+Orcinus ist der Gattungsname der Orcas, der größten Delfine. Und ein Delfin ist Orcinus in der Tat – denn er basiert auf dem beliebten und zuverlässigen KDE-Dateimanager Dolphin.
 
-Hier seht ihr Orcinus rechts neben seinem Ahnen und Verwandten Dolphin links.
+Kurz nach meinem Umstieg auf Linux begann ich mit der Entwicklung von Orcinus. Dolphin ist zwar bereits ein hervorragender Dateimanager, doch durch die langjährige Arbeit mit Directory Opus bin ich übelst verwöhnt. Und so begann ich, mit tatkräftiger Unterstützung von KI, meinen eigenen Dateimanager zu entwickeln.
+
+Hier seht ihr Orcinus rechts neben seinem direkten Vorfahren Dolphin.
+
+Schauen wir uns mal an, was die beiden unterscheidet.
+
+Als erstes fällt ins Auge, dass Orcinus platzsparender ist als Dolphin.
+Mehr Infos können auf kleinerer Fläche dargestellt werden. Natürlich ist das konfigurierbar, so dass ihr selbst einstellen könnt, wie viel Platz Euch gefällt.
+
+Ein weiteres kleines Detail: Schaut mal, wie lang ihr braucht, die drei Executables links und rechts zu finden. Muss ich mehr sagen?
+
+Ein etwas größeres Detail: Ordner können jetzt inplace auch im Kompaktmodus aufgeklappt werden. Das wird schnell unübersichtlich, aber eine Einfärbung hilft dabei, auch in größeren Ordnern die Übersicht zu behalten. Ich persönlich nutze fast nichts anderes mehr.
+
+An Detailverbesserungen gibt es noch eine Menge mehr, schaut Euch dazu die Videobeschreibung an.
+
