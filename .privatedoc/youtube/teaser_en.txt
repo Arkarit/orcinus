@@ -1,0 +1,37 @@
+Hello and welcome to a short teaser for Orcinus, a new file manager for Linux.
+
+Orcinus is the genus name of orcas, the largest members of the dolphin family. And Orcinus is indeed a dolphin – because it's based on the popular and reliable KDE file manager Dolphin.
+
+I started developing Orcinus shortly after switching to Linux. Dolphin is already an excellent file manager, but after many years of using Directory Opus, I'm terribly spoiled. So, with a great deal of help from AI, I started developing my own file manager.
+
+Here you can see Orcinus on the right, alongside its direct ancestor, Dolphin, on the left.
+
+Let's take a look at what sets them apart.
+
+The first thing you'll notice is that Orcinus makes more efficient use of screen space. More information in less space. Of course, this is configurable, so you can decide for yourselves how compact you want the layout to be.
+
+Another little detail: See how long it takes you to find the three executables on either side. Need I say more?
+
+A slightly bigger detail: Folders can now be expanded in place, even in compact view. This can quickly become confusing, but color coding helps you keep track of things, even in larger directory structures. Personally, I hardly use anything else anymore.
+
+There are plenty more little improvements like these. Just check out the video description.
+
+But Orcinus can do quite a bit more.
+
+There are now profiles that allow you to change the entire window layout at the click of a button.
+
+Depending on what you need, Orcinus can be a traditional file manager ... an image viewer ... a disk space analyzer ... or even an AI workbench.
+
+The current version supports Claude Code, Codex, and local AI, for example through Strata.
+
+On the left, you can see a kind of canvas where your AI agent can build custom tools for you – right inside the file manager.
+
+Of course, this was just a little glimpse of what Orcinus can do. There's a whole lot more to discover.
+
+Orcinus is free, open source, and under active development. And I've still got plenty of ideas.
+
+If I've made you curious, give Orcinus a try. You'll find links to the website, downloads, and the GitHub repository in the video description.
+
+I'd love to hear your feedback, suggestions, and, of course, constructive criticism.
+
+Thanks for watching, and see you next time!
