@@ -8,28 +8,29 @@ Hier seht ihr Orcinus rechts neben seinem direkten Vorfahren Dolphin.
 
 Schauen wir uns mal an, was die beiden unterscheidet.
 
-Als erstes fällt ins Auge, dass Orcinus platzsparender ist als Dolphin.
-Mehr Infos können auf kleinerer Fläche dargestellt werden. Natürlich ist das konfigurierbar, sodass ihr selbst bestimmen könnt, wie kompakt die Darstellung sein soll.
+Als Erstes fällt ins Auge, dass Orcinus platzsparender ist als Dolphin. Mehr Informationen auf weniger Fläche. Natürlich ist das konfigurierbar, sodass ihr selbst bestimmen könnt, wie kompakt die Darstellung sein soll.
 
-Ein weiteres kleines Detail: Schaut mal, wie lang ihr braucht, die drei Executables links und rechts zu finden. Muss ich mehr sagen?
+Ein weiteres kleines Detail: Schaut mal, wie lange ihr braucht, um die drei Executables links und rechts zu finden. Muss ich mehr sagen?
 
-Ein etwas größeres Detail: Ordner können jetzt inplace auch im Kompaktmodus aufgeklappt werden. Dabei kann es schnell unübersichtlich werden, aber die farbliche Unterscheidung hilft, auch in größeren Verzeichnisstrukturen den Überblick zu behalten. Ich persönlich nutze fast nichts anderes mehr.
+Ein etwas größeres Detail: Ordner können jetzt auch im Kompaktmodus direkt aufgeklappt werden. Dabei kann es schnell unübersichtlich werden, aber die farbliche Unterscheidung hilft, auch in größeren Verzeichnisstrukturen den Überblick zu behalten. Ich persönlich nutze fast nichts anderes mehr.
 
-An Detailverbesserungen gibt es noch eine Menge mehr, schaut Euch dazu die Videobeschreibung an.
+Von solchen Detailverbesserungen gibt es noch eine ganze Menge. Schaut dazu einfach in die Videobeschreibung.
 
-Noch ein paar Verbesserungen:
+Aber Orcinus kann noch einiges mehr.
 
-Es gibt nun Profile, die das gesamte Aussehen des Dateimanagers ändern können.
-Je nachdem, was ihr braucht, kann Orcinus ein Dateimanager, ... Bildbetrachter, ... Dateigrößen-Manager, oder sogar eine KI-Werkbank sein.
+Es gibt jetzt Profile, mit denen ihr das gesamte Fensterlayout auf Knopfdruck ändern könnt.
 
-Ihr könnt in der aktuellen Version Claude Code, Codex oder Eure lokale KI verwenden, z.B. Strata.
-Auf der linken Seite gibt es ein "Leinwand"-Panel, auf dem Euer KI-Agent Tools für Euch bauen kann.
+Je nachdem, was ihr gerade braucht, kann Orcinus ein klassischer Dateimanager sein ... ein Bildbetrachter ... ein Werkzeug zur Analyse des Speicherplatzverbrauchs ... oder sogar eine KI-Werkbank.
+
+In der aktuellen Version könnt ihr Claude Code, Codex oder auch lokale KI verwenden, beispielsweise über Strata.
+
+Auf der linken Seite seht ihr eine Art Leinwand, auf der euer KI-Agent individuelle Werkzeuge für euch erstellen kann – direkt im Dateimanager.
 
 Das war natürlich nur ein kleiner Einblick in die Möglichkeiten von Orcinus. Es gibt noch eine ganze Menge mehr zu entdecken.
 
 Orcinus ist Open Source, kostenlos und befindet sich in aktiver Entwicklung. Und ich habe noch eine Menge Ideen.
 
-Wenn ich Euch neugierig gemacht habe, probiert Orcinus einfach mal aus. Die Links zur Website, zum Download und zum GitHub-Repository findet Ihr in der Videobeschreibung.
+Wenn ich euch neugierig gemacht habe, probiert Orcinus einfach mal aus. Die Links zur Website, zum Download und zum GitHub-Repository findet ihr in der Videobeschreibung.
 
 Über Feedback, Anregungen und natürlich auch konstruktive Kritik würde ich mich sehr freuen.
 
