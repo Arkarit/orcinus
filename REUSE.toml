@@ -92,10 +92,10 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "KDE Contributors"
 SPDX-License-Identifier = "GPL-2.0-or-later"
 
-# Orcinus' own documents: project notes, plans and agent instructions (Markdown without a
+# Orcinus' own documents: project notes, plans, video material and agent instructions (Markdown without a
 # comment syntax that survives rendering everywhere).
 [[annotations]]
-path = [".privatedoc/**.md", "AGENTS.md", "CLAUDE.md"]
+path = [".privatedoc/**.md", ".privatedoc/youtube/**", "AGENTS.md", "CLAUDE.md"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Orcinus contributors"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
