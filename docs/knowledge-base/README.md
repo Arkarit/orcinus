@@ -61,3 +61,5 @@ What an AI wizard should check, ask, and confirm; when NOT to apply the fix.
 |---|---|---|---|
 | [0001](entries/0001-desktop-freezes-during-large-copies.md) | Desktop freezes during large file copies | storage, performance, io | verified |
 | [0002](entries/0002-relocate-libvirt-vm-images.md) | Moving libvirt/KVM VM images to another disk without breaking snapshots | virtualization, libvirt, storage | verified |
+| [0003](entries/0003-wine-game-not-found-after-drive-letter-change.md) | Battle.net (Wine/Proton) no longer finds installed games after a disk was added | gaming, wine, storage | verified |
+| [0004](entries/0004-zoom-window-share-freezes-on-wayland.md) | Zoom freezes when sharing a single window of a native Wayland app | wayland, zoom, screen-sharing | verified |
