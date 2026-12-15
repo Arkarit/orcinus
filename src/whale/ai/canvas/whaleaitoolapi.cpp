@@ -638,6 +638,37 @@ void WhaleAiToolApi::notify(const QString &text)
     Q_EMIT notified(text.left(500));
 }
 
+// ---- the AI agent ----
+
+void WhaleAiToolApi::askAgent(const QString &text, const QJSValue &callback)
+{
+    const QString request = text.trimmed();
+    if (request.isEmpty()) {
+        failLater(callback, QStringLiteral("The request is empty."));
+        return;
+    }
+    if (request.size() > MaxRequest) {
+        failLater(callback, QStringLiteral("The request is longer than %1 characters.").arg(MaxRequest));
+        return;
+    }
+    if (!m_host.askAgent) {
+        failLater(callback, QStringLiteral("There is no AI panel in this window."));
+        return;
+    }
+    // The tool may be gone (closed, loaded again) when the user answers; then nobody hears it.
+    const QPointer<WhaleAiToolApi> self(this);
+    const QString error = m_host.askAgent(m_tool.name, request, this, [self, callback](const QString &answer) {
+        if (self) {
+            QTimer::singleShot(0, self, [self, callback, answer] {
+                self->call(callback, {answer, QJSValue(QJSValue::NullValue)});
+            });
+        }
+    });
+    if (!error.isEmpty()) {
+        failLater(callback, error);
+    }
+}
+
 // ---- settings ----
 
 QVariant WhaleAiToolApi::scriptValue(const QJsonValue &value) const

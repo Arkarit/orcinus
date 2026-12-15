@@ -61,6 +61,7 @@ private Q_SLOTS:
     void testApiReading();
     void testApiChanging();
     void testApiSettingsAndContext();
+    void testAskAgent();
     void testFolderContentsChanged();
     void testListAfterReload();
     void testSoundTriage();
@@ -91,6 +92,15 @@ private:
     KSharedConfigPtr m_config;
     WhaleAiToolStore m_store;
     QList<QUrl> m_revealed;
+    /** What the tools asked the agent (askAgent), with the owner and how to answer. */
+    struct Asked {
+        QString toolName;
+        QString text;
+        QObject *owner;
+        std::function<void(const QString &)> done;
+    };
+    QList<Asked> m_asked;
+    QString m_askError; ///< what the fake AI panel answers to askAgent; empty: it shows the request
     WhaleAiToolHost m_host;
     QQmlEngine *m_engine = nullptr;
     WhaleAiToolApi *m_api = nullptr;
@@ -218,12 +228,20 @@ void WhaleAiToolTest::initTestCase()
         [this](const QUrl &url) {
             m_revealed.append(url);
         },
+        [this](const QString &toolName, const QString &text, QObject *owner, const std::function<void(const QString &)> &done) {
+            if (m_askError.isEmpty()) {
+                m_asked.append({toolName, text, owner, done});
+            }
+            return m_askError;
+        },
     };
 }
 
 void WhaleAiToolTest::init()
 {
     m_revealed.clear();
+    m_asked.clear();
+    m_askError.clear();
     const auto tool = m_store.tool(QStringLiteral("sound-triage"));
     QVERIFY(tool);
     m_engine = new QQmlEngine;
@@ -525,6 +543,66 @@ Item {
     panel->closeTool(QStringLiteral("lists"));
     m_store.settingsGroup(QStringLiteral("lists")).deleteGroup();
     QDir(m_tools + QStringLiteral("/lists")).removeRecursively();
+}
+
+void WhaleAiToolTest::testAskAgent()
+{
+    // The request goes to the AI panel (here the fake host) with the tool's name, trimmed.
+    m_engine->globalObject().setProperty(QStringLiteral("result"), QJSValue());
+    QVERIFY(!m_engine->evaluate(QStringLiteral("orcinus.askAgent('  Update ComfyUI  ', function(answer, error) { result = [answer, error]; })")).isError());
+    QCOMPARE(m_asked.size(), 1);
+    QCOMPARE(m_asked.constFirst().toolName, QStringLiteral("Sound Triage"));
+    QCOMPARE(m_asked.constFirst().text, QStringLiteral("Update ComfyUI"));
+    QCOMPARE(m_asked.constFirst().owner, m_api);
+    QVERIFY(m_engine->globalObject().property(QStringLiteral("result")).isUndefined());
+    // The user's answer reaches the tool later, never inside the call.
+    m_asked.constFirst().done(QStringLiteral("sent"));
+    QVERIFY(m_engine->globalObject().property(QStringLiteral("result")).isUndefined());
+    QVERIFY(QTest::qWaitFor(
+        [this] {
+            return !m_engine->globalObject().property(QStringLiteral("result")).isUndefined();
+        },
+        5000));
+    QJSValue result = m_engine->globalObject().property(QStringLiteral("result"));
+    QCOMPARE(result.property(0).toString(), QStringLiteral("sent"));
+    QVERIFY(result.property(1).isNull());
+
+    // What the panel refuses, and what never reaches it.
+    m_askError = QStringLiteral("Another request of a tool waits in the AI panel.");
+    result = run(QStringLiteral("orcinus.askAgent('Update', function(answer, error) { result = [answer, error]; })"));
+    QVERIFY(result.property(0).isNull());
+    QCOMPARE(result.property(1).toString(), m_askError);
+    m_askError.clear();
+    result = run(QStringLiteral("orcinus.askAgent('   ', function(answer, error) { result = [answer, error]; })"));
+    QCOMPARE(result.property(1).toString(), QStringLiteral("The request is empty."));
+    result = run(QStringLiteral("orcinus.askAgent('x'.repeat(%1), function(answer, error) { result = [answer, error]; })").arg(WhaleAiToolApi::MaxRequest + 1));
+    QVERIFY(result.property(1).toString().startsWith(QLatin1String("The request is longer than")));
+    QCOMPARE(m_asked.size(), 1);
+
+    // The tool goes before the user answers: nobody is called.
+    const auto tool = m_store.tool(QStringLiteral("sound-triage"));
+    auto *api = new WhaleAiToolApi(*tool, m_store, m_host, nullptr);
+    api->setEngine(m_engine);
+    api->askAgent(QStringLiteral("Back up"), m_engine->evaluate(QStringLiteral("(function() { result = 'called'; })")));
+    QCOMPARE(m_asked.size(), 2);
+    const std::function<void(const QString &)> done = m_asked.constLast().done;
+    delete api;
+    m_engine->globalObject().setProperty(QStringLiteral("result"), QJSValue());
+    done(QStringLiteral("discarded"));
+    QTest::qWait(50);
+    QVERIFY(m_engine->globalObject().property(QStringLiteral("result")).isUndefined());
+
+    // A window without an AI panel.
+    WhaleAiToolHost host = m_host;
+    host.askAgent = nullptr;
+    auto *lonely = new WhaleAiToolApi(*tool, m_store, host, nullptr);
+    lonely->setEngine(m_engine);
+    m_engine->globalObject().setProperty(QStringLiteral("lonely"), m_engine->newQObject(lonely));
+    QQmlEngine::setObjectOwnership(lonely, QQmlEngine::CppOwnership);
+    result = run(QStringLiteral("lonely.askAgent('Update', function(answer, error) { result = [answer, error]; })"));
+    QCOMPARE(result.property(1).toString(), QStringLiteral("There is no AI panel in this window."));
+    m_engine->globalObject().deleteProperty(QStringLiteral("lonely"));
+    delete lonely;
 }
 
 void WhaleAiToolTest::testSoundTriage()

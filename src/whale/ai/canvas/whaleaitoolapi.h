@@ -37,6 +37,12 @@ struct WhaleAiToolHost {
     std::function<QUrl()> otherFolder;
     /** Shows @p url in the active view: a folder is opened, a file selected in its folder. */
     std::function<void(const QUrl &url)> reveal;
+    /**
+     * Offers the request @p text of the tool @p toolName to the user for the AI agent (the AI
+     * panel's bar): @p done gets "sent", "edited" or "discarded", later. The request goes back
+     * unanswered when @p owner is destroyed. @return An error, empty when the request is shown.
+     */
+    std::function<QString(const QString &toolName, const QString &text, QObject *owner, const std::function<void(const QString &answer)> &done)> askAgent;
 };
 
 /**
@@ -63,6 +69,8 @@ public:
     static constexpr int MaxListed = 100000;
     /** The most bytes readText() reads. */
     static constexpr qint64 MaxText = 16 * 1024 * 1024;
+    /** The longest request askAgent() takes, in characters. */
+    static constexpr int MaxRequest = 32 * 1024;
 
     WhaleAiToolApi(const WhaleAiTool &tool, const WhaleAiToolStore &store, const WhaleAiToolHost &host, QWidget *dialogParent, QObject *parent = nullptr);
     ~WhaleAiToolApi() override;
@@ -116,6 +124,14 @@ public:
     Q_INVOKABLE void pickFiles(const QJSValue &callback, const QJSValue &options = QJSValue());
     /** A short message above the tool. */
     Q_INVOKABLE void notify(const QString &text);
+
+    // ---- the AI agent ----
+    /**
+     * Offers @p text to the user as a message for the agent of the AI panel: callback(answer, error),
+     * answer "sent", "edited" (the user took it into the input) or "discarded". Nothing goes to the
+     * agent unless the user sends it; the agent's answer stays in the AI panel.
+     */
+    Q_INVOKABLE void askAgent(const QString &text, const QJSValue &callback = QJSValue());
 
     // ---- settings of the tool, kept across starts ----
     /** The value of @p key, else the manifest's default, else @p fallback. */

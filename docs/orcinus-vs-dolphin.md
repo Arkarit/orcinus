@@ -402,6 +402,11 @@ the canvas; *Keep on Canvas* keeps it for the next start. The tools button lists
 offers example tools (*Add Example Tool*, e.g. *Photo Triage*). Tools run with your rights like
 the agent; the program of a tool you have not kept starts only after you confirm it.
 
+A tool can hand work to the agent, e.g. a tool that watches your Git installations and offers
+"update this one" for the agent to do with care. Its request appears as a bar in the AI Assistant
+panel: *Send* sends it as a message of the conversation (in its current mode), *Edit* puts it
+into the input for you to change, *Discard* drops it. Nothing goes to the agent without you.
+
 ## 10. Behavior options
 
 ### 10.1 Dragging from anywhere in a Details row

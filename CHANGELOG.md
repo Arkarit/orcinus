@@ -19,6 +19,8 @@ changes that come from Dolphin itself are not listed here. Versions follow
   screen refresh, so a folder with many files took seconds even with all thumbnails cached.
 - Linked views: expanding or collapsing a folder in one view no longer changes the other view, as
   long as the same items stay selected (#40).
+- Canvas tools can hand work to the AI agent (`orcinus.askAgent()`): the request waits in the AI
+  Assistant panel until you send, edit or discard it.
 
 ## 1.0.0-beta.1 (2026-12-08)
 
