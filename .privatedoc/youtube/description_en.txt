@@ -1,0 +1,78 @@
+Orcinus is a new, free and open-source file manager for Linux, based on KDE's Dolphin.
+
+A Dolphin. Just a big one.
+
+This short teaser shows Orcinus 1.0 Beta side by side with Dolphin: more information in less space, colored file names, folders that expand in place even in the Compact view, profiles that switch the whole window with one click, a built-in image and video viewer, a disk space treemap, and an AI workbench for Claude Code, Codex and local models.
+
+Website: https://arkarit.github.io/orcinus/
+Downloads: https://github.com/Arkarit/orcinus/releases
+Source code and issues: https://github.com/Arkarit/orcinus
+
+Ubuntu 26.04 / 26.10:
+sudo add-apt-repository ppa:arkarit/orcinus
+sudo apt install orcinus
+Other distributions: build from source (see the README).
+
+Orcinus installs next to Dolphin and does not touch it: its own executable, settings, toolbars and application entry. Places, trash, bookmarks, service menus, Baloo and the thumbnail cache are shared with Dolphin and KDE.
+
+WHAT'S NEW COMPARED TO DOLPHIN (1.0)
+
+Views and density
+- Information density per view mode: Normal (Dolphin), Compact or Very compact, or custom spacing and line height
+- Bar density: lower toolbars, location bars, filter bar and status bar
+- Expandable folders in the Compact view; Alt+click expands a whole branch
+- Expanded folders tinted by depth (several presets, custom colors, light and dark), with their names written vertically next to their contents
+- The same in Details: tints instead of tree lines, folder names stay on top while scrolling
+- Columns view (Miller columns) as a fourth view mode
+- Show flat: all files of all subfolders in one list, with a Relative Path column
+
+File name highlighting
+- Rules color file names or make them bold or italic, like colored ls output: executables, symbolic links, MIME types, name patterns
+
+Toolbars and split view
+- Every view has its own toolbar and location bar (back, forward, up, view mode, zoom, sorting, filter, search)
+- The menu bar as a toolbar element that turns into a menu button when space runs out
+- Buttons to open and close the split view; right-click to move the right view to a tab or its own window
+- Each view keeps its own display style
+- Linked views: both follow the same folder and selection, e.g. treemap on the left, file list on the right
+- Split new windows and tabs: As last used, Always or Never
+
+Profiles
+- Save the whole window as a profile and switch with one click or a shortcut: split, view modes, density, toolbars, panels, filter bars, window size
+- Startup profile; seven ready-made profiles for new users, including Images Only, Locked Cushion Map and AI Workbench
+
+Built-in viewer
+- Full-screen image viewer (video with libmpv) that follows the selection: Esc leaves you at the file you were looking at
+- Zoom up to 3200 %, EXIF rotation, color profiles, animated GIF and WebP
+
+Disk space
+- Cushion Treemap view: see at a glance what takes up the space, zoom in, select, open, delete
+
+Filter bar
+- Filter kept when changing folders
+- Filter files only, folders only, or both: *.jpg no longer hides all folders
+- Several glob patterns at once: *.jpg *.png
+
+AI support (optional, off until you add an agent)
+- AI Assistant panel for agents on your computer: Claude Code, Codex, OpenCode
+- Local models through LM Studio and Strata; the model is loaded only while needed
+- The agent sees your folder and selection and can operate Orcinus: open folders, select files, switch views and profiles
+- Restrictive modes by default, permission questions in the chat, administrator commands only through pkexec with your password
+- Saved conversations, export as PDF, Markdown or text, shared memory notes for all agents
+- AI Canvas: the agent shows images, files and comparisons there, and builds small custom tools for your task, e.g. sorting photos
+
+More
+- Optionally drag files from anywhere on a Details row
+- Optionally always follow symbolic links to their real location
+- Run scripts in a terminal (optionally minimized, closing on success)
+- Recent Folders menu
+- Files copied from FAT, NTFS or exFAT no longer all end up executable
+- Translated into German, French, Spanish, Italian, Brazilian Portuguese, Polish, Russian, Chinese and Japanese
+
+All new behavior that would change something Dolphin users rely on is off by default; new users get Orcinus' own defaults. The full comparison: https://github.com/Arkarit/orcinus/blob/master/docs/orcinus-vs-dolphin.md
+
+Orcinus is free, open source and under active development, made with a great deal of help from AI. I'd love to hear your feedback, suggestions and constructive criticism, here in the comments or on GitHub.
+
+Orcinus is an unofficial fork and not affiliated with or endorsed by KDE e.V. or the Dolphin developers. Please report Orcinus problems to the Orcinus issue tracker, not to KDE.
+
+#Linux #KDE #Dolphin #FileManager #OpenSource
