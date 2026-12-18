@@ -9,6 +9,8 @@
 
 #include <QDockWidget>
 
+class QMenu;
+
 /**
  * @brief Extends QDockWidget to be able to get locked.
  */
@@ -27,14 +29,46 @@ public:
     void setLocked(bool lock);
     bool isLocked() const;
 
+    /**
+     * Docks the panel at the side @p area of its main window, also when it was detached. Unlike
+     * dragging it, this works with locked panels as well.
+     */
+    void dockAt(Qt::DockWidgetArea area);
+
+    /**
+     * Makes the panel a window of its own. It still belongs to the main window: it is hidden and
+     * closed with it. Detaching is only possible this way, not by dragging the panel.
+     */
+    void detach();
+
+    /**
+     * Adds the positions the panel can have, as radio buttons: the sides where it is allowed, and
+     * "Detached".
+     */
+    void addPositionActions(QMenu *menu);
+
+    /**
+     * @return The menu "Position Panel" for the context menu of the panel.
+     */
+    QAction *positionAction();
+
 protected:
     /**
      * Make sure we do not emit QDockWidget::visibilityChanged() signals whenever Dolphin's window is minimized or restored.
      */
     bool event(QEvent *event) override;
 
+    /** A detached panel offers its positions; a docked one leaves the menu to the main window. */
+    void contextMenuEvent(QContextMenuEvent *event) override;
+
 private:
+    bool isDetached() const;
+    /** A title bar and the features for being docked or detached, locked or not. */
+    void updateTitleBar(bool detached);
+
     bool m_locked;
+    bool m_wasDetached = false;
+    QMenu *m_positionMenu = nullptr;
     QWidget *m_dockTitleBar;
 };
 

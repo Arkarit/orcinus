@@ -459,6 +459,18 @@ from other folders are pasted as usual, and cut items are not affected.
 
 The settings page shows an example name. Pasting in the Folders panel is not affected.
 
+### 10.6 Positions of panels
+
+*Position Panel → Left, Right, Bottom, Detached* in the context menu of a panel moves it without
+dragging, also when the panels are locked. *View → Show Panels → Position Panels* does the same for
+every visible panel, including those of plugins. Places, Folders and Information have no *Bottom*,
+as in Dolphin.
+
+A detached panel is a window of its own, for example on a second screen. It belongs to its Orcinus
+window: it closes with it, and the window's shortcuts work in it. To dock it again, choose a side in
+its context menu (right click on the title bar) or click the button in its title bar. Panels are
+still not detached by dragging them, so it does not happen by accident.
+
 ## 11. Defaults for new users
 
 A new user (no Orcinus settings yet) starts with these differences from Dolphin's defaults:

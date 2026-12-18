@@ -357,6 +357,12 @@ ecm_add_test(whalemenubartest.cpp ../../tests/testdir.cpp ${CMAKE_SOURCE_DIR}/sr
     LINK_LIBRARIES whaleviewhost dolphinstatic Qt6::Test)
 target_include_directories(whalemenubartest PRIVATE ${CMAKE_SOURCE_DIR}/src/tests)
 
+# The positions of the panels, also detached (dolphindockwidget.h, #10).
+ecm_add_test(whalepanelpositiontest.cpp ../../tests/testdir.cpp ${CMAKE_SOURCE_DIR}/src/dolphin.qrc
+    TEST_NAME whalepanelpositiontest
+    LINK_LIBRARIES whaleviewhost dolphinstatic Qt6::Test)
+target_include_directories(whalepanelpositiontest PRIVATE ${CMAKE_SOURCE_DIR}/src/tests)
+
 # Executable scripts in a terminal (whalescriptlauncher.h).
 ecm_add_test(whalescriptlaunchertest.cpp ../../tests/testdir.cpp
     TEST_NAME whalescriptlaunchertest

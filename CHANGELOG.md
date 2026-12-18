@@ -20,6 +20,12 @@ changes that come from Dolphin itself are not listed here. Versions follow
   name template (default ` (#)`, e.g. `_####` or `.bak##`; before the extension or after the
   whole name) instead of the "File Already Exists" dialog (#31).
 
+### Panels
+
+- *Position Panel* in the context menu of a panel moves it to the left, right or bottom side, also
+  with locked panels. *Detached* makes it a window of its own; *View → Show Panels → Position
+  Panels* has all panels, also those of plugins (#10).
+
 ### Plugins
 
 - *Settings → Plugins* switches view plugins and plugin modules on and off (#35).
