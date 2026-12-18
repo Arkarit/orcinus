@@ -16,6 +16,11 @@ at home right away.
 rough edges are fixed until 1.0. From 1.0 on, settings and action names stay stable (renames
 only with a migration).
 
+[![Watch the Orcinus teaser on YouTube: an orca leaping out of the water on a Plasma desktop, with an Orcinus window beside it.](website/images/teaser.jpg)](https://www.youtube.com/watch?v=Qti1KCfQxRY)
+
+*[Watch the teaser on YouTube](https://www.youtube.com/watch?v=Qti1KCfQxRY): Orcinus 1.0 Beta side by side with
+Dolphin.*
+
 ## What Orcinus adds
 
 - **A toolbar and a location bar for every view**, so each half of a split view has its own

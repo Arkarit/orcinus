@@ -27,6 +27,7 @@
 #include <KActionMenu>
 #include <KMessageWidget>
 #include <KSharedConfig>
+#include <KStandardAction>
 
 #include <KLocalizedString>
 #include <QApplication>
@@ -103,6 +104,7 @@ private Q_SLOTS:
     void removedAgentEndsConversation();
     void links();
     void transcriptSelection();
+    void clipboardShortcuts();
     void panelInMainWindow();
 
     void storedStartMode();
@@ -1612,6 +1614,102 @@ void WhaleAiPanelTest::transcriptSelection()
     QVERIFY(!transcript->selectedText().contains(QLatin1String("did something")));
     transcript->clear();
     QVERIFY(!transcript->hasSelection());
+}
+
+void WhaleAiPanelTest::clipboardShortcuts()
+{
+    // Issue #39: in the window, whose Copy, Cut and Paste act on files.
+    TestDir dir;
+    dir.createFile(QStringLiteral("a.txt"));
+    DolphinMainWindow mainWindow;
+    mainWindow.openDirectories({dir.url()}, false);
+    mainWindow.show();
+    mainWindow.QWidget::activateWindow();
+    QVERIFY(QTest::qWaitForWindowActive(&mainWindow));
+    KActionCollection *actions = mainWindow.actionCollection();
+    actions->action(QStringLiteral("show_ai_panel"))->trigger();
+    auto *panel = mainWindow.findChild<WhaleAiPanel *>();
+    QVERIFY(panel);
+    QTRY_VERIFY(panel->isVisible());
+    DolphinView *view = mainWindow.activeViewContainer()->view();
+    QTRY_COMPARE(view->itemsCount(), 1);
+    view->selectAll();
+    QTRY_COMPARE(view->selectedItems().count(), 1);
+
+    QAction *copy = actions->action(KStandardAction::name(KStandardAction::Copy));
+    QAction *cut = actions->action(KStandardAction::name(KStandardAction::Cut));
+    QAction *paste = actions->action(KStandardAction::name(KStandardAction::Paste));
+    QSignalSpy copied(copy, &QAction::triggered);
+    QSignalSpy cutOut(cut, &QAction::triggered);
+    QSignalSpy pasted(paste, &QAction::triggered);
+    QClipboard *clipboard = QApplication::clipboard();
+
+    // The input
+    auto *input = panel->findChild<QPlainTextEdit *>(QStringLiteral("input"));
+    QVERIFY(input);
+    input->setFocus();
+    QTRY_COMPARE(QApplication::focusWidget(), input);
+    input->setPlainText(QStringLiteral("typed"));
+    input->selectAll();
+    clipboard->setText(QStringLiteral("before"));
+    QTest::keyClick(input, Qt::Key_C, Qt::ControlModifier);
+    QCOMPARE(clipboard->text(), QStringLiteral("typed"));
+    clipboard->setText(QStringLiteral("before"));
+    QTest::keyClick(input, Qt::Key_X, Qt::ControlModifier);
+    QCOMPARE(clipboard->text(), QStringLiteral("typed"));
+    QVERIFY(input->toPlainText().isEmpty());
+    paste->setEnabled(true);
+    QTest::keyClick(input, Qt::Key_V, Qt::ControlModifier);
+    QCOMPARE(input->toPlainText(), QStringLiteral("typed"));
+    QImage image(32, 24, QImage::Format_RGB32);
+    image.fill(Qt::green);
+    clipboard->setImage(image);
+    // Whatever the folder allows: the window's action must not get the shortcut.
+    paste->setEnabled(true);
+    QTest::keyClick(input, Qt::Key_V, Qt::ControlModifier);
+    QCOMPARE(panel->contextChips()->context().added.size(), 1);
+
+    // A selection in one text of the transcript
+    WhaleAiTranscript *transcript = panel->transcript();
+    transcript->addUserMessage(QStringLiteral("question"));
+    transcript->appendAgentText(QStringLiteral("answer"));
+    transcript->endTurn();
+    auto *question = transcript->entries().at(transcript->entryCount() - 2)->findChild<QLabel *>();
+    QVERIFY(question);
+    QTRY_VERIFY(question->isVisible());
+    question->setFocus();
+    question->setSelection(0, 5);
+    clipboard->setText(QStringLiteral("before"));
+    QTest::keyClick(question, Qt::Key_C, Qt::ControlModifier);
+    QCOMPARE(clipboard->text(), QStringLiteral("quest"));
+    // Nothing selected: nothing is copied, files neither.
+    question->setSelection(0, 0);
+    QTest::keyClick(question, Qt::Key_C, Qt::ControlModifier);
+    QCOMPARE(clipboard->text(), QStringLiteral("quest"));
+
+    // Pasting there goes to the input, not into the folder.
+    paste->setEnabled(true);
+    input->clear();
+    QTest::keyClick(question, Qt::Key_V, Qt::ControlModifier);
+    QCOMPARE(input->toPlainText(), QStringLiteral("quest"));
+    QCOMPARE(QApplication::focusWidget(), input);
+
+    // Several entries
+    transcript->selectEntries(transcript->entries().at(transcript->entryCount() - 2), transcript->entries().constLast());
+    transcript->setFocus();
+    QTest::keyClick(transcript, Qt::Key_C, Qt::ControlModifier);
+    QCOMPARE(clipboard->text(), transcript->selectedText());
+    transcript->clearSelection();
+
+    QCOMPARE(copied.size(), 0);
+    QCOMPARE(cutOut.size(), 0);
+    QCOMPARE(pasted.size(), 0);
+
+    // In the view they are for files.
+    view->setFocus();
+    QTest::keyClick(QApplication::focusWidget(), Qt::Key_C, Qt::ControlModifier);
+    QCOMPARE(copied.size(), 1);
+    QTRY_VERIFY(clipboard->mimeData()->hasUrls());
 }
 
 void WhaleAiPanelTest::links()
