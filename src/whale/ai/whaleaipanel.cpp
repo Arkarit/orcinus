@@ -2307,6 +2307,32 @@ void WhaleAiPanel::updateBusy()
     m_busy->setVisible(busy);
 }
 
+bool WhaleAiPanel::event(QEvent *event)
+{
+    // Comes here from the focused widget when it does not claim the key itself: the input does, the
+    // selectable texts of the transcript (QLabel) do not, although they handle the key press.
+    if (event->type() == QEvent::ShortcutOverride) {
+        const auto *keyEvent = static_cast<QKeyEvent *>(event);
+        if (keyEvent->matches(QKeySequence::Copy) || keyEvent->matches(QKeySequence::Cut) || keyEvent->matches(QKeySequence::Paste)) {
+            event->accept();
+            return true;
+        }
+    }
+    return Panel::event(event);
+}
+
+void WhaleAiPanel::keyPressEvent(QKeyEvent *event)
+{
+    // Nothing else in the panel takes text: pasting anywhere in it goes to the input.
+    if (event->matches(QKeySequence::Paste) && m_input->isVisible() && m_input->isEnabled()) {
+        m_input->setFocus(Qt::ShortcutFocusReason);
+        m_input->paste();
+        event->accept();
+        return;
+    }
+    Panel::keyPressEvent(event);
+}
+
 bool WhaleAiPanel::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == m_inputSplitter && event->type() == QEvent::Resize && !m_inputSizesSet && m_inputSplitter->height() > 0) {

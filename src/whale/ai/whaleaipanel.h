@@ -153,6 +153,9 @@ Q_SIGNALS:
 
 protected:
     bool urlChanged() override;
+    /** Claims Copy, Cut and Paste before the window's actions, which act on files (#39). */
+    bool event(QEvent *event) override;
+    void keyPressEvent(QKeyEvent *event) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
     void focusInEvent(QFocusEvent *event) override;
     void showEvent(QShowEvent *event) override;
