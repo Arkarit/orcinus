@@ -232,6 +232,22 @@ def keep_single_view_at_startup(config):
     set_general_entry_unless_chosen(config, "FilterBar", "false")
 
 
+def disable_installed_plugin_modules(config):
+    """Plugin modules installed on this computer, e.g. orcinus-git, add menus and panels that the
+    tests do not expect. Modules that a test passes to start_whale() are not affected."""
+    directories = [d for d in os.environ.get("QT_PLUGIN_PATH", "").split(os.pathsep) if d]
+    try:
+        directories.append(subprocess.run(["qtpaths6", "--query", "QT_INSTALL_PLUGINS"], capture_output=True, text=True,
+                                          check=True).stdout.strip())
+    except (OSError, subprocess.CalledProcessError):
+        directories.append("/usr/lib/x86_64-linux-gnu/qt6/plugins")
+    modules = sorted({module.stem for d in directories for module in pathlib.Path(d).glob("orcinus/plugins/*.so")})
+    orcinusrc = config / "orcinusrc"
+    text = orcinusrc.read_text() if orcinusrc.exists() else ""
+    if modules and "[Plugins]" not in text:
+        orcinusrc.write_text(text + "\n[Plugins]\n" + "".join(f"{module}Enabled=false\n" for module in modules))
+
+
 def start_whale(binary, folder, profile, plugin_dir, platform, automation, opener_log=None, file_operations=False,
                 extra_plugin_dirs=(), confirm_delete=False, extra_args=(), first_start=False):
     """Starts Whale in @p profile (own XDG directories, so its trash is profile/data/Trash).
@@ -249,6 +265,7 @@ def start_whale(binary, folder, profile, plugin_dir, platform, automation, opene
         (profile / name).mkdir(parents=True, exist_ok=True)
     if not first_start:
         keep_single_view_at_startup(profile / "config")
+        disable_installed_plugin_modules(profile / "config")
     if opener_log:
         install_test_opener(profile, opener_log)
     if file_operations:
