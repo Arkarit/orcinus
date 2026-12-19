@@ -16,6 +16,9 @@
 # staged file already exists or belongs to a package (e.g. Dolphin), then install with sudo and
 # refresh the desktop, icon and KService caches.
 #
+# With --stage DIR it stops after the checks and leaves the files in DIR (an empty folder); nothing
+# is installed. global-install-all.sh uses that.
+#
 # Uninstall: sudo xargs rm < ../build-whale-system/install_manifest.txt
 
 set -euo pipefail
@@ -24,8 +27,18 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 build_dir="$(cd -- "${script_dir}/.." && pwd -P)/build-whale-system"
 prefix=/usr
 
-stage_dir="$(mktemp -d)"
-trap 'rm -rf "${stage_dir}" "${stage_dir}.previous-manifest"' EXIT
+stage_only=0
+if [[ "${1:-}" == --stage && -d "${2:-}" ]]; then
+    stage_only=1
+    stage_dir="$(cd -- "$2" && pwd -P)"
+    trap 'rm -f "${stage_dir}.previous-manifest"' EXIT
+elif [[ $# -gt 0 ]]; then
+    echo "Usage: $0 [--stage DIR]" >&2
+    exit 2
+else
+    stage_dir="$(mktemp -d)"
+    trap 'rm -rf "${stage_dir}" "${stage_dir}.previous-manifest"' EXIT
+fi
 
 if [[ ! -f "${build_dir}/CMakeCache.txt" ]]; then
     echo "==> Configuring ${build_dir}"
@@ -127,6 +140,12 @@ if [[ ${collisions} -ne 0 ]]; then
     exit 1
 fi
 echo "    $(cd "${stage_dir}" && find . ! -type d | wc -l) files, no collisions"
+
+if [[ ${stage_only} -eq 1 ]]; then
+    # The manifest tells what is installed; staging has overwritten it.
+    cp "${previous_manifest}" "${build_dir}/install_manifest.txt"
+    exit 0
+fi
 
 if pgrep -x orcinus > /dev/null; then
     echo "Warning: Orcinus is running. Close it to use the new version after installation." >&2
