@@ -14,13 +14,17 @@
 # 1. As the user: build both, stage them into a temporary folder, run all checks of the two
 #    scripts. If the plugin SDK in ../install-whale has another API version, it is updated from
 #    ../build-whale first.
-# 2. As root: unpack the checked files below / and refresh the desktop and icon caches. Nothing is
+# 2. Close the running windows of the installed Orcinus (not of a development build), as if the user
+#    had closed them: tabs are saved, a running copy job is finished first. If Orcinus asks
+#    something and is not closed within a minute, nothing is installed. It is never killed.
+# 3. As root: unpack the checked files below / and refresh the desktop and icon caches. Nothing is
 #    built as root, and nothing is installed if a check of either part fails.
-# 3. As the user: compare the installed files with the staged ones.
+# 4. As the user: compare the installed files with the staged ones.
 #
 # Options:
 #   --check       Only step 1.
 #   --no-plugin   Only Orcinus. Fails if the installed plugin would no longer be loaded.
+#   --keep-open   Do not close Orcinus; it uses the new version after a restart.
 #   --root DIR    Install below DIR instead of /, without pkexec (to test this script).
 
 set -euo pipefail
@@ -30,7 +34,7 @@ script_dir="$(dirname -- "${script_path}")"
 prefix=/usr
 arch_libdir=lib/x86_64-linux-gnu
 
-# ---- step 2, as root ----
+# ---- step 3, as root ----
 # Arguments: the archive, its SHA-256, the folder to install to.
 root_step() {
     local archive="$1" checksum="$2" target="$3" work
@@ -62,21 +66,24 @@ if [[ "${1:-}" == --root-step ]]; then
     exit 0
 fi
 
-# ---- steps 1 and 3, as the user ----
+# ---- the other steps, as the user ----
 check_only=0
 with_plugin=1
+keep_open=0
+close_timeout="${ORCINUS_CLOSE_TIMEOUT:-60}" # seconds
 target=/
 while [[ $# -gt 0 ]]; do
     case "$1" in
     --check) check_only=1 ;;
     --no-plugin) with_plugin=0 ;;
+    --keep-open) keep_open=1 ;;
     --root)
         [[ -d "${2:-}" ]] || { echo "Error: --root needs an existing folder." >&2; exit 2; }
         target="$(cd -- "$2" && pwd -P)"
         shift
         ;;
     *)
-        echo "Usage: $0 [--check] [--no-plugin] [--root DIR]" >&2
+        echo "Usage: $0 [--check] [--no-plugin] [--keep-open] [--root DIR]" >&2
         exit 2
         ;;
     esac
@@ -110,6 +117,39 @@ api_version() {
 sdk_version() {
     local file="${parent_dir}/install-whale/${arch_libdir}/cmake/OrcinusPlugins/OrcinusPluginsConfigVersion.cmake"
     [[ ! -f "${file}" ]] || sed -n 's/^set(PACKAGE_VERSION "\([0-9.]*\)")$/\1/p' "${file}" | head -n 1
+}
+
+# The process IDs of the Orcinus installed below the target, also if its file was replaced since.
+running_orcinus() {
+    local pid exe
+    for pid in $(pgrep -u "${EUID}" -x orcinus || true); do
+        exe="$(readlink -- "/proc/${pid}/exe" || true)"
+        if [[ "${exe% (deleted)}" == "${target%/}${prefix}/bin/orcinus" ]]; then
+            echo "${pid}"
+        fi
+    done
+}
+
+close_orcinus() {
+    local pids pid second
+    pids="$(running_orcinus)"
+    [[ -n "${pids}" ]] || return 0
+    echo "==> Closing Orcinus ($(wc -w <<< "${pids}") running)"
+    for pid in ${pids}; do
+        # Does not wait for the answer: the window may ask the user something first.
+        busctl --user call --expect-reply=false "io.github.arkarit.orcinus-${pid}" /MainApplication \
+            org.qtproject.Qt.QApplication closeAllWindows || true
+    done
+    for ((second = 0; second < close_timeout; ++second)); do
+        [[ -n "$(running_orcinus)" ]] || return 0
+        if [[ ${second} -eq 3 ]]; then
+            echo "    Waiting: Orcinus asks something, or it finishes a job."
+        fi
+        sleep 1
+    done
+    echo "Error: Orcinus is still running (process $(running_orcinus | xargs)). Nothing was installed." >&2
+    echo "       Close it and start this script again, or use --keep-open." >&2
+    return 1
 }
 
 echo "##### Orcinus"
@@ -153,6 +193,10 @@ if [[ ${check_only} -eq 1 ]]; then
     exit 0
 fi
 
+if [[ ${keep_open} -eq 0 ]]; then
+    close_orcinus
+fi
+
 if [[ "${target}" == / ]]; then
     echo "==> Installing to ${prefix} (a dialog asks for the password)"
     pkexec /bin/bash "${script_path}" --root-step "${work_dir}/files.tar" "${checksum}" / || {
@@ -187,7 +231,7 @@ if [[ "${target}" == / ]]; then
         sed 's|^|/|' "${work_dir}/plugin.list" > "${parent_dir}/build-orcinus-git-system/install_manifest.txt"
     fi
     kbuildsycoca6 > /dev/null 2>&1 || true
-    if pgrep -x orcinus > /dev/null; then
+    if [[ -n "$(running_orcinus)" ]]; then
         echo "Note: Orcinus is running. Restart it to use the new version." >&2
     fi
 fi

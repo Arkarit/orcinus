@@ -86,10 +86,7 @@ collisions=0
 reused=0
 while IFS= read -r file; do
     file="${file#.}"
-    if dpkg -S "${file}" > /dev/null 2>&1; then
-        echo "Collision: ${file} belongs to package $(dpkg -S "${file}" 2>/dev/null | cut -d: -f1)" >&2
-        collisions=1
-    elif [[ -e "${file}" || -L "${file}" ]] && ! grep -qxF "${file}" "${previous_manifest}"; then
+    if [[ -e "${file}" || -L "${file}" ]] && ! grep -qxF "${file}" "${previous_manifest}"; then
         if is_orcinus_path "${file}"; then
             reused=$((reused + 1))
         else
@@ -98,6 +95,13 @@ while IFS= read -r file; do
         fi
     fi
 done < <(cd "${stage_dir}" && find . ! -type d)
+# All files in one call, each one takes a moment. dpkg prints only those that belong to a package.
+owned="$(cd "${stage_dir}" && find . ! -type d -printf '/%P\0' | xargs -0 -r dpkg -S 2> /dev/null || true)"
+if [[ -n "${owned}" ]]; then
+    echo "Collision: these files belong to packages (package: file):" >&2
+    echo "${owned}" >&2
+    collisions=1
+fi
 if [[ ${reused} -gt 0 ]]; then
     echo "    ${reused} file(s) of an earlier Orcinus install will be replaced (not in the saved manifest)" >&2
 fi

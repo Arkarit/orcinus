@@ -18,7 +18,7 @@ All paths are relative to this checkout and describe the maintainer's local setu
 - Orcinus install prefix: `../install-whale`
 - System build for `global-install-orcinus.sh`: `../build-whale-system` (prefix `/usr`, dev MCP and tests off)
 - `global-install-all.sh` installs Orcinus and `../orcinus-git` to `/usr` together (one password dialog
-  through pkexec); `--check` only builds and checks, `--root DIR` installs into a test folder
+  through pkexec), after closing the running installed Orcinus cleanly; `--check` only builds and checks, `--root DIR` installs into a test folder
 
 ```bash
 cmake --build ../build-whale                        # build everything
