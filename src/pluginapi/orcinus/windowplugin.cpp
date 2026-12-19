@@ -19,6 +19,15 @@ WindowPlugin::WindowPlugin(QObject *parent)
 
 WindowPlugin::~WindowPlugin() = default;
 
+bool WindowPlugin::hasSettings() const
+{
+    return false;
+}
+
+SettingsPage *WindowPlugin::createSettingsPage(QWidget *)
+{
+    return nullptr;
+}
 }
 
 #include "moc_windowplugin.cpp"

@@ -34,8 +34,10 @@ changes that come from Dolphin itself are not listed here. Versions follow
 ### Plugins
 
 - *Settings → Plugins* switches view plugins and plugin modules on and off (#35).
+- Plugins can have settings: *Configure…* on the page *Plugins* for the plugin, and the options of
+  its panels on the page *Panels* (#35).
 - Plugin modules (`orcinus/plugins`) can add panels, window actions with a menu of their own,
-  and a version control plugin. The plugin API is a preview (0.2): with
+  and a version control plugin. The plugin API is a preview (0.3): with
   `-DWHALE_INSTALL_PLUGIN_SDK=ON` Orcinus installs headers and the CMake package
   `OrcinusPlugins`; plugins must be built for the exact Orcinus version (#35).
 

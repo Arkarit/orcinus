@@ -6,6 +6,7 @@
 
 #include <Orcinus/Panel>
 #include <Orcinus/PanelInfo>
+#include <Orcinus/SettingsPage>
 #include <Orcinus/WindowContext>
 #include <Orcinus/WindowExtension>
 #include <Orcinus/WindowPlugin>
@@ -13,11 +14,43 @@
 #include <KPluginFactory>
 
 #include <QAction>
+#include <QFormLayout>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMessageBox>
 
 namespace
 {
+/// The greeting. A real plugin would save it, e.g. with KConfig.
+QString s_greeting = QStringLiteral("Hello");
+
+/// "Configure…" on the page "Plugins" of Orcinus' settings.
+class HelloSettingsPage : public Orcinus::SettingsPage
+{
+public:
+    explicit HelloSettingsPage(QWidget *parent)
+        : Orcinus::SettingsPage(parent)
+        , m_greeting(new QLineEdit(s_greeting, this))
+    {
+        auto *layout = new QFormLayout(this);
+        layout->addRow(QStringLiteral("Greeting:"), m_greeting);
+        connect(m_greeting, &QLineEdit::textChanged, this, &HelloSettingsPage::changed);
+    }
+
+    void apply() override
+    {
+        s_greeting = m_greeting->text();
+    }
+
+    void restoreDefaults() override
+    {
+        m_greeting->setText(QStringLiteral("Hello"));
+    }
+
+private:
+    QLineEdit *m_greeting;
+};
+
 /// Shows the folder and the number of selected items of the active view.
 class HelloPanel : public Orcinus::Panel
 {
@@ -63,7 +96,9 @@ public:
     {
         m_greet->setObjectName(QStringLiteral("greet")); // the ID for shortcuts and toolbars
         connect(m_greet, &QAction::triggered, this, [this]() {
-            QMessageBox::information(this->context()->window(), QStringLiteral("Hello"), QStringLiteral("Hello, %1!").arg(this->context()->url().fileName()));
+            QMessageBox::information(this->context()->window(),
+                                     QStringLiteral("Hello"),
+                                     QStringLiteral("%1, %2!").arg(s_greeting, this->context()->url().fileName()));
         });
     }
 
@@ -102,6 +137,16 @@ public:
     Orcinus::WindowExtension *createExtension(Orcinus::WindowContext *context) override
     {
         return new HelloExtension(context);
+    }
+
+    bool hasSettings() const override
+    {
+        return true;
+    }
+
+    Orcinus::SettingsPage *createSettingsPage(QWidget *parent) override
+    {
+        return new HelloSettingsPage(parent);
     }
 };
 }

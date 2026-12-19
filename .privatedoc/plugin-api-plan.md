@@ -248,6 +248,11 @@ P3a–P3f done on `dev-2.0` (Orcinus side), API 0.2. Notes for the interface rev
   the *Git* menu and the panel. Left out: resolving conflicts, continuing or aborting a rebase.
   Next: the user's GUI test, then the interface review.
 
+- Settings (P4/D5) done 2026-12-19, API 0.3: `Orcinus::SettingsPage` (widget with `apply()`,
+  `restoreDefaults()`, `changed()`), `WindowPlugin::hasSettings()`/`createSettingsPage()`,
+  `WindowExtension::createPanelSettingsPage()`. `orcinus-git` uses both. View plugins have no settings
+  pages yet (the treemap keeps its options in its own toolbar).
+
 Findings for the interface review after G5:
 - The SDK package did not name the namespace `orcinus/plugins`; added as `ORCINUS_PLUGIN_NAMESPACE`.
 - There is no `<Orcinus/Version>` header next to `<orcinus/version.h>`, unlike for the classes.

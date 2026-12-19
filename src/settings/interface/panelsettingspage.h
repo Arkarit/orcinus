@@ -20,6 +20,11 @@ class QListWidget;
 class QRadioButton;
 class QStackedWidget;
 
+namespace Orcinus
+{
+class SettingsPage;
+}
+
 /**
  * @brief Page for the panels: a list of them, and the settings of the selected one.
  *
@@ -48,6 +53,8 @@ public:
 Q_SIGNALS:
     /** The user followed the link to the page "AI Support". */
     void aiSettingsRequested();
+    /** The user followed the link to the settings of the plugin a panel belongs to. */
+    void pluginSettingsRequested(const QString &pluginId);
 
 private:
     struct PanelEntry {
@@ -61,6 +68,7 @@ private:
     void addInformationOptions(QFormLayout *layout);
     void addFoldersOptions(QFormLayout *layout);
     void addCanvasOptions(QFormLayout *layout);
+    void addPluginOptions(QFormLayout *layout, const QString &dockName);
     /** Follows a panel that was moved while the dialog is open, unless the user chose a position. */
     void updatePosition(PanelEntry &entry);
     void loadSettings();
@@ -69,9 +77,12 @@ private:
 #endif
 
 private:
+    DolphinMainWindow *const m_window;
     QListWidget *m_panelList;
     QStackedWidget *m_panelPages;
     QList<PanelEntry> m_panels;
+    /** The settings the plugins have for their panels. */
+    QList<Orcinus::SettingsPage *> m_pluginPages;
 
     QCheckBox *m_showPreview;
     QCheckBox *m_autoPlayMedia;

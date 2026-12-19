@@ -167,6 +167,37 @@ QList<QAction *> WhaleWindowPlugins::panelActions() const
     return m_panelActions;
 }
 
+Orcinus::SettingsPage *WhaleWindowPlugins::createPanelSettingsPage(const QString &dockName, QWidget *parent) const
+{
+    for (const PanelSlot *slot : m_panels) {
+        if (slot->dock->objectName() == dockName) {
+            return slot->extension->createPanelSettingsPage(slot->panelId, parent);
+        }
+    }
+    return nullptr;
+}
+
+QString WhaleWindowPlugins::pluginOfPanel(const QString &dockName) const
+{
+    for (const PanelSlot *slot : m_panels) {
+        if (slot->dock->objectName() == dockName) {
+            return slot->pluginId;
+        }
+    }
+    return QString();
+}
+
+QList<DolphinDockWidget *> WhaleWindowPlugins::panelsOfPlugin(const QString &pluginId) const
+{
+    QList<DolphinDockWidget *> docks;
+    for (const PanelSlot *slot : m_panels) {
+        if (slot->pluginId == pluginId) {
+            docks.append(slot->dock);
+        }
+    }
+    return docks;
+}
+
 QAction *WhaleWindowPlugins::settingsMenuAction() const
 {
     if (m_window->guiFactory()) {

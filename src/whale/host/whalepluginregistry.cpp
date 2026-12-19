@@ -58,6 +58,26 @@ QList<WhalePluginRegistry::WindowPluginEntry> WhalePluginRegistry::windowPlugins
     return m_windowPlugins;
 }
 
+Orcinus::WindowPlugin *WhalePluginRegistry::windowPlugin(const QString &pluginId)
+{
+    const QList<WindowPluginEntry> plugins = windowPlugins();
+    const auto it = std::find_if(plugins.cbegin(), plugins.cend(), [&pluginId](const WindowPluginEntry &entry) {
+        return entry.pluginId == pluginId;
+    });
+    return it == plugins.cend() ? nullptr : it->plugin;
+}
+
+QString WhalePluginRegistry::pluginName(const QString &pluginId)
+{
+    const QList<KPluginMetaData> metaDataList = modules();
+    for (const KPluginMetaData &metaData : metaDataList) {
+        if (metaData.pluginId() == pluginId && !metaData.name().isEmpty()) {
+            return metaData.name();
+        }
+    }
+    return pluginId;
+}
+
 void WhalePluginRegistry::scan()
 {
     if (m_scanned) {

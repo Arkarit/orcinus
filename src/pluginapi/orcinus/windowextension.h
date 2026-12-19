@@ -17,10 +17,12 @@
 #include <memory>
 
 class QAction;
+class QWidget;
 
 namespace Orcinus
 {
 class Panel;
+class SettingsPage;
 class WindowContext;
 class WindowExtensionPrivate;
 
@@ -54,6 +56,14 @@ public:
      * Orcinus takes the ownership of the panel. The default implementation returns nullptr.
      */
     virtual Panel *createPanel(const QString &id);
+
+    /**
+     * Creates the page with the settings of the panel with the ID @p id from panels(); see
+     * SettingsPage. The panel need not exist yet. Orcinus owns the page. It may be destroyed after
+     * this extension, so it must not use the extension, its context or its panels.
+     * The default implementation returns nullptr: the panel has no settings.
+     */
+    virtual SettingsPage *createPanelSettingsPage(const QString &id, QWidget *parent);
 
     /**
      * @return The window actions of this extension, e.g. "Pull" or "Push". The extension owns

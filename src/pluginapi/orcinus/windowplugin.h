@@ -13,8 +13,11 @@
 
 #include <memory>
 
+class QWidget;
+
 namespace Orcinus
 {
+class SettingsPage;
 class WindowContext;
 class WindowExtension;
 class WindowPluginPrivate;
@@ -54,6 +57,19 @@ public:
      *         Orcinus owns the extension and destroys it before the window.
      */
     virtual WindowExtension *createExtension(WindowContext *context) = 0;
+
+    /**
+     * @return Whether the plugin has settings: then the page "Plugins" of Orcinus' settings offers
+     *         "Configure…" for it. The default implementation returns false.
+     */
+    virtual bool hasSettings() const;
+
+    /**
+     * Creates the page with the settings of the plugin each time the user opens them; see
+     * SettingsPage. Is called only if hasSettings() is true. Orcinus owns the page.
+     * The default implementation returns nullptr.
+     */
+    virtual SettingsPage *createSettingsPage(QWidget *parent);
 
 private:
     const std::unique_ptr<WindowPluginPrivate> d;

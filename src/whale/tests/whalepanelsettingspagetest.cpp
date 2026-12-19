@@ -149,7 +149,7 @@ void WhalePanelSettingsPageTest::testListsPanels()
     }
     QVERIFY(!m_dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Apply)->isEnabled());
     if (const QString file = qEnvironmentVariable("WHALE_TEST_SCREENSHOT"); !file.isEmpty()) {
-        m_page->setCurrentPanel(QStringLiteral("infoDock"));
+        m_page->setCurrentPanel(qEnvironmentVariable("WHALE_TEST_SCREENSHOT_PANEL", QStringLiteral("infoDock")));
         QVERIFY(m_dialog->grab().save(file));
     }
 }

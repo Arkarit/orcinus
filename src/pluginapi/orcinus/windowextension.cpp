@@ -38,6 +38,11 @@ Panel *WindowExtension::createPanel(const QString &id)
     return nullptr;
 }
 
+SettingsPage *WindowExtension::createPanelSettingsPage(const QString &, QWidget *)
+{
+    return nullptr;
+}
+
 QList<QAction *> WindowExtension::actions() const
 {
     return {};

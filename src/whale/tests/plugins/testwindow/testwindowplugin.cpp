@@ -10,6 +10,7 @@
 
 #include "orcinus/panel.h"
 #include "orcinus/panelinfo.h"
+#include "orcinus/settingspage.h"
 #include "orcinus/windowcontext.h"
 #include "orcinus/windowextension.h"
 #include "orcinus/windowplugin.h"
@@ -18,7 +19,10 @@
 #include <KPluginFactory>
 
 #include <QAction>
+#include <QCheckBox>
+#include <QCoreApplication>
 #include <QLabel>
+#include <QVBoxLayout>
 #include <QVariant>
 
 namespace
@@ -65,6 +69,41 @@ private:
     QLabel *m_label;
 };
 
+/// One check box, checked by default; saved as a property of the application for the tests.
+class TestSettingsPage : public Orcinus::SettingsPage
+{
+    Q_OBJECT
+
+public:
+    TestSettingsPage(const char *name, QWidget *parent)
+        : Orcinus::SettingsPage(parent)
+        , m_name(name)
+        , m_box(new QCheckBox(QStringLiteral("Test Setting"), this))
+    {
+        setObjectName(QLatin1String(name));
+        m_box->setObjectName(QLatin1String(name) + QStringLiteral("_box"));
+        const QVariant value = qApp->property(name);
+        m_box->setChecked(!value.isValid() || value.toBool());
+        auto *layout = new QVBoxLayout(this);
+        layout->addWidget(m_box);
+        connect(m_box, &QCheckBox::toggled, this, &TestSettingsPage::changed);
+    }
+
+    void apply() override
+    {
+        qApp->setProperty(m_name, m_box->isChecked());
+    }
+
+    void restoreDefaults() override
+    {
+        m_box->setChecked(true);
+    }
+
+private:
+    const char *const m_name;
+    QCheckBox *m_box;
+};
+
 class TestExtension : public Orcinus::WindowExtension
 {
     Q_OBJECT
@@ -104,6 +143,11 @@ public:
     Orcinus::Panel *createPanel(const QString &id) override
     {
         return id == QLatin1String("testpanel") ? new TestPanel(context()) : nullptr;
+    }
+
+    Orcinus::SettingsPage *createPanelSettingsPage(const QString &id, QWidget *parent) override
+    {
+        return id == QLatin1String("testpanel") ? new TestSettingsPage("orcinusTestPanelSettings", parent) : nullptr;
     }
 
     QList<QAction *> actions() const override
@@ -168,6 +212,16 @@ public:
     Orcinus::WindowExtension *createExtension(Orcinus::WindowContext *context) override
     {
         return new TestExtension(context);
+    }
+
+    bool hasSettings() const override
+    {
+        return true;
+    }
+
+    Orcinus::SettingsPage *createSettingsPage(QWidget *parent) override
+    {
+        return new TestSettingsPage("orcinusTestPluginSettings", parent);
     }
 };
 }

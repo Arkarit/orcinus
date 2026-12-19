@@ -6,18 +6,26 @@
 
 #include "whalepluginssettingspage.h"
 
+#include "dolphindockwidget.h"
+#include "dolphinmainwindow.h"
+#include "orcinus/windowplugin.h"
+#include "whalepluginconfigdialog.h"
 #include "whalepluginmetadata.h"
+#include "whalepluginregistry.h"
 #include "whaleviewregistry.h"
+#include "whalewindowplugins.h"
 
 #include <KLocalizedString>
 #include <KMessageWidget>
 #include <KPluginWidget>
 
 #include <QLabel>
+#include <QPushButton>
 #include <QVBoxLayout>
 
-WhalePluginsSettingsPage::WhalePluginsSettingsPage(QWidget *parent)
+WhalePluginsSettingsPage::WhalePluginsSettingsPage(QWidget *parent, DolphinMainWindow *window)
     : SettingsPageBase(parent)
+    , m_window(window)
     , m_pluginWidget(new KPluginWidget(this))
     , m_restartMessage(new KMessageWidget(this))
 {
@@ -35,6 +43,21 @@ WhalePluginsSettingsPage::WhalePluginsSettingsPage(QWidget *parent)
     const QList<KPluginMetaData> views = WhalePluginMetaData::findCompatible(WhaleViewRegistry::pluginNamespace(), &rejected);
 
     m_pluginWidget->setConfig(WhalePluginMetaData::enabledStateConfig());
+    // Before the plugins are added: each row is created once.
+    m_pluginWidget->setAdditionalButtonHandler([this](const KPluginMetaData &metaData) -> QPushButton * {
+        const Orcinus::WindowPlugin *plugin = WhalePluginRegistry::instance()->windowPlugin(metaData.pluginId());
+        if (!plugin || !plugin->hasSettings()) {
+            return nullptr;
+        }
+        auto *button = new QPushButton(QIcon::fromTheme(QStringLiteral("configure")), QString());
+        button->setObjectName(QStringLiteral("configure_") + metaData.pluginId());
+        button->setToolTip(i18nc("@info:tooltip %1 is the name of a plugin", "Configure %1…", metaData.name()));
+        button->setAccessibleName(button->toolTip());
+        connect(button, &QPushButton::clicked, this, [this, pluginId = metaData.pluginId()] {
+            configurePlugin(pluginId);
+        });
+        return button;
+    });
     if (!modules.isEmpty()) {
         m_pluginWidget->addPlugins(modules, i18nc("@title:group plugins that add panels and menus", "Panels and Menus"));
     }
@@ -73,6 +96,25 @@ void WhalePluginsSettingsPage::applySettings()
 void WhalePluginsSettingsPage::restoreDefaults()
 {
     m_pluginWidget->defaults();
+}
+
+void WhalePluginsSettingsPage::configurePlugin(const QString &pluginId)
+{
+    Orcinus::WindowPlugin *plugin = WhalePluginRegistry::instance()->windowPlugin(pluginId);
+    if (!plugin || !plugin->hasSettings()) {
+        return;
+    }
+    QList<QPair<QString, QString>> panels;
+    if (m_window && m_window->whaleWindowPlugins()) {
+        const QList<DolphinDockWidget *> docks = m_window->whaleWindowPlugins()->panelsOfPlugin(pluginId);
+        for (const DolphinDockWidget *dock : docks) {
+            panels.append({dock->objectName(), dock->windowTitle()});
+        }
+    }
+    auto *dialog = new WhalePluginConfigDialog(plugin, WhalePluginRegistry::instance()->pluginName(pluginId), panels, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dialog, &WhalePluginConfigDialog::panelSettingsRequested, this, &WhalePluginsSettingsPage::panelSettingsRequested);
+    dialog->open();
 }
 
 QIcon WhalePluginsSettingsPage::icon()

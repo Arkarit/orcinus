@@ -13,6 +13,10 @@
 #endif
 #include "dolphindockwidget.h"
 #include "dolphinmainwindow.h"
+#include "orcinus/settingspage.h"
+#include "orcinus/windowplugin.h"
+#include "whalepluginregistry.h"
+#include "whalewindowplugins.h"
 
 #include <KActionCollection>
 #include <KActionMenu>
@@ -45,6 +49,7 @@ int positionOf(const DolphinDockWidget *dock)
 
 PanelSettingsPage::PanelSettingsPage(DolphinMainWindow *window, QWidget *parent)
     : SettingsPageBase(parent)
+    , m_window(window)
     , m_panelList(new QListWidget(this))
     , m_panelPages(new QStackedWidget(this))
     , m_showPreview(nullptr)
@@ -151,6 +156,36 @@ void PanelSettingsPage::addPanel(DolphinDockWidget *dock)
         link->setTextInteractionFlags(Qt::TextBrowserInteraction);
         connect(link, &QLabel::linkActivated, this, &PanelSettingsPage::aiSettingsRequested);
         layout->addRow(QString(), link);
+    } else {
+        addPluginOptions(layout, dock->objectName());
+    }
+}
+
+void PanelSettingsPage::addPluginOptions(QFormLayout *layout, const QString &dockName)
+{
+    const WhaleWindowPlugins *plugins = m_window->whaleWindowPlugins();
+    const QString pluginId = plugins ? plugins->pluginOfPanel(dockName) : QString();
+    if (pluginId.isEmpty()) {
+        return;
+    }
+    if (Orcinus::SettingsPage *page = plugins->createPanelSettingsPage(dockName, this)) {
+        layout->addRow(page);
+        m_pluginPages.append(page);
+        connect(page, &Orcinus::SettingsPage::changed, this, &PanelSettingsPage::changed);
+    }
+    const Orcinus::WindowPlugin *plugin = WhalePluginRegistry::instance()->windowPlugin(pluginId);
+    if (plugin && plugin->hasSettings()) {
+        const QString name = WhalePluginRegistry::instance()->pluginName(pluginId);
+        auto *link =
+            new QLabel(QStringLiteral("<a href=\"plugin\">%1</a>")
+                           .arg(i18nc("@action link to a settings page, %1 is the name of a plugin", "Settings of the plugin “%1”…", name.toHtmlEscaped())),
+                       this);
+        link->setObjectName(QStringLiteral("pluginLink"));
+        link->setTextInteractionFlags(Qt::TextBrowserInteraction);
+        connect(link, &QLabel::linkActivated, this, [this, pluginId] {
+            Q_EMIT pluginSettingsRequested(pluginId);
+        });
+        layout->addRow(link);
     }
 }
 
@@ -250,6 +285,9 @@ void PanelSettingsPage::applySettings()
         }
         entry.currentPosition = position;
     }
+    for (Orcinus::SettingsPage *page : std::as_const(m_pluginPages)) {
+        page->apply();
+    }
 
 #if HAVE_BALOO
     if (m_showPreview) {
@@ -283,6 +321,9 @@ void PanelSettingsPage::restoreDefaults()
         if (index >= 0 && entry.dock->defaultArea() != Qt::NoDockWidgetArea) {
             entry.position->setCurrentIndex(index);
         }
+    }
+    for (Orcinus::SettingsPage *page : std::as_const(m_pluginPages)) {
+        page->restoreDefaults();
     }
 
 #if HAVE_BALOO

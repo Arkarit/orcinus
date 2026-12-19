@@ -479,7 +479,8 @@ still not detached by dragging them, so it does not happen by accident.
 *Settings → Configure Orcinus… → Panels* lists all panels, also hidden ones and those of plugins,
 with the position and the options of each (in Dolphin: a tab of the page *Interface*, for
 Information and Folders only). *Configure Panel…* in the context menu of a panel opens the page at
-that panel. The position applies to the current window. In the Information panel, Dolphin's menu
+that panel. The position applies to the current window. Panels of plugins can have options there
+as well; the settings of a plugin itself open with the button *Configure* in *Settings → Plugins*. In the Information panel, Dolphin's menu
 entry *Configure…* is called *Choose Shown Details…*.
 
 ## 11. Defaults for new users

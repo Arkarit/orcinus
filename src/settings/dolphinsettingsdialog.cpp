@@ -111,10 +111,15 @@ DolphinSettingsDialog::DolphinSettingsDialog(const QUrl &url, QWidget *parent, K
     connect(contextMenuSettingsPage, &ContextMenuSettingsPage::changed, this, &DolphinSettingsDialog::enableApply);
 
     // Whale (#35, D8): plugins
-    auto pluginsSettingsPage = new WhalePluginsSettingsPage(this);
+    auto pluginsSettingsPage = new WhalePluginsSettingsPage(this, qobject_cast<DolphinMainWindow *>(parent));
     KPageWidgetItem *pluginsSettingsFrame = addPage(pluginsSettingsPage, i18nc("@title:group", "Plugins"));
     pluginsSettingsFrame->setIcon(WhalePluginsSettingsPage::icon());
     connect(pluginsSettingsPage, &WhalePluginsSettingsPage::changed, this, &DolphinSettingsDialog::enableApply);
+    connect(pluginsSettingsPage, &WhalePluginsSettingsPage::panelSettingsRequested, this, &DolphinSettingsDialog::showPanelSettings);
+    connect(m_panelSettingsPage, &PanelSettingsPage::pluginSettingsRequested, this, [this, pluginsSettingsFrame, pluginsSettingsPage](const QString &pluginId) {
+        setCurrentPage(pluginsSettingsFrame);
+        pluginsSettingsPage->configurePlugin(pluginId);
+    });
 
     // Trash
     SettingsPageBase *trashSettingsPage = nullptr;

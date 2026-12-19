@@ -112,6 +112,7 @@ target_include_directories(dolphinstatic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/styl
 
 # See .privatedoc/plugin-api-plan.md.
 target_sources(dolphinstatic PRIVATE
+    windowplugins/whalepluginconfigdialog.cpp
     windowplugins/whalepluginssettingspage.cpp
     windowplugins/whalewindowcontextimpl.cpp
     windowplugins/whalewindowplugins.cpp

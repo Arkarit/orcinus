@@ -54,6 +54,16 @@ public:
      */
     QList<WindowPluginEntry> windowPlugins();
 
+    /**
+     * @return The window plugin of the module @p pluginId, or nullptr.
+     */
+    Orcinus::WindowPlugin *windowPlugin(const QString &pluginId);
+
+    /**
+     * @return The name of the module @p pluginId for the user.
+     */
+    QString pluginName(const QString &pluginId);
+
 private:
     void scan();
 

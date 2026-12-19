@@ -17,11 +17,14 @@
 #include "dolphinviewcontainer.h"
 #include "orcinus/windowcontext.h"
 #include "orcinus/windowextension.h"
+#include "settings/dolphinsettingsdialog.h"
+#include "settings/interface/panelsettingspage.h"
 #include "testdir.h"
 #include "testhelpers.h"
 #include "views/dolphinview.h"
 #include "views/versioncontrol/kversioncontrolplugin.h"
 #include "views/versioncontrol/versioncontrolobserver.h"
+#include "whalepluginconfigdialog.h"
 #include "whalepluginmetadata.h"
 #include "whalepluginregistry.h"
 #include "whalepluginssettingspage.h"
@@ -32,10 +35,14 @@
 #include <KLocalizedString>
 #include <KXMLGUIFactory>
 
+#include <QCheckBox>
+#include <QDialogButtonBox>
 #include <QLabel>
+#include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
 #include <QPointer>
+#include <QPushButton>
 #include <QStandardPaths>
 #include <QTest>
 
@@ -92,6 +99,9 @@ private Q_SLOTS:
     void testSelectItemsAfterOpeningAFolder();
     void testOpenUrlTargets();
     void testClosingTheWindowWithAShownPanel();
+    void testPluginSettings();
+    void testPanelSettings();
+    void testClosingTheWindowWithOpenSettings();
 
 private:
     bool showMainWindow();
@@ -450,6 +460,106 @@ void WhaleWindowPluginsTest::testClosingTheWindowWithAShownPanel()
     m_mainWindow.reset();
     QVERIFY(!label);
     QVERIFY(!ext);
+}
+
+void WhaleWindowPluginsTest::testPluginSettings()
+{
+    qApp->setProperty("orcinusTestPluginSettings", QVariant());
+    QVERIFY(showMainWindow());
+    m_mainWindow->actionCollection()->action(QStringLiteral("options_configure"))->trigger();
+    auto *settings = m_mainWindow->findChild<DolphinSettingsDialog *>();
+    QVERIFY(settings);
+    auto *page = settings->findChild<WhalePluginsSettingsPage *>();
+    const auto open = [page]() {
+        page->findChild<QPushButton *>(QStringLiteral("configure_orcinus_testwindow"))->click();
+        return page->findChild<WhalePluginConfigDialog *>();
+    };
+    // Shows the page; the list creates the buttons of its rows only then.
+    Q_EMIT settings->findChild<PanelSettingsPage *>()->pluginSettingsRequested(QString());
+    QTRY_VERIFY(page->findChild<QPushButton *>(QStringLiteral("configure_orcinus_testwindow")));
+    // Not loaded, or without settings: no button.
+    QVERIFY(!page->findChild<QPushButton *>(QStringLiteral("configure_orcinus_testwindow_off")));
+    QVERIFY(!page->findChild<QPushButton *>(QStringLiteral("configure_whale_hello")));
+
+    QPointer<WhalePluginConfigDialog> dialog = open();
+    QVERIFY(dialog);
+    const auto box = [&dialog]() {
+        return dialog->findChild<QCheckBox *>(QStringLiteral("orcinusTestPluginSettings_box"));
+    };
+    const auto button = [&dialog](QDialogButtonBox::StandardButton which) {
+        return dialog->findChild<QDialogButtonBox *>()->button(which);
+    };
+    QVERIFY(box()->isChecked());
+    QVERIFY(!button(QDialogButtonBox::Apply)->isEnabled());
+    box()->click();
+    QVERIFY(button(QDialogButtonBox::Apply)->isEnabled());
+    button(QDialogButtonBox::Cancel)->click();
+    QVERIFY(!qApp->property("orcinusTestPluginSettings").isValid());
+    QTRY_VERIFY(!dialog);
+
+    dialog = open();
+    box()->click();
+    button(QDialogButtonBox::Apply)->click();
+    QCOMPARE(qApp->property("orcinusTestPluginSettings").toBool(), false);
+    QVERIFY(!button(QDialogButtonBox::Apply)->isEnabled());
+    button(QDialogButtonBox::RestoreDefaults)->click();
+    QVERIFY(box()->isChecked());
+    QCOMPARE(qApp->property("orcinusTestPluginSettings").toBool(), false); // not applied yet
+    button(QDialogButtonBox::Ok)->click();
+    QCOMPARE(qApp->property("orcinusTestPluginSettings").toBool(), true);
+    QTRY_VERIFY(!dialog);
+
+    // The link to the settings of its panel.
+    dialog = open();
+    Q_EMIT dialog->findChild<QLabel *>(QStringLiteral("panelLink"))->linkActivated(QString());
+    QTRY_VERIFY(!dialog);
+    QTRY_VERIFY(settings->findChild<PanelSettingsPage *>()->isVisible());
+    QCOMPARE(settings->findChild<QListWidget *>(QStringLiteral("panelList"))->currentItem()->text(), QStringLiteral("Test Panel"));
+}
+
+void WhaleWindowPluginsTest::testPanelSettings()
+{
+    qApp->setProperty("orcinusTestPanelSettings", QVariant());
+    QVERIFY(showMainWindow());
+    QVERIFY(!dock()->isVisible()); // not created yet
+    qobject_cast<DolphinDockWidget *>(dock())->configureAction()->trigger();
+    auto *settings = m_mainWindow->findChild<DolphinSettingsDialog *>();
+    QVERIFY(settings);
+    auto *box = settings->findChild<QCheckBox *>(QStringLiteral("orcinusTestPanelSettings_box"));
+    QVERIFY(box);
+    QTRY_VERIFY(box->isVisible());
+    QPushButton *apply = nullptr;
+    const auto boxes = settings->findChildren<QDialogButtonBox *>();
+    for (const QDialogButtonBox *buttons : boxes) {
+        apply = buttons->button(QDialogButtonBox::Apply) ? buttons->button(QDialogButtonBox::Apply) : apply;
+    }
+    QVERIFY(apply && !apply->isEnabled());
+    box->click();
+    QVERIFY(apply->isEnabled());
+    apply->click();
+    QCOMPARE(qApp->property("orcinusTestPanelSettings").toBool(), false);
+    settings->findChild<PanelSettingsPage *>()->restoreDefaults();
+    QVERIFY(box->isChecked());
+
+    // The link to the settings of the plugin.
+    const auto links = settings->findChildren<QLabel *>(QStringLiteral("pluginLink"));
+    const auto link = std::find_if(links.cbegin(), links.cend(), [](const QLabel *label) {
+        return label->isVisible();
+    });
+    QVERIFY(link != links.cend());
+    Q_EMIT(*link)->linkActivated(QString());
+    QTRY_VERIFY(settings->findChild<WhalePluginConfigDialog *>());
+    QVERIFY(settings->findChild<QCheckBox *>(QStringLiteral("orcinusTestPluginSettings_box")));
+}
+
+void WhaleWindowPluginsTest::testClosingTheWindowWithOpenSettings()
+{
+    QVERIFY(showMainWindow());
+    qobject_cast<DolphinDockWidget *>(dock())->configureAction()->trigger();
+    QPointer<QCheckBox> box = m_mainWindow->findChild<QCheckBox *>(QStringLiteral("orcinusTestPanelSettings_box"));
+    QVERIFY(box);
+    m_mainWindow.reset();
+    QVERIFY(!box);
 }
 
 QTEST_MAIN(WhaleWindowPluginsTest)

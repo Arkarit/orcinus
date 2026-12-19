@@ -20,6 +20,7 @@ class WhaleWindowContextImpl;
 namespace Orcinus
 {
 class Panel;
+class SettingsPage;
 class WindowContext;
 class WindowExtension;
 }
@@ -51,6 +52,23 @@ public:
      * @return The actions that show and hide the plugins' panels, for the Panels menu.
      */
     QList<QAction *> panelActions() const;
+
+    /**
+     * @return A page with the settings of the panel in the dock widget with the object name
+     *         @p dockName, or nullptr if it has none or belongs to no plugin.
+     */
+    Orcinus::SettingsPage *createPanelSettingsPage(const QString &dockName, QWidget *parent) const;
+
+    /**
+     * @return The ID of the plugin the panel in the dock widget @p dockName belongs to, or an
+     *         empty string.
+     */
+    QString pluginOfPanel(const QString &dockName) const;
+
+    /**
+     * @return The dock widgets with the panels of the plugin @p pluginId.
+     */
+    QList<DolphinDockWidget *> panelsOfPlugin(const QString &pluginId) const;
 
     /**
      * Adds the menus of the extensions to the menu bar, before "Settings".

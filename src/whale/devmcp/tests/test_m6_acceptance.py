@@ -174,6 +174,8 @@ def run(args, work):
             "tabs.count": 2, "tabs.current": 0, "paneCount": 2, "panes.0.url": url, "panes.0.viewId": "dolphin",
             "panes.1.viewId": "dolphin", "panes.0.restore": None, "panes.0.loading": False}, timeout_ms=20000)
         new_log = (work / "profile" / "whale.log").read_text()[log_size:]
+        # Plugins installed in the system for another Orcinus are ignored, too: not what is tested here.
+        new_log = "\n".join(line for line in new_log.splitlines() if "Ignoring plugin /" not in line)
         if "Cannot restore" in new_log or "Ignoring" in new_log:
             raise Failure(f"warnings for an old session: {new_log}")
 
