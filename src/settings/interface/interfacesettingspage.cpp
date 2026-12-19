@@ -8,7 +8,6 @@
 
 #include "confirmationssettingspage.h"
 #include "folderstabssettingspage.h"
-#include "panelsettingspage.h"
 #include "previewssettingspage.h"
 #include "statusandlocationbarssettingspage.h"
 
@@ -44,11 +43,6 @@ InterfaceSettingsPage::InterfaceSettingsPage(QWidget *parent)
     tabWidget->addTab(confirmationsPage, i18nc("@title:tab Confirmations settings", "Confirmations"));
     connect(confirmationsPage, &ConfirmationsSettingsPage::changed, this, &InterfaceSettingsPage::changed);
 
-    // initialize 'Panel' tab
-    PanelSettingsPage *panelPage = new PanelSettingsPage(tabWidget);
-    tabWidget->addTab(panelPage, i18nc("@title:tab Panels settings", "Panels"));
-    connect(panelPage, &PanelSettingsPage::changed, this, &InterfaceSettingsPage::changed);
-
     // initialize 'Status & location bars' tab
     StatusAndLocationBarsSettingsPage *statusAndLocationBarsPage = new StatusAndLocationBarsSettingsPage(tabWidget, foldersTabsPage);
     tabWidget->addTab(statusAndLocationBarsPage, i18nc("@title:tab Status & Location bars settings", "Status && Location bars"));
@@ -57,7 +51,6 @@ InterfaceSettingsPage::InterfaceSettingsPage(QWidget *parent)
     m_pages.append(foldersTabsPage);
     m_pages.append(previewsPage);
     m_pages.append(confirmationsPage);
-    m_pages.append(panelPage);
     m_pages.append(statusAndLocationBarsPage);
 
     topLayout->addWidget(tabWidget, 0, {});

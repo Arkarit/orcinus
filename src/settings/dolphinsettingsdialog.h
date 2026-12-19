@@ -10,6 +10,7 @@
 #include <KActionCollection>
 #include <KPageDialog>
 
+class PanelSettingsPage;
 class QUrl;
 class SettingsPageBase;
 
@@ -30,6 +31,12 @@ public:
     /** Whale: the "AI Agents" page (AI2), nullptr without WHALE_ENABLE_AI. */
     KPageWidgetItem *aiAgentsSettings = nullptr;
 
+    /**
+     * Orcinus: opens the page "Panels".
+     * @param dockName The object name of the panel's dock widget to show; empty for the current one.
+     */
+    void showPanelSettings(const QString &dockName);
+
 Q_SIGNALS:
     void settingsChanged();
 
@@ -46,6 +53,8 @@ private:
     static SettingsPageBase *createTrashSettingsPage(QWidget *parent);
 
     QList<SettingsPageBase *> m_pages;
+    PanelSettingsPage *m_panelSettingsPage = nullptr;
+    KPageWidgetItem *m_panelSettingsFrame = nullptr;
     bool m_unsavedChanges;
 };
 

@@ -25,6 +25,9 @@ changes that come from Dolphin itself are not listed here. Versions follow
 - *Position Panel* in the context menu of a panel moves it to the left, right or bottom side, also
   with locked panels. *Detached* makes it a window of its own; *View → Show Panels → Position
   Panels* has all panels, also those of plugins (#10).
+- *Settings → Panels* is a page of its own with all panels, their positions and options. *Configure
+  Panel…* in the context menu of a panel opens it there. The AI panels and the panels of plugins now
+  have a context menu, and the one of the Terminal panel has the entries for the panel.
 
 ### Plugins
 

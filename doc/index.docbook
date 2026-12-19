@@ -1205,20 +1205,6 @@ applications using the default &kde; file dialog, whereas the settings in the
 specific settings.</para></warning>
 </sect3>
 
-<sect3 id="preferences-dialog-interface-panels">
-<title>Panels Tab</title>
-<para>
-In this tab, you can configure the <link linkend="information-panel"><guilabel>Information</guilabel></link>
-panel: whether it shows previews, plays media files automatically, shows the item
-which is hovered over with the mouse, and whether dates are shown in long or condensed
-format. You can also limit the <link linkend="folders-panel"><guilabel>Folders</guilabel></link>
-panel to the home folder while you are inside it.
-</para>
-<para>
-These settings are also available in the context menu of each panel.
-</para>
-</sect3>
-
 <sect3 id="preferences-dialog-interface-bars">
 <title>Status &amp; Location bars Tab</title>
 
@@ -1479,6 +1465,29 @@ are displayed in a tree view, where the sub items can be expanded by &LMB; click
 </para>
 </sect3>
 
+</sect2>
+
+<sect2 id="preferences-dialog-panels">
+<title>Panels</title>
+<para>
+The list on the left has all panels, also hidden ones and those of plugins. The settings of the
+selected panel are on the right.
+</para>
+<para>
+<guilabel>Position</guilabel> moves the panel to a side of the window, or makes it a window of its
+own with <guilabel>Detached</guilabel>. It applies to the window from which the settings were opened.
+</para>
+<para>
+For the <link linkend="information-panel"><guilabel>Information</guilabel></link> panel you can
+choose whether it shows previews, plays media files automatically, shows the item which is hovered
+over with the mouse, and whether dates are shown in long or condensed format. You can also limit the
+<link linkend="folders-panel"><guilabel>Folders</guilabel></link> panel to the home folder while you
+are inside it.
+</para>
+<para>
+<guimenuitem>Configure Panel&hellip;</guimenuitem> in the context menu of a panel opens this page at
+that panel. The context menus also have the most important settings themselves.
+</para>
 </sect2>
 
 <sect2 id="preferences-dialog-context-menu">

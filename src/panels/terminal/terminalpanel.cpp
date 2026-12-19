@@ -193,7 +193,7 @@ void TerminalPanel::showEvent(QShowEvent *event)
                 });
             }
 
-            const QList<QAction *> additional = {m_switchTerminalUrlSyncAction};
+            const QList<QAction *> additional = QList<QAction *>{m_switchTerminalUrlSyncAction} + customContextMenuActions();
 
             QMetaObject::invokeMethod(m_konsolePart, "setContextMenuAdditionalActions", Q_ARG(QList<QAction *>, additional));
 

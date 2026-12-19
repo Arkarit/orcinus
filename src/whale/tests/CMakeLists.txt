@@ -363,6 +363,12 @@ ecm_add_test(whalepanelpositiontest.cpp ../../tests/testdir.cpp ${CMAKE_SOURCE_D
     LINK_LIBRARIES whaleviewhost dolphinstatic Qt6::Test)
 target_include_directories(whalepanelpositiontest PRIVATE ${CMAKE_SOURCE_DIR}/src/tests)
 
+# The page "Panels" of the settings dialog, and the ways to it.
+ecm_add_test(whalepanelsettingspagetest.cpp ../../tests/testdir.cpp ${CMAKE_SOURCE_DIR}/src/dolphin.qrc
+    TEST_NAME whalepanelsettingspagetest
+    LINK_LIBRARIES whaleviewhost dolphinstatic Qt6::Test)
+target_include_directories(whalepanelsettingspagetest PRIVATE ${CMAKE_SOURCE_DIR}/src/tests ${CMAKE_SOURCE_DIR}/src)
+
 # Executable scripts in a terminal (whalescriptlauncher.h).
 ecm_add_test(whalescriptlaunchertest.cpp ../../tests/testdir.cpp
     TEST_NAME whalescriptlaunchertest

@@ -531,6 +531,12 @@ private Q_SLOTS:
     /** Opens the settings dialog for Dolphin. */
     void editSettings();
 
+    /**
+     * Orcinus: opens the settings dialog on the page "Panels".
+     * @param dockName The object name of the panel's dock widget to show; empty for the current one.
+     */
+    void editPanelSettings(const QString &dockName = QString());
+
     /** Updates the state of the 'Show Full Location' action. */
     void slotEditableStateChanged(bool editable);
 

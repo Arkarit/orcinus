@@ -471,6 +471,14 @@ window: it closes with it, and the window's shortcuts work in it. To dock it aga
 its context menu (right click on the title bar) or click the button in its title bar. Panels are
 still not detached by dragging them, so it does not happen by accident.
 
+### 10.7 Settings of the panels
+
+*Settings → Configure Orcinus… → Panels* lists all panels, also hidden ones and those of plugins,
+with the position and the options of each (in Dolphin: a tab of the page *Interface*, for
+Information and Folders only). *Configure Panel…* in the context menu of a panel opens the page at
+that panel. The position applies to the current window. In the Information panel, Dolphin's menu
+entry *Configure…* is called *Choose Shown Details…*.
+
 ## 11. Defaults for new users
 
 A new user (no Orcinus settings yet) starts with these differences from Dolphin's defaults:

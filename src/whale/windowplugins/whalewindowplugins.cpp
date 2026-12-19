@@ -77,6 +77,7 @@ void WhaleWindowPlugins::addPanels(const ExtensionEntry &entry, bool lockPanels)
         auto *dock = new DolphinDockWidget(info.title(), m_window);
         dock->setLocked(lockPanels);
         dock->setObjectName(name);
+        dock->setContentsMenuEnabled(true);
         // Until the panel is shown for the first time, it is not created.
         dock->setWidget(new QWidget(dock));
 

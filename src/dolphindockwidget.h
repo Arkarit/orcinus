@@ -52,13 +52,37 @@ public:
      */
     QAction *positionAction();
 
+    /**
+     * @return "Configure Panel…" for the context menu of the panel; it emits configureRequested().
+     */
+    QAction *configureAction();
+
+    /**
+     * For panels whose contents have no context menu: right-clicking them opens the menu with the
+     * position and the settings of the panel.
+     */
+    void setContentsMenuEnabled(bool enabled);
+
+    /**
+     * The side where the panel is for new users; Qt::NoDockWidgetArea if it is not set.
+     */
+    void setDefaultArea(Qt::DockWidgetArea area);
+    Qt::DockWidgetArea defaultArea() const;
+
+Q_SIGNALS:
+    /** The user wants to see the settings of this panel. */
+    void configureRequested();
+
 protected:
     /**
      * Make sure we do not emit QDockWidget::visibilityChanged() signals whenever Dolphin's window is minimized or restored.
      */
     bool event(QEvent *event) override;
 
-    /** A detached panel offers its positions; a docked one leaves the menu to the main window. */
+    /**
+     * The menu of a detached panel, and of contents without a menu of their own. The title bar of a
+     * docked panel leaves the menu to the main window.
+     */
     void contextMenuEvent(QContextMenuEvent *event) override;
 
 private:
@@ -68,7 +92,10 @@ private:
 
     bool m_locked;
     bool m_wasDetached = false;
+    bool m_contentsMenuEnabled = false;
+    Qt::DockWidgetArea m_defaultArea = Qt::NoDockWidgetArea;
     QMenu *m_positionMenu = nullptr;
+    QAction *m_configureAction = nullptr;
     QWidget *m_dockTitleBar;
 };
 

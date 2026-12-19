@@ -79,6 +79,11 @@ plugins (merging foreign rc files is fragile with Orcinus' per-view toolbars).
 **D5 – Settings pages.** `Orcinus::SettingsPagePlugin` adds a page to the settings dialog
 (apply/defaults/changed like `SettingsPageBase`). Per-repository settings stay inside the plugin.
 *Recommendation:* yes, late (P4); the Git plugin can start with a dialog of its own.
+*Decided 2026-12-19:* two optional interfaces instead of one. Settings of the **plugin** (large; for
+Git: commit, diff program, LFS, pull/push, overlays, context menu) open with "Configure…" on the page
+*Plugins*. Settings of one **panel** (small; only what concerns the look and behavior of that panel)
+appear below its position on the page *Panels*. Both link to each other. Orcinus does
+Apply/Cancel/Defaults for both.
 
 **D6 – Compatibility rules.** JSON key `X-Orcinus-PluginApi: "2.0"` (major.minor). Load if majors are
 equal and plugin minor ≤ host minor. Within a major: only additions; new virtual methods only via

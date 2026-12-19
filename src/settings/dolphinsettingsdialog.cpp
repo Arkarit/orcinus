@@ -11,6 +11,7 @@
 #include "dolphin_generalsettings.h"
 #include "dolphinmainwindow.h"
 #include "interface/interfacesettingspage.h"
+#include "interface/panelsettingspage.h"
 #include "trash/trashsettingspage.h"
 #include "viewmodes/viewsettingspage.h"
 #include "whalepluginssettingspage.h"
@@ -42,7 +43,7 @@ DolphinSettingsDialog::DolphinSettingsDialog(const QUrl &url, QWidget *parent, K
 
 {
     const QSize minSize = minimumSize();
-    setMinimumSize(QSize(540, minSize.height()));
+    setMinimumSize(QSize(720, minSize.height())); // Orcinus: room for the list of panels and their options
 
     setFaceType(KRuntimePlatform::runtimePlatform().contains(QLatin1String("phone")) ? Tabbed : List);
     setWindowTitle(i18nc("@title:window", "Configure"));
@@ -58,6 +59,17 @@ DolphinSettingsDialog::DolphinSettingsDialog(const QUrl &url, QWidget *parent, K
     KPageWidgetItem *viewSettingsFrame = addPage(viewSettingsPage, i18nc("@title:group", "View"));
     viewSettingsFrame->setIcon(QIcon::fromTheme(QStringLiteral("orcinus-settings-view"), QIcon::fromTheme(QStringLiteral("preferences-desktop-icons"))));
     connect(viewSettingsPage, &ViewSettingsPage::changed, this, &DolphinSettingsDialog::enableApply);
+
+    // Orcinus: the panels have a page of their own, for the window the dialog belongs to.
+    m_panelSettingsPage = new PanelSettingsPage(qobject_cast<DolphinMainWindow *>(parent), this);
+    m_panelSettingsFrame = addPage(m_panelSettingsPage, i18nc("@title:group", "Panels"));
+    m_panelSettingsFrame->setIcon(QIcon::fromTheme(QStringLiteral("view-sidetree")));
+    connect(m_panelSettingsPage, &PanelSettingsPage::changed, this, &DolphinSettingsDialog::enableApply);
+    connect(m_panelSettingsPage, &PanelSettingsPage::aiSettingsRequested, this, [this] {
+        if (aiAgentsSettings) {
+            setCurrentPage(aiAgentsSettings);
+        }
+    });
 
     // Whale: ST4, Styles; they capture from and apply to the window the dialog belongs to.
     auto stylesSettingsPage = new WhaleStylesSettingsPage(qobject_cast<DolphinMainWindow *>(parent), this);
@@ -128,6 +140,7 @@ DolphinSettingsDialog::DolphinSettingsDialog(const QUrl &url, QWidget *parent, K
 
     m_pages.append(interfaceSettingsPage);
     m_pages.append(viewSettingsPage);
+    m_pages.append(m_panelSettingsPage);
     m_pages.append(stylesSettingsPage); // Whale: ST4
     m_pages.append(viewerSettingsPage); // Whale: V1c
 #if WHALE_ENABLE_AI
@@ -162,6 +175,14 @@ DolphinSettingsDialog::~DolphinSettingsDialog()
 {
     KConfigGroup dialogConfig(KSharedConfig::openStateConfig(), QStringLiteral("SettingsDialog"));
     KWindowConfig::saveWindowSize(windowHandle(), dialogConfig);
+}
+
+void DolphinSettingsDialog::showPanelSettings(const QString &dockName)
+{
+    setCurrentPage(m_panelSettingsFrame);
+    if (!dockName.isEmpty()) {
+        m_panelSettingsPage->setCurrentPanel(dockName);
+    }
 }
 
 void DolphinSettingsDialog::enableApply()

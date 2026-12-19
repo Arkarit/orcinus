@@ -1662,6 +1662,14 @@ void DolphinMainWindow::editSettings()
     }
 }
 
+void DolphinMainWindow::editPanelSettings(const QString &dockName)
+{
+    editSettings();
+    if (m_settingsDialog) {
+        m_settingsDialog->showPanelSettings(dockName);
+    }
+}
+
 void DolphinMainWindow::handleUrl(const QUrl &url)
 {
     delete m_lastHandleUrlOpenJob;
@@ -1730,6 +1738,7 @@ QMenu *DolphinMainWindow::createPopupMenu()
     menu->addSeparator();
     menu->addAction(actionCollection()->action(QStringLiteral("lock_panels")));
     menu->addAction(actionCollection()->action(QStringLiteral("position_panels"))); // Orcinus: #10
+    menu->addAction(actionCollection()->action(QStringLiteral("configure_panels")));
 
     return menu;
 }
@@ -2593,7 +2602,7 @@ void DolphinMainWindow::setupDockWidgets()
 
 #if HAVE_BALOO
     InformationPanel *infoPanel = new InformationPanel(infoDock);
-    infoPanel->setCustomContextMenuActions({lockLayoutAction, infoDock->positionAction()});
+    infoPanel->setCustomContextMenuActions({lockLayoutAction, infoDock->positionAction(), infoDock->configureAction()});
     connect(infoPanel, &InformationPanel::urlActivated, this, &DolphinMainWindow::handleUrl);
     infoDock->setWidget(infoPanel);
 
@@ -2638,7 +2647,7 @@ void DolphinMainWindow::setupDockWidgets()
     foldersDock->setObjectName(QStringLiteral("foldersDock"));
     foldersDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
     FoldersPanel *foldersPanel = new FoldersPanel(foldersDock);
-    foldersPanel->setCustomContextMenuActions({lockLayoutAction, foldersDock->positionAction()});
+    foldersPanel->setCustomContextMenuActions({lockLayoutAction, foldersDock->positionAction(), foldersDock->configureAction()});
     foldersDock->setWidget(foldersPanel);
 
     createPanelAction(QIcon::fromTheme(QStringLiteral("folder")), Qt::Key_F7, foldersDock, QStringLiteral("show_folders_panel"));
@@ -2674,7 +2683,7 @@ void DolphinMainWindow::setupDockWidgets()
         terminalDock->setObjectName(QStringLiteral("terminalDock"));
         terminalDock->setContentsMargins(0, 0, 0, 0);
         m_terminalPanel = new TerminalPanel(terminalDock);
-        m_terminalPanel->setCustomContextMenuActions({lockLayoutAction, terminalDock->positionAction()});
+        m_terminalPanel->setCustomContextMenuActions({lockLayoutAction, terminalDock->positionAction(), terminalDock->configureAction()});
         terminalDock->setWidget(m_terminalPanel);
 
         connect(m_terminalPanel, &TerminalPanel::hideTerminalPanel, terminalDock, &DolphinDockWidget::hide);
@@ -2738,8 +2747,9 @@ void DolphinMainWindow::setupDockWidgets()
     DolphinDockWidget *aiCanvasDock = new DolphinDockWidget(i18nc("@title:window", "AI Canvas"));
     aiCanvasDock->setLocked(lock);
     aiCanvasDock->setObjectName(QStringLiteral("aiCanvasDock"));
+    aiCanvasDock->setContentsMenuEnabled(true);
     auto *aiCanvas = new WhaleAiCanvasPanel(aiCanvasDock);
-    aiCanvas->setCustomContextMenuActions({lockLayoutAction, aiCanvasDock->positionAction()});
+    aiCanvas->setCustomContextMenuActions({lockLayoutAction, aiCanvasDock->positionAction(), aiCanvasDock->configureAction()});
     aiCanvasDock->setWidget(aiCanvas);
     createPanelAction(QIcon::fromTheme(QStringLiteral("view-preview")), QKeySequence(), aiCanvasDock, QStringLiteral("show_ai_canvas_panel"));
     addDockWidget(Qt::LeftDockWidgetArea, aiCanvasDock);
@@ -2750,8 +2760,9 @@ void DolphinMainWindow::setupDockWidgets()
     DolphinDockWidget *aiDock = new DolphinDockWidget(i18nc("@title:window", "AI Assistant"));
     aiDock->setLocked(lock);
     aiDock->setObjectName(QStringLiteral("aiDock"));
+    aiDock->setContentsMenuEnabled(true);
     auto *aiPanel = new WhaleAiPanel(aiDock);
-    aiPanel->setCustomContextMenuActions({lockLayoutAction, aiDock->positionAction()});
+    aiPanel->setCustomContextMenuActions({lockLayoutAction, aiDock->positionAction(), aiDock->configureAction()});
     aiDock->setWidget(aiPanel);
 #if HAVE_AI_CANVAS
     // The canvas is at least as wide as the AI panel; its own minimum is much smaller.
@@ -3056,7 +3067,7 @@ void DolphinMainWindow::setupDockWidgets()
     placesDock->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
 
     m_placesPanel = new PlacesPanel(placesDock);
-    m_placesPanel->setCustomContextMenuActions({lockLayoutAction, placesDock->positionAction()});
+    m_placesPanel->setCustomContextMenuActions({lockLayoutAction, placesDock->positionAction(), placesDock->configureAction()});
     placesDock->setWidget(m_placesPanel);
 
     createPanelAction(QIcon::fromTheme(QStringLiteral("compass")), Qt::Key_F9, placesDock, QStringLiteral("show_places_panel"));
@@ -3172,6 +3183,21 @@ void DolphinMainWindow::setupDockWidgets()
         }
     });
     panelsMenu->addAction(positionsMenu);
+
+    // Orcinus: the settings of the panels, also from the context menu of each one.
+    auto *configurePanels =
+        new QAction(QIcon::fromTheme(QStringLiteral("configure")), i18nc("@action:inmenu opens the settings of the panels", "Configure Panels…"), this);
+    actionCollection()->addAction(QStringLiteral("configure_panels"), configurePanels);
+    connect(configurePanels, &QAction::triggered, this, [this] {
+        editPanelSettings();
+    });
+    const auto docks = findChildren<DolphinDockWidget *>(Qt::FindDirectChildrenOnly);
+    for (DolphinDockWidget *dock : docks) {
+        dock->setDefaultArea(dockWidgetArea(dock)); // the saved state of the window comes later
+        connect(dock, &DolphinDockWidget::configureRequested, this, [this, dock] {
+            editPanelSettings(dock->objectName());
+        });
+    }
     panelsMenu->addSeparator();
     panelsMenu->addAction(actionShowAllPlaces);
     panelsMenu->addAction(focusPlacesPanel);

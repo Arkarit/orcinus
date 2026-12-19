@@ -183,14 +183,44 @@ QAction *DolphinDockWidget::positionAction()
     return m_positionMenu->menuAction();
 }
 
+QAction *DolphinDockWidget::configureAction()
+{
+    if (!m_configureAction) {
+        m_configureAction =
+            new QAction(QIcon::fromTheme(QStringLiteral("configure")), i18nc("@action:inmenu opens the settings of a panel", "Configure Panel…"), this);
+        m_configureAction->setObjectName(QStringLiteral("configure_panel"));
+        connect(m_configureAction, &QAction::triggered, this, &DolphinDockWidget::configureRequested);
+    }
+    return m_configureAction;
+}
+
+void DolphinDockWidget::setContentsMenuEnabled(bool enabled)
+{
+    m_contentsMenuEnabled = enabled;
+}
+
+void DolphinDockWidget::setDefaultArea(Qt::DockWidgetArea area)
+{
+    m_defaultArea = area;
+}
+
+Qt::DockWidgetArea DolphinDockWidget::defaultArea() const
+{
+    return m_defaultArea;
+}
+
 void DolphinDockWidget::contextMenuEvent(QContextMenuEvent *event)
 {
-    if (!isFloating()) {
+    // Contents with a menu of their own may still let the event through after showing it.
+    const bool onContents = widget() && widget()->geometry().contains(event->pos());
+    if (onContents ? !m_contentsMenuEnabled : !isFloating()) {
         QDockWidget::contextMenuEvent(event);
         return;
     }
     QMenu menu(this);
     addPositionActions(&menu);
+    menu.addSeparator();
+    menu.addAction(configureAction());
     menu.addSeparator();
     connect(menu.addAction(QIcon::fromTheme(QStringLiteral("window-close")), i18nc("@action:inmenu", "Close Panel")),
             &QAction::triggered,
