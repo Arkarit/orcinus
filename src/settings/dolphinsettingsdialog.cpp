@@ -43,7 +43,7 @@ DolphinSettingsDialog::DolphinSettingsDialog(const QUrl &url, QWidget *parent, K
 
 {
     const QSize minSize = minimumSize();
-    setMinimumSize(QSize(720, minSize.height())); // Orcinus: room for the list of panels and their options
+    setMinimumSize(QSize(800, minSize.height())); // Orcinus: room for the list of panels and their options
 
     setFaceType(KRuntimePlatform::runtimePlatform().contains(QLatin1String("phone")) ? Tabbed : List);
     setWindowTitle(i18nc("@title:window", "Configure"));
@@ -118,7 +118,7 @@ DolphinSettingsDialog::DolphinSettingsDialog(const QUrl &url, QWidget *parent, K
     connect(pluginsSettingsPage, &WhalePluginsSettingsPage::panelSettingsRequested, this, &DolphinSettingsDialog::showPanelSettings);
     connect(m_panelSettingsPage, &PanelSettingsPage::pluginSettingsRequested, this, [this, pluginsSettingsFrame, pluginsSettingsPage](const QString &pluginId) {
         setCurrentPage(pluginsSettingsFrame);
-        pluginsSettingsPage->configurePlugin(pluginId);
+        pluginsSettingsPage->setCurrentPlugin(pluginId);
     });
 
     // Trash

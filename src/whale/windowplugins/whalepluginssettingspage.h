@@ -9,16 +9,31 @@
 
 #include "settings/settingspagebase.h"
 
+#include <KPluginMetaData>
+
+#include <QList>
+
 class DolphinMainWindow;
 class KMessageWidget;
-class KPluginWidget;
+class QListWidget;
+class QListWidgetItem;
+class QStackedWidget;
+class QVBoxLayout;
+
+namespace Orcinus
+{
+class SettingsPage;
+}
 
 /**
- * @brief Settings → Plugins (#35, D8): enables and disables plugin modules and view plugins.
+ * @brief Settings → Plugins (#35, D8): enables, disables and configures plugin modules and view
+ * plugins.
  *
- * The list shows the compatible plugins of "orcinus/plugins" and "orcinus/views"; plugins built
- * for another API version are listed below it with the reason. Changes take effect after a
- * restart. Plugins with settings have a button "Configure…". Dolphin's version control plugins stay on the Context Menu page.
+ * Built like the page "Panels": the list on the left has the plugins of "orcinus/plugins" and
+ * "orcinus/views" with check boxes, the right side shows the selected one with its settings
+ * (Orcinus::WindowPlugin::createSettingsPage()). Plugins built for another API version are in the
+ * list as well, with the reason why they are not loaded. Enabling and disabling takes effect
+ * after a restart. Dolphin's version control plugins stay on the Context Menu page.
  */
 class WhalePluginsSettingsPage : public SettingsPageBase
 {
@@ -36,17 +51,36 @@ public:
 
     static QIcon icon();
 
-    /** Opens the settings of the plugin @p pluginId, if it is loaded and has some. */
-    void configurePlugin(const QString &pluginId);
+    /** Selects the plugin @p pluginId. */
+    void setCurrentPlugin(const QString &pluginId);
 
 Q_SIGNALS:
     /** The settings of the panel in the dock widget @p dockName are wanted. */
     void panelSettingsRequested(const QString &dockName);
 
+protected:
+    void showEvent(QShowEvent *event) override;
+
 private:
+    struct PluginEntry {
+        KPluginMetaData metaData;
+        QListWidgetItem *item;
+        /** Where the settings go when they are created. */
+        QVBoxLayout *layout = nullptr;
+        Orcinus::SettingsPage *settings = nullptr;
+        bool settingsCreated = false;
+        bool settingsModified = false;
+    };
+
+    void addPlugin(const KPluginMetaData &metaData, const QString &rejectedReason = QString());
+    /** Creates the settings of a plugin when they are needed: they may take a moment to load. */
+    void createSettings(int row);
+
     DolphinMainWindow *const m_window;
-    KPluginWidget *m_pluginWidget;
+    QListWidget *m_list;
+    QStackedWidget *m_pages;
     KMessageWidget *m_restartMessage;
+    QList<PluginEntry> m_plugins; ///< in the order of the list
 };
 
 #endif

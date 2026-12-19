@@ -8,29 +8,44 @@
 
 #include "dolphindockwidget.h"
 #include "dolphinmainwindow.h"
+#include "orcinus/settingspage.h"
 #include "orcinus/windowplugin.h"
-#include "whalepluginconfigdialog.h"
 #include "whalepluginmetadata.h"
 #include "whalepluginregistry.h"
 #include "whaleviewregistry.h"
 #include "whalewindowplugins.h"
 
+#include <KAboutPluginDialog>
 #include <KLocalizedString>
 #include <KMessageWidget>
-#include <KPluginWidget>
+#include <KTitleWidget>
 
+#include <QHBoxLayout>
 #include <QLabel>
-#include <QPushButton>
+#include <QListWidget>
+#include <QScrollArea>
+#include <QSignalBlocker>
+#include <QStackedWidget>
+#include <QStyle>
+#include <QToolButton>
 #include <QVBoxLayout>
+
+namespace
+{
+QString enabledKey(const KPluginMetaData &metaData)
+{
+    return metaData.pluginId() + QLatin1String("Enabled");
+}
+}
 
 WhalePluginsSettingsPage::WhalePluginsSettingsPage(QWidget *parent, DolphinMainWindow *window)
     : SettingsPageBase(parent)
     , m_window(window)
-    , m_pluginWidget(new KPluginWidget(this))
+    , m_list(new QListWidget(this))
+    , m_pages(new QStackedWidget(this))
     , m_restartMessage(new KMessageWidget(this))
 {
     auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
 
     m_restartMessage->setText(i18nc("@info", "Changes to the plugins take effect after restarting Orcinus."));
     m_restartMessage->setMessageType(KMessageWidget::Information);
@@ -38,83 +53,210 @@ WhalePluginsSettingsPage::WhalePluginsSettingsPage(QWidget *parent, DolphinMainW
     m_restartMessage->setVisible(false);
     layout->addWidget(m_restartMessage);
 
+    auto *pluginsLayout = new QHBoxLayout();
+    layout->addLayout(pluginsLayout, 1);
+    pluginsLayout->addWidget(m_list);
+    pluginsLayout->addWidget(m_pages, 1);
+    m_list->setObjectName(QStringLiteral("pluginList"));
+    // Long names are shortened; the right side has them in full.
+    m_list->setTextElideMode(Qt::ElideRight);
+    m_list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_list->setAccessibleName(i18nc("@label:listbox", "Plugins"));
+
     QList<WhalePluginMetaData::Rejected> rejected;
     const QList<KPluginMetaData> modules = WhalePluginMetaData::findCompatible(WhalePluginMetaData::moduleNamespace(), &rejected);
     const QList<KPluginMetaData> views = WhalePluginMetaData::findCompatible(WhaleViewRegistry::pluginNamespace(), &rejected);
+    for (const KPluginMetaData &metaData : modules + views) {
+        addPlugin(metaData);
+    }
+    for (const WhalePluginMetaData::Rejected &plugin : std::as_const(rejected)) {
+        addPlugin(plugin.metaData, plugin.reason);
+    }
+    if (m_plugins.isEmpty()) {
+        auto *none = new QLabel(i18nc("@info", "No plugins are installed."), m_pages);
+        none->setAlignment(Qt::AlignCenter);
+        m_pages->addWidget(none);
+    }
+    m_list->setFixedWidth(std::min(210, m_list->sizeHintForColumn(0) + 2 * m_list->frameWidth() + style()->pixelMetric(QStyle::PM_ScrollBarExtent)));
 
-    m_pluginWidget->setConfig(WhalePluginMetaData::enabledStateConfig());
-    // Before the plugins are added: each row is created once.
-    m_pluginWidget->setAdditionalButtonHandler([this](const KPluginMetaData &metaData) -> QPushButton * {
-        const Orcinus::WindowPlugin *plugin = WhalePluginRegistry::instance()->windowPlugin(metaData.pluginId());
-        if (!plugin || !plugin->hasSettings()) {
-            return nullptr;
+    connect(m_list, &QListWidget::currentRowChanged, this, [this](int row) {
+        m_pages->setCurrentIndex(row);
+        if (isVisible()) {
+            createSettings(row);
         }
-        auto *button = new QPushButton(QIcon::fromTheme(QStringLiteral("configure")), QString());
-        button->setObjectName(QStringLiteral("configure_") + metaData.pluginId());
-        button->setToolTip(i18nc("@info:tooltip %1 is the name of a plugin", "Configure %1…", metaData.name()));
-        button->setAccessibleName(button->toolTip());
-        connect(button, &QPushButton::clicked, this, [this, pluginId = metaData.pluginId()] {
-            configurePlugin(pluginId);
-        });
-        return button;
     });
-    if (!modules.isEmpty()) {
-        m_pluginWidget->addPlugins(modules, i18nc("@title:group plugins that add panels and menus", "Panels and Menus"));
-    }
-    if (!views.isEmpty()) {
-        m_pluginWidget->addPlugins(views, i18nc("@title:group plugins that add view modes", "Views"));
-    }
-    layout->addWidget(m_pluginWidget, 1);
-
-    if (!rejected.isEmpty()) {
-        QStringList lines;
-        for (const WhalePluginMetaData::Rejected &plugin : std::as_const(rejected)) {
-            const QString name = plugin.metaData.name().isEmpty() ? plugin.metaData.fileName() : plugin.metaData.name();
-            lines.append(xi18nc("@info plugin name: reason (the reason is not translated)", "<emphasis strong='true'>%1</emphasis>: %2", name, plugin.reason));
+    connect(m_list, &QListWidget::itemChanged, this, [this](QListWidgetItem *item) {
+        PluginEntry &entry = m_plugins[m_list->row(item)];
+        if (entry.settings) {
+            entry.settings->setEnabled(item->checkState() == Qt::Checked);
         }
-        auto *rejectedLabel = new QLabel(this);
-        rejectedLabel->setObjectName(QStringLiteral("rejectedPlugins"));
-        rejectedLabel->setWordWrap(true);
-        rejectedLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
-        rejectedLabel->setText(i18nc("@info", "Not loaded:") + QStringLiteral("<br>") + lines.join(QStringLiteral("<br>")));
-        layout->addWidget(rejectedLabel);
-    }
-
-    connect(m_pluginWidget, &KPluginWidget::changed, this, [this]() {
         m_restartMessage->animatedShow();
         Q_EMIT changed();
     });
+    m_list->setCurrentRow(0);
 }
 
 WhalePluginsSettingsPage::~WhalePluginsSettingsPage() = default;
 
+void WhalePluginsSettingsPage::addPlugin(const KPluginMetaData &metaData, const QString &rejectedReason)
+{
+    const bool usable = rejectedReason.isEmpty();
+    const QString name = metaData.name().isEmpty() ? metaData.pluginId() : metaData.name();
+    const QIcon pluginIcon = QIcon::fromTheme(metaData.iconName(), icon());
+
+    auto *item = new QListWidgetItem(usable ? pluginIcon : QIcon::fromTheme(QStringLiteral("dialog-warning")), name, m_list);
+    item->setData(Qt::UserRole, metaData.pluginId());
+    item->setToolTip(name);
+    if (usable) {
+        Qt::ItemFlags flags = Qt::ItemIsSelectable | Qt::ItemIsEnabled;
+        if (!WhalePluginMetaData::enabledStateConfig().isEntryImmutable(enabledKey(metaData))) {
+            flags |= Qt::ItemIsUserCheckable;
+        }
+        item->setFlags(flags);
+        item->setCheckState(WhalePluginMetaData::isEnabled(metaData) ? Qt::Checked : Qt::Unchecked);
+    } else {
+        item->setForeground(palette().brush(QPalette::Disabled, QPalette::Text));
+    }
+
+    auto *scrollArea = new QScrollArea(m_pages);
+    scrollArea->setFrameShape(QFrame::NoFrame);
+    scrollArea->setWidgetResizable(true);
+    auto *page = new QWidget(scrollArea);
+    auto *layout = new QVBoxLayout(page);
+
+    auto *header = new QHBoxLayout();
+    auto *title = new KTitleWidget(page);
+    title->setText(name);
+    title->setIcon(pluginIcon, KTitleWidget::ImageLeft);
+    header->addWidget(title, 1);
+    auto *about = new QToolButton(page);
+    about->setAutoRaise(true);
+    about->setIcon(QIcon::fromTheme(QStringLiteral("help-about")));
+    about->setToolTip(i18nc("@info:tooltip", "About this plugin"));
+    about->setAccessibleName(about->toolTip());
+    connect(about, &QToolButton::clicked, this, [this, metaData] {
+        auto *dialog = new KAboutPluginDialog(metaData, this);
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->open();
+    });
+    header->addWidget(about, 0, Qt::AlignTop);
+    layout->addLayout(header);
+    auto *description = new QLabel(metaData.description(), page);
+    description->setTextFormat(Qt::PlainText);
+    description->setWordWrap(true);
+    layout->addWidget(description);
+    layout->addSpacing(style()->pixelMetric(QStyle::PM_LayoutVerticalSpacing) + 6);
+
+    if (!usable) {
+        auto *reason = new QLabel(page);
+        reason->setObjectName(QStringLiteral("rejectedReason"));
+        reason->setWordWrap(true);
+        reason->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        reason->setTextFormat(Qt::PlainText);
+        reason->setText(i18nc("@info %1 is the reason, not translated", "Not loaded: %1", rejectedReason));
+        layout->addWidget(reason);
+    }
+    auto *settingsLayout = new QVBoxLayout();
+    layout->addLayout(settingsLayout);
+    layout->addStretch();
+    scrollArea->setWidget(page);
+    m_pages->addWidget(scrollArea);
+
+    PluginEntry entry{metaData, item};
+    entry.layout = settingsLayout;
+    entry.settingsCreated = !usable; // there are none
+    m_plugins.append(entry);
+}
+
+void WhalePluginsSettingsPage::createSettings(int row)
+{
+    if (row < 0 || row >= m_plugins.count() || m_plugins.at(row).settingsCreated) {
+        return;
+    }
+    PluginEntry &entry = m_plugins[row];
+    entry.settingsCreated = true;
+    Orcinus::WindowPlugin *plugin = WhalePluginRegistry::instance()->windowPlugin(entry.metaData.pluginId());
+    if (!plugin || !plugin->hasSettings()) {
+        return;
+    }
+    entry.settings = plugin->createSettingsPage(entry.layout->parentWidget());
+    if (!entry.settings) {
+        return;
+    }
+    entry.settings->setEnabled(entry.item->checkState() == Qt::Checked);
+    entry.layout->addWidget(entry.settings);
+    connect(entry.settings, &Orcinus::SettingsPage::changed, this, [this, row] {
+        m_plugins[row].settingsModified = true;
+        Q_EMIT changed();
+    });
+
+    if (!m_window || !m_window->whaleWindowPlugins()) {
+        return;
+    }
+    const QList<DolphinDockWidget *> docks = m_window->whaleWindowPlugins()->panelsOfPlugin(entry.metaData.pluginId());
+    for (const DolphinDockWidget *dock : docks) {
+        // KAcceleratorManager adds shortcuts to the titles of the panels.
+        const QString panelTitle = KLocalizedString::removeAcceleratorMarker(dock->windowTitle()).toHtmlEscaped();
+        auto *link = new QLabel(QStringLiteral("<a href=\"panel\">%1</a>")
+                                    .arg(i18nc("@action link to a settings page, %1 is the title of a panel", "Settings of the panel “%1”…", panelTitle)),
+                                entry.layout->parentWidget());
+        link->setObjectName(QStringLiteral("panelLink"));
+        link->setTextInteractionFlags(Qt::TextBrowserInteraction);
+        connect(link, &QLabel::linkActivated, this, [this, dockName = dock->objectName()] {
+            Q_EMIT panelSettingsRequested(dockName);
+        });
+        entry.layout->addWidget(link);
+    }
+}
+
+void WhalePluginsSettingsPage::showEvent(QShowEvent *event)
+{
+    createSettings(m_list->currentRow());
+    SettingsPageBase::showEvent(event);
+}
+
 void WhalePluginsSettingsPage::applySettings()
 {
-    m_pluginWidget->save();
+    KConfigGroup config = WhalePluginMetaData::enabledStateConfig();
+    for (PluginEntry &entry : m_plugins) {
+        if (entry.item->flags().testFlag(Qt::ItemIsUserCheckable) && entry.item->data(Qt::CheckStateRole).isValid()) {
+            const bool enabled = entry.item->checkState() == Qt::Checked;
+            if (enabled == entry.metaData.isEnabledByDefault()) {
+                config.deleteEntry(enabledKey(entry.metaData));
+            } else {
+                config.writeEntry(enabledKey(entry.metaData), enabled);
+            }
+        }
+        if (entry.settings && entry.settingsModified) {
+            entry.settings->apply();
+            entry.settingsModified = false;
+        }
+    }
+    config.sync();
 }
 
 void WhalePluginsSettingsPage::restoreDefaults()
 {
-    m_pluginWidget->defaults();
-}
-
-void WhalePluginsSettingsPage::configurePlugin(const QString &pluginId)
-{
-    Orcinus::WindowPlugin *plugin = WhalePluginRegistry::instance()->windowPlugin(pluginId);
-    if (!plugin || !plugin->hasSettings()) {
-        return;
-    }
-    QList<QPair<QString, QString>> panels;
-    if (m_window && m_window->whaleWindowPlugins()) {
-        const QList<DolphinDockWidget *> docks = m_window->whaleWindowPlugins()->panelsOfPlugin(pluginId);
-        for (const DolphinDockWidget *dock : docks) {
-            panels.append({dock->objectName(), dock->windowTitle()});
+    for (int row = 0; row < m_plugins.count(); ++row) {
+        const PluginEntry &entry = m_plugins.at(row);
+        if (entry.item->flags().testFlag(Qt::ItemIsUserCheckable) && entry.item->data(Qt::CheckStateRole).isValid()) {
+            entry.item->setCheckState(entry.metaData.isEnabledByDefault() ? Qt::Checked : Qt::Unchecked);
+        }
+        createSettings(row); // also those the user has not looked at
+        if (m_plugins.at(row).settings) {
+            m_plugins.at(row).settings->restoreDefaults();
         }
     }
-    auto *dialog = new WhalePluginConfigDialog(plugin, WhalePluginRegistry::instance()->pluginName(pluginId), panels, this);
-    dialog->setAttribute(Qt::WA_DeleteOnClose);
-    connect(dialog, &WhalePluginConfigDialog::panelSettingsRequested, this, &WhalePluginsSettingsPage::panelSettingsRequested);
-    dialog->open();
+}
+
+void WhalePluginsSettingsPage::setCurrentPlugin(const QString &pluginId)
+{
+    for (int row = 0; row < m_plugins.count(); ++row) {
+        if (m_plugins.at(row).metaData.pluginId() == pluginId) {
+            m_list->setCurrentRow(row);
+            return;
+        }
+    }
 }
 
 QIcon WhalePluginsSettingsPage::icon()

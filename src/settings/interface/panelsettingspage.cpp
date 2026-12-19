@@ -113,7 +113,9 @@ PanelSettingsPage::PanelSettingsPage(DolphinMainWindow *window, QWidget *parent)
 
 void PanelSettingsPage::addPanel(DolphinDockWidget *dock)
 {
-    auto *item = new QListWidgetItem(dock->toggleViewAction()->icon(), dock->windowTitle(), m_panelList);
+    // KAcceleratorManager adds shortcuts to the titles of the panels.
+    const QString title = KLocalizedString::removeAcceleratorMarker(dock->windowTitle());
+    auto *item = new QListWidgetItem(dock->toggleViewAction()->icon(), title, m_panelList);
     item->setData(Qt::UserRole, dock->objectName());
 
     auto *page = new QWidget(m_panelPages);

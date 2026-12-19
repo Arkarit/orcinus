@@ -59,13 +59,12 @@ public:
     virtual WindowExtension *createExtension(WindowContext *context) = 0;
 
     /**
-     * @return Whether the plugin has settings: then the page "Plugins" of Orcinus' settings offers
-     *         "Configure…" for it. The default implementation returns false.
+     * @return Whether the plugin has settings for the page "Plugins" of Orcinus' settings. The default implementation returns false.
      */
     virtual bool hasSettings() const;
 
     /**
-     * Creates the page with the settings of the plugin each time the user opens them; see
+     * Creates the page with the settings of the plugin when the user looks at them; see
      * SettingsPage. Is called only if hasSettings() is true. Orcinus owns the page.
      * The default implementation returns nullptr.
      */

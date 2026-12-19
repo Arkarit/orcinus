@@ -24,7 +24,7 @@ namespace
 /// The greeting. A real plugin would save it, e.g. with KConfig.
 QString s_greeting = QStringLiteral("Hello");
 
-/// "Configure…" on the page "Plugins" of Orcinus' settings.
+/// Shown on the page "Plugins" of Orcinus' settings.
 class HelloSettingsPage : public Orcinus::SettingsPage
 {
 public:

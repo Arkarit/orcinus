@@ -1489,8 +1489,8 @@ are inside it.
 that panel. The context menus also have the most important settings themselves.
 </para>
 <para>
-The panels of plugins can have settings here as well. The settings of a plugin itself open with
-<guibutton>Configure</guibutton> next to it on the page <guilabel>Plugins</guilabel>.
+The panels of plugins can have settings here as well. The settings of a plugin itself are on the
+page <guilabel>Plugins</guilabel>, next to the list of plugins.
 </para>
 </sect2>
 

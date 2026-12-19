@@ -21,8 +21,8 @@ class SettingsPagePrivate;
  * @brief The settings of a plugin or of one of its panels, shown in Orcinus' settings.
  *
  * There are two kinds, both optional:
- * - The settings of the plugin (WindowPlugin::createSettingsPage()) open in a window of their own
- *   with "Configure…" on the page "Plugins". There is room for many, also in tabs.
+ * - The settings of the plugin (WindowPlugin::createSettingsPage()) are shown on the page
+ *   "Plugins" next to the list of plugins. There is room for many, also in tabs.
  * - The settings of a panel (WindowExtension::createPanelSettingsPage()) are shown on the page
  *   "Panels" below the position of the panel. Keep them to the look and the behavior of this
  *   panel; what also matters without the panel belongs to the settings of the plugin.
