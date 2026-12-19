@@ -119,6 +119,8 @@ If you ask, the agent also builds small *tools* for the canvas: a window of its 
 
 The Tools button lists your tools and offers *example tools* (_Add Example Tool_, such as _Photo Triage_ for sorting out photos).
 
+The tabs are on the left side. If you prefer them at the top or on the right, change it in _Settings → Configure Orcinus… → Panels → AI Canvas → Tabs_.
+
 Tools run with your permissions, just like the agent. That's why the program of a tool you haven't kept yet only starts after you've confirmed it.
 
 [#ai-workbench]

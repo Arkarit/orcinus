@@ -541,6 +541,10 @@ kconfig_add_kcfg_files(dolphinstatic
     panels/places/dolphin_placespanelsettings.kcfgc
     search/dolphin_searchsettings.kcfgc
 )
+if(HAVE_AI_CANVAS)
+    # Here and not in whale/ai: the generated files belong to the directory of the target.
+    kconfig_add_kcfg_files(dolphinstatic whale/ai/canvas/whaleaicanvassettings.kcfgc)
+endif()
 
 qt_generate_dbus_interface(${CMAKE_CURRENT_SOURCE_DIR}/dolphinmainwindow.h org.kde.DolphinMainWindow.xml)
 qt_add_dbus_adaptor(dolphin_dbus_SRCS ${CMAKE_CURRENT_BINARY_DIR}/org.kde.DolphinMainWindow.xml dolphinmainwindow.h DolphinMainWindow)

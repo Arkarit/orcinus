@@ -1,0 +1,4 @@
+File=whaleaicanvassettings.kcfg
+ClassName=WhaleAiCanvasSettings
+Singleton=true
+Mutators=true

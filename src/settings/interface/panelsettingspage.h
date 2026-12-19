@@ -60,6 +60,7 @@ private:
     void addPanel(DolphinDockWidget *dock);
     void addInformationOptions(QFormLayout *layout);
     void addFoldersOptions(QFormLayout *layout);
+    void addCanvasOptions(QFormLayout *layout);
     /** Follows a panel that was moved while the dialog is open, unless the user chose a position. */
     void updatePosition(PanelEntry &entry);
     void loadSettings();
@@ -78,6 +79,7 @@ private:
     QRadioButton *m_dateFormatLong;
     QRadioButton *m_dateFormatShort;
     QCheckBox *m_limitFoldersPanelToHome;
+    QComboBox *m_canvasTabs;
 };
 
 #endif

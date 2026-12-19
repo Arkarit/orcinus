@@ -408,6 +408,9 @@ the canvas; *Keep on Canvas* keeps it for the next start. The tools button lists
 offers example tools (*Add Example Tool*, e.g. *Photo Triage*). Tools run with your rights like
 the agent; the program of a tool you have not kept starts only after you confirm it.
 
+The tabs are on the left side; *Settings → Panels → AI Canvas → Tabs* moves them to the top or
+to the right side.
+
 ## 10. Behavior options
 
 ### 10.1 Dragging from anywhere in a Details row

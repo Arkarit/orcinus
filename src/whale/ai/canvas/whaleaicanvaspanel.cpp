@@ -9,6 +9,7 @@
 
 #include "whaleaicanvasmedia.h"
 #include "whaleaicanvasmodel.h"
+#include "whaleaicanvassettings.h"
 #include "whaleaiquickwidget.h"
 #include "whaleaitoolbackend.h"
 #include "whaleaitooltab.h"
@@ -69,11 +70,81 @@ void registerTypes()
 }
 }
 
+/**
+ * The tabs of the canvas. QTabWidget has corner widgets only next to horizontal tabs; here the
+ * button is in the column of vertical tabs as well, at its bottom end.
+ */
+class WhaleAiCanvasTabs : public QTabWidget
+{
+public:
+    using QTabWidget::QTabWidget;
+
+    void setButton(QWidget *button)
+    {
+        m_button = button;
+        updateButton();
+    }
+
+    void setSide(TabPosition side)
+    {
+        setTabPosition(side);
+        updateButton();
+    }
+
+protected:
+    bool event(QEvent *event) override
+    {
+        const bool result = QTabWidget::event(event);
+        if (event->type() == QEvent::Resize || event->type() == QEvent::LayoutRequest || event->type() == QEvent::Show) {
+            placeButton();
+        }
+        return result;
+    }
+
+private:
+    bool isVertical() const
+    {
+        return tabPosition() == West || tabPosition() == East;
+    }
+
+    void updateButton()
+    {
+        if (!m_button) {
+            return;
+        }
+        if (isVertical()) {
+            if (cornerWidget(Qt::TopRightCorner) == m_button) {
+                setCornerWidget(nullptr, Qt::TopRightCorner);
+            }
+            m_button->setParent(this);
+        } else {
+            tabBar()->setMaximumHeight(QWIDGETSIZE_MAX);
+            setCornerWidget(m_button, Qt::TopRightCorner);
+        }
+        m_button->show();
+        placeButton();
+    }
+
+    void placeButton()
+    {
+        if (!m_button || !isVertical()) {
+            return;
+        }
+        // The tabs end above the button; more of them scroll.
+        const QSize size = m_button->sizeHint();
+        tabBar()->setMaximumHeight(std::max(0, height() - size.height()));
+        m_button->setGeometry(QRect(QPoint(tabBar()->x() + (tabBar()->width() - size.width()) / 2, height() - size.height()), size));
+        m_button->raise();
+    }
+
+    QWidget *m_button = nullptr;
+};
+
 WhaleAiCanvasPanel::WhaleAiCanvasPanel(QWidget *parent)
     : Panel(parent)
     , m_model(new WhaleAiCanvasModel(this))
     , m_player(new WhaleAiCanvasPlayer(this))
-    , m_tabs(new QTabWidget(this))
+    , m_tabs(new WhaleAiCanvasTabs(this))
     , m_canvas(new WhaleAiQuickWidget)
     , m_toolsButton(new QToolButton(this))
 {
@@ -134,7 +205,7 @@ WhaleAiCanvasPanel::WhaleAiCanvasPanel(QWidget *parent)
     auto toolsMenu = new QMenu(m_toolsButton);
     m_toolsButton->setMenu(toolsMenu);
     connect(toolsMenu, &QMenu::aboutToShow, this, &WhaleAiCanvasPanel::fillToolsMenu);
-    m_tabs->setCornerWidget(m_toolsButton, Qt::TopRightCorner);
+    m_tabs->setButton(m_toolsButton);
     m_confirmKeep = [this](const WhaleAiTool &tool, const QStringList &details) {
         return KMessageBox::questionTwoActionsList(this,
                                                    xi18nc("@info",
@@ -156,6 +227,7 @@ WhaleAiCanvasPanel::WhaleAiCanvasPanel(QWidget *parent)
     layout->setContentsMargins(8, 4, 8, 4);
     layout->addWidget(m_tabs);
     setFocusProxy(m_canvas);
+    readSettings();
 }
 
 WhaleAiCanvasPanel::~WhaleAiCanvasPanel()
@@ -189,6 +261,20 @@ QStringList WhaleAiCanvasPanel::qmlErrors() const
         errors.append(error.toString());
     }
     return errors;
+}
+
+void WhaleAiCanvasPanel::readSettings()
+{
+    switch (WhaleAiCanvasSettings::tabPosition()) {
+    case WhaleAiCanvasSettings::EnumTabPosition::Top:
+        m_tabs->setSide(QTabWidget::North);
+        break;
+    case WhaleAiCanvasSettings::EnumTabPosition::Right:
+        m_tabs->setSide(QTabWidget::East);
+        break;
+    default:
+        m_tabs->setSide(QTabWidget::West);
+    }
 }
 
 void WhaleAiCanvasPanel::clear()

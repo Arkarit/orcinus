@@ -7,6 +7,7 @@
 #include "whaleaicanvaspanel.h"
 #include "whaleaicanvasmedia.h"
 #include "whaleaicanvasmodel.h"
+#include "whaleaicanvassettings.h"
 #include "whaleaicanvastools.h"
 #include "whaleaiquickwidget.h"
 
@@ -21,8 +22,11 @@
 #include <QQuickItem>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QTabBar>
+#include <QTabWidget>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QToolButton>
 
 #include <functional>
 
@@ -40,6 +44,7 @@ private Q_SLOTS:
     void testKeysStayInCanvas();
     void testPlaysSound();
     void testTools();
+    void testTabPosition();
 
 private:
     QString writeImage(const QString &name, const QColor &color);
@@ -390,6 +395,46 @@ void WhaleAiCanvasPanelTest::testTools()
     // Clearing an empty canvas is no news for the transcript.
     call(QStringLiteral("canvas_clear"), {}, &error, &notice);
     QVERIFY(notice.isEmpty());
+}
+
+void WhaleAiCanvasPanelTest::testTabPosition()
+{
+    using Side = WhaleAiCanvasSettings::EnumTabPosition;
+    auto *tabs = m_panel->findChild<QTabWidget *>();
+    auto *button = m_panel->findChild<QToolButton *>(QStringLiteral("aiCanvasTools"));
+    QCOMPARE(tabs->tabPosition(), QTabWidget::West); // the default
+    for (int i = 0; i < 3; ++i) {
+        tabs->addTab(new QWidget, QIcon::fromTheme(QStringLiteral("tools")), QStringLiteral("Photo Triage %1").arg(i));
+    }
+    const auto inWidget = [tabs](const QWidget *widget) {
+        return QRect(widget->mapTo(tabs, QPoint(0, 0)), widget->size());
+    };
+    const QString screenshots = qEnvironmentVariable("WHALE_TEST_SCREENSHOT");
+    // Back and forth: each side from each other one.
+    for (const int side : {Side::Left, Side::Top, Side::Right, Side::Left, Side::Right, Side::Top, Side::Left}) {
+        WhaleAiCanvasSettings::setTabPosition(side);
+        m_panel->readSettings();
+        QCoreApplication::processEvents();
+        QCOMPARE(tabs->tabPosition(), side == Side::Left ? QTabWidget::West : side == Side::Right ? QTabWidget::East : QTabWidget::North);
+        QTRY_VERIFY(button->isVisible());
+        QTRY_VERIFY(tabs->rect().contains(inWidget(button)));
+        if (side != Side::Top) { // QTabWidget's own layout overlaps by one pixel there
+            QVERIFY(!inWidget(button).intersects(inWidget(tabs->tabBar())));
+        }
+        QVERIFY(!inWidget(button).intersects(inWidget(tabs->currentWidget())));
+        if (!screenshots.isEmpty()) {
+            QVERIFY(m_panel->grab().save(screenshots + QStringLiteral("%1.png").arg(side)));
+        }
+    }
+    // More tabs than fit: they scroll, the button stays free. Also after resizing.
+    for (int i = 0; i < 12; ++i) {
+        tabs->addTab(new QWidget, QStringLiteral("Another tool %1").arg(i));
+    }
+    m_window->resize(600, 400);
+    QTRY_VERIFY(tabs->rect().contains(inWidget(button)));
+    QTRY_VERIFY(!inWidget(button).intersects(inWidget(tabs->tabBar())));
+    QVERIFY(tabs->tabBar()->height() < tabs->tabBar()->sizeHint().height());
+    WhaleAiCanvasSettings::self()->setDefaults();
 }
 
 QTEST_MAIN(WhaleAiCanvasPanelTest)

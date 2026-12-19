@@ -13,6 +13,9 @@
 #include "settings/interface/panelsettingspage.h"
 #include "testdir.h"
 #include "testhelpers.h"
+#if HAVE_AI_CANVAS
+#include "whaleaicanvassettings.h"
+#endif
 
 #include <KActionCollection>
 #include <KLocalizedString>
@@ -25,6 +28,7 @@
 #include <QMenu>
 #include <QPushButton>
 #include <QStandardPaths>
+#include <QTabWidget>
 #include <QTest>
 #include <QTimer>
 
@@ -48,6 +52,7 @@ private Q_SLOTS:
     void testFoldersOption();
     void testConfigurePanelOpensPage();
     void testContentsMenu();
+    void testCanvasTabs();
 
 private:
     void openDialog(const QString &dockName = QString());
@@ -265,6 +270,29 @@ void WhalePanelSettingsPageTest::testContentsMenu()
         ai->detach();
         QVERIFY(menuOpens(ai));
     }
+}
+
+void WhalePanelSettingsPageTest::testCanvasTabs()
+{
+#if HAVE_AI_CANVAS
+    using Side = WhaleAiCanvasSettings::EnumTabPosition;
+    const auto *tabs = dock("aiCanvasDock")->widget()->findChild<QTabWidget *>();
+    QCOMPARE(tabs->tabPosition(), QTabWidget::West);
+    openDialog(QStringLiteral("aiCanvasDock"));
+    auto *box = m_page->findChild<QComboBox *>(QStringLiteral("canvasTabs"));
+    QVERIFY(box && box->isVisible());
+    QCOMPARE(box->currentData().toInt(), int(Side::Left));
+    choose(box, Side::Top);
+    QCOMPARE(tabs->tabPosition(), QTabWidget::West);
+    m_dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Apply)->click();
+    QCOMPARE(tabs->tabPosition(), QTabWidget::North); // at once
+    m_page->restoreDefaults();
+    QCOMPARE(box->currentData().toInt(), int(Side::Left));
+    m_dialog->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Apply)->click();
+    QCOMPARE(tabs->tabPosition(), QTabWidget::West);
+#else
+    QSKIP("Built without the AI canvas");
+#endif
 }
 
 QTEST_MAIN(WhalePanelSettingsPageTest)

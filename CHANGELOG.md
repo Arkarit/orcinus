@@ -28,6 +28,8 @@ changes that come from Dolphin itself are not listed here. Versions follow
 - *Settings → Panels* is a page of its own with all panels, their positions and options. *Configure
   Panel…* in the context menu of a panel opens it there. The AI panels and the panels of plugins now
   have a context menu, and the one of the Terminal panel has the entries for the panel.
+- The tabs of the AI Canvas are on the left side, where they need less room; *Settings → Panels → AI
+  Canvas → Tabs* moves them to the top (as before) or to the right side.
 
 ### Plugins
 

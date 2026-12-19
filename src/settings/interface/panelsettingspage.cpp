@@ -8,6 +8,9 @@
 #if HAVE_BALOO
 #include "dolphin_informationpanelsettings.h"
 #endif
+#if HAVE_AI_CANVAS
+#include "whaleaicanvassettings.h"
+#endif
 #include "dolphindockwidget.h"
 #include "dolphinmainwindow.h"
 
@@ -50,6 +53,7 @@ PanelSettingsPage::PanelSettingsPage(DolphinMainWindow *window, QWidget *parent)
     , m_dateFormatLong(nullptr)
     , m_dateFormatShort(nullptr)
     , m_limitFoldersPanelToHome(nullptr)
+    , m_canvasTabs(nullptr)
 {
     auto *layout = new QVBoxLayout(this);
     auto *panelsLayout = new QHBoxLayout();
@@ -97,6 +101,9 @@ PanelSettingsPage::PanelSettingsPage(DolphinMainWindow *window, QWidget *parent)
     if (m_limitFoldersPanelToHome) {
         connect(m_limitFoldersPanelToHome, &QCheckBox::toggled, this, &PanelSettingsPage::changed);
     }
+    if (m_canvasTabs) {
+        connect(m_canvasTabs, &QComboBox::currentIndexChanged, this, &PanelSettingsPage::changed);
+    }
 }
 
 void PanelSettingsPage::addPanel(DolphinDockWidget *dock)
@@ -137,6 +144,8 @@ void PanelSettingsPage::addPanel(DolphinDockWidget *dock)
         addInformationOptions(layout);
     } else if (dock->objectName() == QLatin1String("foldersDock")) {
         addFoldersOptions(layout);
+    } else if (dock->objectName() == QLatin1String("aiCanvasDock")) {
+        addCanvasOptions(layout);
     } else if (dock->objectName() == QLatin1String("aiDock")) {
         auto *link = new QLabel(QStringLiteral("<a href=\"ai\">%1</a>").arg(i18nc("@action link to a settings page", "Agents and models…")), page);
         link->setTextInteractionFlags(Qt::TextBrowserInteraction);
@@ -183,6 +192,21 @@ void PanelSettingsPage::addFoldersOptions(QFormLayout *layout)
                                                    "<para>Outside your home folder, the panel shows all folders, starting from the root "
                                                    "folder.</para>"));
     layout->addRow(i18nc("@title:group", "Contents:"), m_limitFoldersPanelToHome);
+}
+
+void PanelSettingsPage::addCanvasOptions(QFormLayout *layout)
+{
+#if HAVE_AI_CANVAS
+    using Side = WhaleAiCanvasSettings::EnumTabPosition;
+    m_canvasTabs = new QComboBox(this);
+    m_canvasTabs->setObjectName(QStringLiteral("canvasTabs"));
+    m_canvasTabs->addItem(i18nc("@item:inlistbox side of the tabs", "Left"), int(Side::Left));
+    m_canvasTabs->addItem(i18nc("@item:inlistbox side of the tabs", "Top"), int(Side::Top));
+    m_canvasTabs->addItem(i18nc("@item:inlistbox side of the tabs", "Right"), int(Side::Right));
+    layout->addRow(i18nc("@label:listbox side of the tabs", "Tabs:"), m_canvasTabs);
+#else
+    Q_UNUSED(layout)
+#endif
 }
 
 void PanelSettingsPage::setCurrentPanel(const QString &dockName)
@@ -243,6 +267,13 @@ void PanelSettingsPage::applySettings()
         foldersPanelSettings->setLimitFoldersPanelToHome(m_limitFoldersPanelToHome->isChecked());
         foldersPanelSettings->save();
     }
+
+#if HAVE_AI_CANVAS
+    if (m_canvasTabs) {
+        WhaleAiCanvasSettings::setTabPosition(m_canvasTabs->currentData().toInt());
+        WhaleAiCanvasSettings::self()->save();
+    }
+#endif
 }
 
 void PanelSettingsPage::restoreDefaults()
@@ -260,7 +291,13 @@ void PanelSettingsPage::restoreDefaults()
 #endif
     FoldersPanelSettings *foldersPanelSettings = FoldersPanelSettings::self();
     foldersPanelSettings->useDefaults(true);
+#if HAVE_AI_CANVAS
+    WhaleAiCanvasSettings::self()->useDefaults(true);
+#endif
     loadSettings();
+#if HAVE_AI_CANVAS
+    WhaleAiCanvasSettings::self()->useDefaults(false);
+#endif
     foldersPanelSettings->useDefaults(false);
 #if HAVE_BALOO
     settings->useDefaults(false);
@@ -282,6 +319,11 @@ void PanelSettingsPage::loadSettings()
     if (m_limitFoldersPanelToHome) {
         m_limitFoldersPanelToHome->setChecked(FoldersPanelSettings::limitFoldersPanelToHome());
     }
+#if HAVE_AI_CANVAS
+    if (m_canvasTabs) {
+        m_canvasTabs->setCurrentIndex(m_canvasTabs->findData(WhaleAiCanvasSettings::tabPosition()));
+    }
+#endif
 }
 
 #if HAVE_BALOO

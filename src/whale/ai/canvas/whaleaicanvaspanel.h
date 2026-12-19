@@ -11,11 +11,11 @@
 #include "whaleaitoolapi.h"
 #include "whaleaitoolstore.h"
 
-class QTabWidget;
 class QToolButton;
 class WhaleAiToolTab;
 class WhaleAiCanvasModel;
 class WhaleAiCanvasPlayer;
+class WhaleAiCanvasTabs;
 class WhaleAiQuickWidget;
 
 /**
@@ -83,6 +83,8 @@ public:
 public Q_SLOTS:
     /** The window's folder or selection changed: tools are told. */
     void contextChanged();
+    /** Puts the tabs on the side chosen in the settings. */
+    void readSettings() override;
 
 Q_SIGNALS:
     /** A local file or folder on the canvas was clicked. */
@@ -102,7 +104,7 @@ private:
 
     WhaleAiCanvasModel *m_model;
     WhaleAiCanvasPlayer *m_player;
-    QTabWidget *m_tabs;
+    WhaleAiCanvasTabs *m_tabs;
     WhaleAiQuickWidget *m_canvas;
     QToolButton *m_toolsButton;
     WhaleAiToolStore m_store;

@@ -2753,6 +2753,7 @@ void DolphinMainWindow::setupDockWidgets()
     aiCanvasDock->setWidget(aiCanvas);
     createPanelAction(QIcon::fromTheme(QStringLiteral("view-preview")), QKeySequence(), aiCanvasDock, QStringLiteral("show_ai_canvas_panel"));
     addDockWidget(Qt::LeftDockWidgetArea, aiCanvasDock);
+    connect(this, &DolphinMainWindow::settingsChanged, aiCanvas, &WhaleAiCanvasPanel::readSettings);
     // Hidden until the user opens it or the agent shows something, as the AI panel.
     aiCanvasDock->hide();
 #endif
