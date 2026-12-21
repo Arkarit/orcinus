@@ -24,9 +24,9 @@ bool WindowPlugin::hasSettings() const
     return false;
 }
 
-SettingsPage *WindowPlugin::createSettingsPage(QWidget *)
+QList<SettingsPage *> WindowPlugin::createSettingsPages(QWidget *)
 {
-    return nullptr;
+    return {};
 }
 }
 

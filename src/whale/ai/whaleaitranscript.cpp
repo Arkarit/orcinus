@@ -195,6 +195,9 @@ QString kindIconName(const QString &kind)
         {QStringLiteral("execute"), QStringLiteral("utilities-terminal")},
         {QStringLiteral("fetch"), QStringLiteral("internet-services")},
         {QStringLiteral("switch_mode"), QStringLiteral("security-medium")},
+        // Tools of Orcinus' plugins (#35, P4c), asked by Orcinus itself.
+        {QStringLiteral("orcinus_plugin_local"), QStringLiteral("document-edit")},
+        {QStringLiteral("orcinus_plugin_remote"), QStringLiteral("internet-services")},
     };
     return icons.value(kind, QStringLiteral("dialog-question"));
 }
@@ -224,6 +227,12 @@ QString kindText(const QString &kind)
     }
     if (kind == QLatin1String("switch_mode")) {
         return i18nc("@info what an AI agent wants to do", "Change its mode");
+    }
+    if (kind == QLatin1String("orcinus_plugin_local")) {
+        return i18nc("@info what an AI tool of a plugin does", "Changes something on this computer.");
+    }
+    if (kind == QLatin1String("orcinus_plugin_remote")) {
+        return i18nc("@info what an AI tool of a plugin does", "Reaches other computers.");
     }
     return QString();
 }
@@ -702,7 +711,10 @@ void WhaleAiTranscript::addPermissionRequest(const WhaleAcpPermissionRequest &re
     QLabel *question = createTextLabel(Qt::PlainText);
     question->setParent(frame);
     const QString title = toolCall.title.isEmpty() ? toolCall.kind : toolCall.title;
-    question->setText(i18nc("@info %1 describes what an AI agent wants to do", "The agent asks for permission: %1", title));
+    // A tool of a plugin: Orcinus asks, with the arguments in sight (#35, P4c).
+    const bool pluginTool = toolCall.kind.startsWith(QLatin1String("orcinus_plugin_"));
+    question->setText(pluginTool ? i18nc("@info %1 is a plugin and its tool, e.g. Git – Push", "The agent wants to use the tool %1.", title)
+                                 : i18nc("@info %1 describes what an AI agent wants to do", "The agent asks for permission: %1", title));
     QFont bold = question->font();
     bold.setBold(true);
     question->setFont(bold);
@@ -738,9 +750,31 @@ void WhaleAiTranscript::addPermissionRequest(const WhaleAcpPermissionRequest &re
         layout->addWidget(paths);
     }
 
+    if (pluginTool) {
+        // One line per argument; long values shortened, in full in the tooltip.
+        const QJsonObject arguments = toolCall.rawInput.toObject();
+        QStringList lines;
+        QStringList full;
+        for (auto it = arguments.begin(); it != arguments.end(); ++it) {
+            const QString value = it.value().isString() ? it.value().toString() : jsonText(it.value()).simplified();
+            full.append(it.key() + QStringLiteral(": ") + value);
+            const QString shown = value.simplified();
+            lines.append(it.key() + QStringLiteral(": ") + (shown.size() > 80 ? shown.left(79) + QStringLiteral("…") : shown));
+        }
+        if (!lines.isEmpty()) {
+            QLabel *argumentsLabel = createTextLabel(Qt::PlainText);
+            argumentsLabel->setParent(frame);
+            argumentsLabel->setObjectName(QStringLiteral("arguments"));
+            argumentsLabel->setFont(mono);
+            argumentsLabel->setText(lines.join(QLatin1Char('\n')));
+            argumentsLabel->setToolTip(full.join(QLatin1Char('\n')));
+            layout->addWidget(argumentsLabel);
+        }
+    }
+
     // The changes, else what the agent passed to its tool.
-    const QString diff = diffText(toolCall);
-    const QString input = diff.isEmpty() ? jsonText(toolCall.rawInput) : QString();
+    const QString diff = pluginTool ? QString() : diffText(toolCall);
+    const QString input = diff.isEmpty() && !pluginTool ? jsonText(toolCall.rawInput) : QString();
     if (!diff.isEmpty() || !input.isEmpty()) {
         QLabel *body = createTextLabel(Qt::PlainText);
         body->setFont(mono);

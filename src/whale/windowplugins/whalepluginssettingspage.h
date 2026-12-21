@@ -18,6 +18,7 @@ class KMessageWidget;
 class QListWidget;
 class QListWidgetItem;
 class QStackedWidget;
+class WhaleAiToolsSettingsPage;
 class QVBoxLayout;
 
 namespace Orcinus
@@ -31,7 +32,8 @@ class SettingsPage;
  *
  * Built like the page "Panels": the list on the left has the plugins of "orcinus/plugins" and
  * "orcinus/views" with check boxes, the right side shows the selected one with its settings
- * (Orcinus::WindowPlugin::createSettingsPage()). Plugins built for another API version are in the
+ * (Orcinus::WindowPlugin::createSettingsPages(), one tab each, and the tab "AI Tools" for a
+ * plugin with tools for the AI agent). Plugins built for another API version are in the
  * list as well, with the reason why they are not loaded. Enabling and disabling takes effect
  * after a restart. Dolphin's version control plugins stay on the Context Menu page.
  */
@@ -67,7 +69,10 @@ private:
         QListWidgetItem *item;
         /** Where the settings go when they are created. */
         QVBoxLayout *layout = nullptr;
-        Orcinus::SettingsPage *settings = nullptr;
+        /** The plugin's pages and the tab "AI Tools", in a tab widget if more than one. */
+        QWidget *settings = nullptr;
+        QList<Orcinus::SettingsPage *> pages;
+        WhaleAiToolsSettingsPage *aiTools = nullptr;
         bool settingsCreated = false;
         bool settingsModified = false;
     };

@@ -26,17 +26,21 @@
 #include "views/versioncontrol/kversioncontrolplugin.h"
 #include "views/versioncontrol/versioncontrolobserver.h"
 #include "whaleaimcpserver.h"
+#include "whaleaitoolpermissions.h"
 #include "whalepluginmetadata.h"
 #include "whalepluginregistry.h"
 #include "whalepluginssettingspage.h"
 #include "whaleviewregistry.h"
 
 #include <KActionCollection>
+#include <KConfigGroup>
 #include <KFileItem>
 #include <KLocalizedString>
+#include <KSharedConfig>
 #include <KXMLGUIFactory>
 
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDialogButtonBox>
 #include <QLabel>
 #include <QListWidget>
@@ -46,6 +50,7 @@
 #include <QPushButton>
 #include <QSignalSpy>
 #include <QStandardPaths>
+#include <QTabWidget>
 #include <QTest>
 
 namespace
@@ -106,6 +111,7 @@ private Q_SLOTS:
     void testClosingTheWindowWithOpenSettings();
     void testAiToolsOfThePlugin();
     void testAiToolNames();
+    void testAiToolsSettings();
 
 private:
     bool showMainWindow();
@@ -653,6 +659,88 @@ void WhaleWindowPluginsTest::testAiToolNames()
     QVERIFY(!WhaleWindowPlugins::isValidAiToolId(QStringLiteral("a__b")));
     QVERIFY(!WhaleWindowPlugins::isValidAiToolId(QString(41, QLatin1Char('a'))));
     QVERIFY(!WhaleWindowPlugins::isValidAiToolId(QString()));
+}
+
+void WhaleWindowPluginsTest::testAiToolsSettings()
+{
+    using Permission = Orcinus::AiToolInfo::Permission;
+    KConfigGroup(KSharedConfig::openConfig(), QStringLiteral("AiToolPermissions")).deleteGroup();
+    QVERIFY(showMainWindow());
+    m_mainWindow->actionCollection()->action(QStringLiteral("options_configure"))->trigger();
+    auto *settings = m_mainWindow->findChild<DolphinSettingsDialog *>();
+    QVERIFY(settings);
+    auto *page = settings->findChild<WhalePluginsSettingsPage *>();
+    Q_EMIT settings->findChild<PanelSettingsPage *>()->pluginSettingsRequested(testId);
+    QTabWidget *tabs = nullptr;
+    QTRY_VERIFY((tabs = page->findChild<QTabWidget *>(QStringLiteral("pluginTabs"))) && tabs->isVisible());
+
+    // The plugin's pages in its order (one named by Orcinus), "AI Tools" last.
+    QCOMPARE(tabs->count(), 3);
+    QCOMPARE(tabs->tabText(0), QStringLiteral("General"));
+    QCOMPARE(tabs->tabText(1), QStringLiteral("Settings"));
+    QCOMPARE(tabs->tabText(2), QStringLiteral("AI Tools"));
+    tabs->setCurrentIndex(2);
+    QWidget *aiPage = tabs->widget(2);
+    auto combo = [aiPage](const QString &name) {
+        return aiPage->findChild<QComboBox *>(name);
+    };
+    // "Bad-Id" is not there; the reading tool may be used, the changing one asks.
+    QVERIFY(combo(QStringLiteral("aiTool_echo")));
+    QVERIFY(combo(QStringLiteral("aiTool_remember")));
+    QVERIFY(!combo(QStringLiteral("aiTool_Bad-Id")));
+    QVERIFY(!combo(QStringLiteral("aiToolsGroup_remote")));
+    QCOMPARE(combo(QStringLiteral("aiTool_echo"))->currentData().toInt(), int(Permission::Allowed));
+    QCOMPARE(combo(QStringLiteral("aiTool_remember"))->currentData().toInt(), int(Permission::Ask));
+    QCOMPARE(combo(QStringLiteral("aiToolsGroup_read"))->currentData().toInt(), int(Permission::Allowed));
+    // Different: "Mixed".
+    QCOMPARE(combo(QStringLiteral("aiToolsAll"))->currentIndex(), -1);
+    QCOMPARE(combo(QStringLiteral("aiToolsAll"))->currentText(), QString());
+    QCOMPARE(combo(QStringLiteral("aiToolsAll"))->placeholderText(), QStringLiteral("Mixed"));
+    if (const QString file = qEnvironmentVariable("WHALE_TEST_SCREENSHOT_AI"); !file.isEmpty()) {
+        QCoreApplication::processEvents();
+        QVERIFY(settings->grab().save(file));
+    }
+
+    // A group sets its tools; "all" follows.
+    QPushButton *apply = settings->findChild<QDialogButtonBox *>()->button(QDialogButtonBox::Apply);
+    QVERIFY(!apply->isEnabled());
+    QComboBox *local = combo(QStringLiteral("aiToolsGroup_local"));
+    local->setCurrentIndex(local->findData(int(Permission::Allowed)));
+    Q_EMIT local->activated(local->currentIndex());
+    QCOMPARE(combo(QStringLiteral("aiTool_remember"))->currentData().toInt(), int(Permission::Allowed));
+    QCOMPARE(combo(QStringLiteral("aiToolsAll"))->currentData().toInt(), int(Permission::Allowed));
+    QVERIFY(apply->isEnabled());
+
+    // Saved with Apply; the window offers the tools with the new permission.
+    QSignalSpy changed(plugins(), &WhaleWindowPlugins::aiToolsChanged);
+    apply->click();
+    QCOMPARE(changed.size(), 1);
+    const QList<WhaleAiPluginTool> tools = plugins()->aiTools();
+    const auto remember = std::find_if(tools.cbegin(), tools.cend(), [](const WhaleAiPluginTool &tool) {
+        return tool.name == QLatin1String("orcinus_testwindow__remember");
+    });
+    QVERIFY(remember != tools.cend());
+    QCOMPARE(remember->permission, Permission::Allowed);
+
+    // "All" to "Do not use", then the defaults again.
+    QComboBox *all = combo(QStringLiteral("aiToolsAll"));
+    all->setCurrentIndex(all->findData(int(Permission::Denied)));
+    Q_EMIT all->activated(all->currentIndex());
+    QCOMPARE(combo(QStringLiteral("aiTool_echo"))->currentData().toInt(), int(Permission::Denied));
+    page->restoreDefaults();
+    QCOMPARE(combo(QStringLiteral("aiTool_echo"))->currentData().toInt(), int(Permission::Allowed));
+    QCOMPARE(combo(QStringLiteral("aiTool_remember"))->currentData().toInt(), int(Permission::Ask));
+    apply->click();
+    QCOMPARE(WhaleAiToolPermissions::permission(testId, Orcinus::AiToolInfo(QStringLiteral("remember"), {}, {}, Orcinus::AiToolInfo::Kind::LocalChange)),
+             Permission::Ask);
+    // The defaults are not written down.
+    QVERIFY(KConfigGroup(KSharedConfig::openConfig(), QStringLiteral("AiToolPermissions")).keyList().isEmpty());
+
+    // Disabled with the plugin.
+    auto *list = page->findChild<QListWidget *>(QStringLiteral("pluginList"));
+    list->currentItem()->setCheckState(Qt::Unchecked);
+    QVERIFY(!tabs->isEnabled());
+    list->currentItem()->setCheckState(Qt::Checked);
 }
 
 void WhaleWindowPluginsTest::testClosingTheWindowWithOpenSettings()

@@ -17,6 +17,7 @@
 #include "whaleailocalmodels.h"
 #include "whaleailocalruntime.h"
 #include "whaleaimcpserver.h"
+#include "whaleaitoolpermissions.h"
 #include "whaleaitranscript.h"
 
 #include <KBusyIndicatorWidget>
@@ -423,6 +424,10 @@ WhaleAiPanel::WhaleAiPanel(QWidget *parent)
     connect(m_stop, &QToolButton::clicked, this, &WhaleAiPanel::stop);
     connect(m_transcript, &WhaleAiTranscript::linkActivated, this, &WhaleAiPanel::openLink);
     connect(m_transcript, &WhaleAiTranscript::permissionAnswered, this, [this](const QString &key, const QString &optionId) {
+        if (m_pluginQuestions.contains(key)) {
+            answerPluginQuestion(key, optionId);
+            return;
+        }
         if (m_session) {
             m_session->answerPermission(key, optionId);
         }
@@ -715,6 +720,16 @@ int WhaleAiPanel::activePane() const
 WhaleAiViewActions WhaleAiPanel::sessionActions()
 {
     WhaleAiViewActions actions = keepingInputFocus(m_viewActions);
+    // Orcinus asks about the tools of plugins itself (#35, P4c).
+    actions.confirm = [guard = QPointer<WhaleAiPanel>(this)](const WhaleAiPluginTool &tool,
+                                                             const QJsonObject &arguments,
+                                                             const std::function<void(bool)> &answer) -> std::function<void()> {
+        if (!guard) {
+            answer(false);
+            return {};
+        }
+        return guard->askAboutPluginTool(tool, arguments, answer);
+    };
     if (WhaleAiAgents::memoryMode() == WhaleAiAgents::MemoryMode::Off) {
         static const QStringList memory{QStringLiteral("remember"),
                                         QStringLiteral("forget"),
@@ -1464,16 +1479,7 @@ bool WhaleAiPanel::startSession()
         if (answerOwnToolRequest(request)) {
             return;
         }
-        m_transcript->addPermissionRequest(request);
-        if (!isVisible()) {
-            Q_EMIT attentionRequested();
-        } else if (isAncestorOf(QApplication::focusWidget())) {
-            // The user is in the panel: answering with the keyboard is one key away.
-            m_transcript->focusPermissionRequest(request.key);
-        }
-        if (!window()->isActiveWindow()) {
-            QApplication::alert(window());
-        }
+        showPermissionRequest(request);
     });
     connect(session, &WhaleAcpSession::permissionWithdrawn, m_transcript, &WhaleAiTranscript::withdrawPermissionRequest);
     connect(session, &WhaleAcpSession::configOptionsChanged, this, [this, session] {
@@ -2217,6 +2223,53 @@ void WhaleAiPanel::updateSessionInfo()
                            locale.toCurrencyString(used.costAmount, currency, 2)));
     }
     m_sessionInfo->setToolTip(lines.join(QLatin1Char('\n')));
+}
+
+void WhaleAiPanel::showPermissionRequest(const WhaleAcpPermissionRequest &request)
+{
+    m_transcript->addPermissionRequest(request);
+    if (!isVisible()) {
+        Q_EMIT attentionRequested();
+    } else if (isAncestorOf(QApplication::focusWidget())) {
+        // The user is in the panel: answering with the keyboard is one key away.
+        m_transcript->focusPermissionRequest(request.key);
+    }
+    if (!window()->isActiveWindow()) {
+        QApplication::alert(window());
+    }
+}
+
+std::function<void()> WhaleAiPanel::askAboutPluginTool(const WhaleAiPluginTool &tool, const QJsonObject &arguments, const std::function<void(bool)> &answer)
+{
+    const QString key = QStringLiteral("plugin-tool-%1").arg(++m_pluginQuestionSerial);
+    m_pluginQuestions.insert(key, {tool, answer});
+    WhaleAcpPermissionRequest request;
+    request.key = key;
+    request.toolCall.title = i18nc("@info %1 is a plugin, %2 one of its tools for AI agents", "%1 – %2", tool.pluginName, tool.info.title());
+    request.toolCall.kind =
+        tool.info.kind() == Orcinus::AiToolInfo::Kind::Remote ? QStringLiteral("orcinus_plugin_remote") : QStringLiteral("orcinus_plugin_local");
+    request.toolCall.rawInput = arguments;
+    request.options = {{QStringLiteral("once"), i18nc("@action:button permission of an AI tool", "Allow Once"), QStringLiteral("allow_once")},
+                       {QStringLiteral("always"), i18nc("@action:button permission of an AI tool", "Always Allow"), QStringLiteral("allow_always")},
+                       {QStringLiteral("deny"), i18nc("@action:button permission of an AI tool", "Deny"), QStringLiteral("reject_once")}};
+    showPermissionRequest(request);
+    QPointer<WhaleAiPanel> guard(this);
+    return [guard, key] {
+        if (guard && guard->m_pluginQuestions.remove(key)) {
+            guard->m_transcript->withdrawPermissionRequest(key);
+        }
+    };
+}
+
+void WhaleAiPanel::answerPluginQuestion(const QString &key, const QString &optionId)
+{
+    const PluginQuestion question = m_pluginQuestions.take(key);
+    if (optionId == QLatin1String("always")) {
+        // From now on without asking; the user can change it in Settings > Plugins.
+        WhaleAiToolPermissions::setPermission(question.tool.pluginId, question.tool.info, Orcinus::AiToolInfo::Permission::Allowed);
+        WhaleAiToolPermissions::notify();
+    }
+    question.answer(optionId == QLatin1String("once") || optionId == QLatin1String("always"));
 }
 
 bool WhaleAiPanel::answerOwnToolRequest(const WhaleAcpPermissionRequest &request)

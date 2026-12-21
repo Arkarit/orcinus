@@ -10,6 +10,8 @@
 #include "dolphinmainwindow.h"
 #include "orcinus/settingspage.h"
 #include "orcinus/windowplugin.h"
+#include "whaleaimcpserver.h"
+#include "whaleaitoolssettingspage.h"
 #include "whalepluginmetadata.h"
 #include "whalepluginregistry.h"
 #include "whaleviewregistry.h"
@@ -27,6 +29,7 @@
 #include <QSignalBlocker>
 #include <QStackedWidget>
 #include <QStyle>
+#include <QTabWidget>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -175,38 +178,80 @@ void WhalePluginsSettingsPage::createSettings(int row)
     }
     PluginEntry &entry = m_plugins[row];
     entry.settingsCreated = true;
-    Orcinus::WindowPlugin *plugin = WhalePluginRegistry::instance()->windowPlugin(entry.metaData.pluginId());
-    if (!plugin || !plugin->hasSettings()) {
+    QWidget *parent = entry.layout->parentWidget();
+    const QString pluginId = entry.metaData.pluginId();
+
+    // Links to the settings of its panels: they belong to the whole plugin, so above the tabs.
+    if (m_window && m_window->whaleWindowPlugins()) {
+        const QList<DolphinDockWidget *> docks = m_window->whaleWindowPlugins()->panelsOfPlugin(pluginId);
+        for (const DolphinDockWidget *dock : docks) {
+            // KAcceleratorManager adds shortcuts to the titles of the panels.
+            const QString panelTitle = KLocalizedString::removeAcceleratorMarker(dock->windowTitle()).toHtmlEscaped();
+            auto *link = new QLabel(QStringLiteral("<a href=\"panel\">%1</a>")
+                                        .arg(i18nc("@action link to a settings page, %1 is the title of a panel", "Settings of the panel “%1”…", panelTitle)),
+                                    parent);
+            link->setObjectName(QStringLiteral("panelLink"));
+            link->setTextInteractionFlags(Qt::TextBrowserInteraction);
+            connect(link, &QLabel::linkActivated, this, [this, dockName = dock->objectName()] {
+                Q_EMIT panelSettingsRequested(dockName);
+            });
+            entry.layout->addWidget(link);
+        }
+    }
+
+    Orcinus::WindowPlugin *plugin = WhalePluginRegistry::instance()->windowPlugin(pluginId);
+    QList<QWidget *> tabs;
+    QStringList titles;
+    if (plugin && plugin->hasSettings()) {
+        const QList<Orcinus::SettingsPage *> pages = plugin->createSettingsPages(parent);
+        for (Orcinus::SettingsPage *page : pages) {
+            if (!page) {
+                continue;
+            }
+            entry.pages.append(page);
+            tabs.append(page);
+            titles.append(page->title().isEmpty() ? i18nc("@title:tab", "Settings") : page->title());
+            connect(page, &Orcinus::SettingsPage::changed, this, [this, row] {
+                m_plugins[row].settingsModified = true;
+                Q_EMIT changed();
+            });
+        }
+    }
+    // The tools for the AI agent (#35, P4c); known from the extensions of this window.
+    if (m_window && m_window->whaleWindowPlugins()) {
+        QList<Orcinus::AiToolInfo> tools;
+        const QList<WhaleAiPluginTool> all = m_window->whaleWindowPlugins()->aiTools();
+        for (const WhaleAiPluginTool &tool : all) {
+            if (tool.pluginId == pluginId) {
+                tools.append(tool.info);
+            }
+        }
+        if (!tools.isEmpty()) {
+            entry.aiTools = new WhaleAiToolsSettingsPage(pluginId, tools, parent);
+            tabs.append(entry.aiTools);
+            titles.append(i18nc("@title:tab", "AI Tools"));
+            connect(entry.aiTools, &WhaleAiToolsSettingsPage::changed, this, [this, row] {
+                m_plugins[row].settingsModified = true;
+                Q_EMIT changed();
+            });
+        }
+    }
+    if (tabs.isEmpty()) {
         return;
     }
-    entry.settings = plugin->createSettingsPage(entry.layout->parentWidget());
-    if (!entry.settings) {
-        return;
+    if (tabs.size() == 1) {
+        entry.settings = tabs.constFirst();
+    } else {
+        auto *tabWidget = new QTabWidget(parent);
+        tabWidget->setObjectName(QStringLiteral("pluginTabs"));
+        tabWidget->setDocumentMode(false);
+        for (int i = 0; i < tabs.size(); ++i) {
+            tabWidget->addTab(tabs.at(i), titles.at(i));
+        }
+        entry.settings = tabWidget;
     }
     entry.settings->setEnabled(entry.item->checkState() == Qt::Checked);
     entry.layout->addWidget(entry.settings);
-    connect(entry.settings, &Orcinus::SettingsPage::changed, this, [this, row] {
-        m_plugins[row].settingsModified = true;
-        Q_EMIT changed();
-    });
-
-    if (!m_window || !m_window->whaleWindowPlugins()) {
-        return;
-    }
-    const QList<DolphinDockWidget *> docks = m_window->whaleWindowPlugins()->panelsOfPlugin(entry.metaData.pluginId());
-    for (const DolphinDockWidget *dock : docks) {
-        // KAcceleratorManager adds shortcuts to the titles of the panels.
-        const QString panelTitle = KLocalizedString::removeAcceleratorMarker(dock->windowTitle()).toHtmlEscaped();
-        auto *link = new QLabel(QStringLiteral("<a href=\"panel\">%1</a>")
-                                    .arg(i18nc("@action link to a settings page, %1 is the title of a panel", "Settings of the panel “%1”…", panelTitle)),
-                                entry.layout->parentWidget());
-        link->setObjectName(QStringLiteral("panelLink"));
-        link->setTextInteractionFlags(Qt::TextBrowserInteraction);
-        connect(link, &QLabel::linkActivated, this, [this, dockName = dock->objectName()] {
-            Q_EMIT panelSettingsRequested(dockName);
-        });
-        entry.layout->addWidget(link);
-    }
 }
 
 void WhalePluginsSettingsPage::showEvent(QShowEvent *event)
@@ -227,8 +272,13 @@ void WhalePluginsSettingsPage::applySettings()
                 config.writeEntry(enabledKey(entry.metaData), enabled);
             }
         }
-        if (entry.settings && entry.settingsModified) {
-            entry.settings->apply();
+        if (entry.settingsModified) {
+            for (Orcinus::SettingsPage *page : std::as_const(entry.pages)) {
+                page->apply();
+            }
+            if (entry.aiTools) {
+                entry.aiTools->apply();
+            }
             entry.settingsModified = false;
         }
     }
@@ -243,8 +293,11 @@ void WhalePluginsSettingsPage::restoreDefaults()
             entry.item->setCheckState(entry.metaData.isEnabledByDefault() ? Qt::Checked : Qt::Unchecked);
         }
         createSettings(row); // also those the user has not looked at
-        if (m_plugins.at(row).settings) {
-            m_plugins.at(row).settings->restoreDefaults();
+        for (Orcinus::SettingsPage *page : std::as_const(m_plugins.at(row).pages)) {
+            page->restoreDefaults();
+        }
+        if (m_plugins.at(row).aiTools) {
+            m_plugins.at(row).aiTools->restoreDefaults();
         }
     }
 }

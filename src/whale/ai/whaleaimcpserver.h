@@ -50,6 +50,8 @@ struct WhaleAiWindowTool {
 struct WhaleAiPluginTool {
     /** The name for the agent: "<pluginId>__<id>". */
     QString name;
+    /** The plugin's ID, under which the user's permission is stored. */
+    QString pluginId;
     /** The plugin's name, for the agent and the user. */
     QString pluginName;
     Orcinus::AiToolInfo info{QString(), QString(), QString(), Orcinus::AiToolInfo::Kind::Read};
@@ -85,8 +87,9 @@ struct WhaleAiViewActions {
     /**
      * Asks the user whether @p tool may run with @p arguments (permission Ask) and calls
      * @p answer with the decision, now or later. Without it, such tools are refused.
+     * @return What takes the question back when the call is cancelled before the answer (may be empty).
      */
-    std::function<void(const WhaleAiPluginTool &tool, const QJsonObject &arguments, const std::function<void(bool allowed)> &answer)> confirm;
+    std::function<std::function<void()>(const WhaleAiPluginTool &tool, const QJsonObject &arguments, const std::function<void(bool allowed)> &answer)> confirm;
 };
 
 class QLocalServer;
@@ -223,6 +226,8 @@ private:
         QPointer<Orcinus::AiToolCall> call;
         /** Gives up the wait for the user's answer. */
         std::shared_ptr<bool> waiting;
+        /** Takes the question to the user back. */
+        std::function<void()> withdraw;
         std::function<void(const QJsonObject &response)> answer;
         QJsonValue id;
         /** "<socket>:<request>", for notifications/cancelled. */

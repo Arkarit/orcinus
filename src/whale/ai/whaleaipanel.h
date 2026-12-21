@@ -168,6 +168,18 @@ private:
     WhaleAiViewActions keepingInputFocus(const WhaleAiViewActions &actions);
     /** @return Why @p what ("... cannot be ...") is refused in the read-only mode, or empty if not in it. */
     QString readOnlyRefusal(const QString &what) const;
+    /** Shows a permission request and asks for attention. */
+    void showPermissionRequest(const WhaleAcpPermissionRequest &request);
+    /** Asks the user about a call of a plugin's tool (#35, P4c). @return What takes the question back. */
+    std::function<void()> askAboutPluginTool(const WhaleAiPluginTool &tool, const QJsonObject &arguments, const std::function<void(bool)> &answer);
+    void answerPluginQuestion(const QString &key, const QString &optionId);
+
+    struct PluginQuestion {
+        WhaleAiPluginTool tool;
+        std::function<void(bool)> answer;
+    };
+    QHash<QString, PluginQuestion> m_pluginQuestions;
+    int m_pluginQuestionSerial = 0;
     /** A line in the transcript about what the agent did in the window (hidden with the Actions filter). */
     void addActionNotice(const QString &text, const QString &toolTip = QString());
     /** See WhaleAiViewActions::activePane. */
@@ -185,6 +197,7 @@ private:
     QList<WhaleAiWindowTool> conversationTools();
     /** What the back channel of a new session may do: without the memory tools while memory is off. */
     WhaleAiViewActions sessionActions();
+    friend class WhaleAiPanelTest;
     /** "/remember [global] text" in the input (AI16e). @return Whether it was kept. */
     bool rememberByUser(const QString &text, bool global);
     /** A button of a memory note in the transcript (Forget, Keep, Discard, Undo). */

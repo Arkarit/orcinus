@@ -9,6 +9,7 @@
 
 #include "orcinus/orcinusplugins_export.h"
 
+#include <QList>
 #include <QObject>
 
 #include <memory>
@@ -64,11 +65,12 @@ public:
     virtual bool hasSettings() const;
 
     /**
-     * Creates the page with the settings of the plugin when the user looks at them; see
-     * SettingsPage. Is called only if hasSettings() is true. Orcinus owns the page.
-     * The default implementation returns nullptr.
+     * Creates the pages with the settings of the plugin when the user looks at them; see
+     * SettingsPage. Each page becomes a tab with its title(), in this order; Orcinus adds the tab
+     * "AI Tools" at the end if the plugin offers tools to the AI agent. Is called only if
+     * hasSettings() is true. Orcinus owns the pages. The default implementation returns none.
      */
-    virtual SettingsPage *createSettingsPage(QWidget *parent);
+    virtual QList<SettingsPage *> createSettingsPages(QWidget *parent);
 
 private:
     const std::unique_ptr<WindowPluginPrivate> d;

@@ -274,9 +274,13 @@ public:
         return true;
     }
 
-    Orcinus::SettingsPage *createSettingsPage(QWidget *parent) override
+    QList<Orcinus::SettingsPage *> createSettingsPages(QWidget *parent) override
     {
-        return new TestSettingsPage("orcinusTestPluginSettings", parent);
+        auto *general = new TestSettingsPage("orcinusTestPluginSettings", parent);
+        general->setTitle(QStringLiteral("General"));
+        // Without a title: Orcinus names it.
+        auto *more = new TestSettingsPage("orcinusTestPluginSettings2", parent);
+        return {general, more};
     }
 };
 }

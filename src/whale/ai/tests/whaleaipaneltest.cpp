@@ -20,6 +20,7 @@
 #include "whaleaimcpserver.h"
 #include "whaleaimemory.h"
 #include "whaleaisettingspage.h"
+#include "whaleaitoolpermissions.h"
 #include "whaleaitranscript.h"
 
 #include <KAboutData>
@@ -119,6 +120,7 @@ private Q_SLOTS:
     void requestDetails();
     void requestFocus();
     void requestShowsHiddenPanel();
+    void pluginToolQuestion();
     void contextChips();
     void dropFiles();
     void elideChipText();
@@ -2063,6 +2065,71 @@ void WhaleAiPanelTest::requestFocus()
     QTest::keyClick(yes, Qt::Key_Space);
     QVERIFY(waitForReady(*panel));
     QVERIFY(texts(*panel).contains(QLatin1String("permission=yes")));
+}
+
+void WhaleAiPanelTest::pluginToolQuestion()
+{
+    using Orcinus::AiToolInfo;
+    WhaleAiPanel panel;
+    panel.setViewActions({});
+    const WhaleAiViewActions actions = panel.sessionActions();
+    QVERIFY(actions.confirm);
+    AiToolInfo info(QStringLiteral("push"), QStringLiteral("Push"), QStringLiteral("Pushes."), AiToolInfo::Kind::Remote);
+    WhaleAiPluginTool tool{QStringLiteral("orcinus_git__push"),
+                           QStringLiteral("orcinus_git"),
+                           QStringLiteral("Git (Orcinus)"),
+                           info,
+                           AiToolInfo::Permission::Ask,
+                           {}};
+    KConfigGroup(KSharedConfig::openConfig(), QStringLiteral("AiToolPermissions")).deleteGroup();
+    const QJsonObject arguments{{QStringLiteral("remote"), QStringLiteral("origin")}, {QStringLiteral("message"), QString(200, QLatin1Char('x'))}};
+
+    QList<bool> answers;
+    auto answer = [&answers](bool allowed) {
+        answers.append(allowed);
+    };
+    auto question = [&panel](int number) {
+        return panel.transcript()->findChild<QWidget *>(QStringLiteral("permission-plugin-tool-%1").arg(number));
+    };
+
+    // The question: plugin and tool, what it does, the arguments in sight (long ones shortened).
+    actions.confirm(tool, arguments, answer);
+    QWidget *first = question(1);
+    QVERIFY(first);
+    QVERIFY(panel.transcript()->hasOpenPermissionRequest());
+    QCOMPARE(first->findChild<QLabel *>(QStringLiteral("kind"))->text(), QStringLiteral("Reaches other computers."));
+    const QLabel *shown = first->findChild<QLabel *>(QStringLiteral("arguments"));
+    QVERIFY(shown);
+    QVERIFY(shown->text().contains(QLatin1String("remote: origin")));
+    QVERIFY(shown->text().contains(QStringLiteral("…")));
+    QVERIFY(shown->toolTip().contains(QString(200, QLatin1Char('x'))));
+    QVERIFY(!first->findChild<QWidget *>(QStringLiteral("details")));
+    first->findChild<QPushButton *>(QStringLiteral("option-once"))->click();
+    QCOMPARE(answers, QList<bool>{true});
+    QCOMPARE(WhaleAiToolPermissions::permission(tool.pluginId, info), AiToolInfo::Permission::Ask);
+
+    // Deny.
+    actions.confirm(tool, arguments, answer);
+    question(2)->findChild<QPushButton *>(QStringLiteral("option-deny"))->click();
+    QCOMPARE(answers, (QList<bool>{true, false}));
+
+    // Always: allowed, and from now on without asking; all windows hear it.
+    QSignalSpy changed(WhaleAiToolPermissions::instance(), &WhaleAiToolPermissions::changed);
+    actions.confirm(tool, arguments, answer);
+    question(3)->findChild<QPushButton *>(QStringLiteral("option-always"))->click();
+    QCOMPARE(answers, (QList<bool>{true, false, true}));
+    QCOMPARE(WhaleAiToolPermissions::permission(tool.pluginId, info), AiToolInfo::Permission::Allowed);
+    QCOMPARE(changed.size(), 1);
+
+    // Taken back (the agent cancelled): no answer, the question says so.
+    const std::function<void()> withdraw = actions.confirm(tool, arguments, answer);
+    QVERIFY(withdraw);
+    withdraw();
+    QVERIFY(!panel.transcript()->hasOpenPermissionRequest());
+    QVERIFY(!question(4)->findChild<QWidget *>(QStringLiteral("buttons"))->isVisibleTo(question(4)));
+    QCOMPARE(question(4)->findChild<QLabel *>(QStringLiteral("answer"))->text(), QStringLiteral("No longer needed."));
+    QCOMPARE(answers.size(), 3);
+    KConfigGroup(KSharedConfig::openConfig(), QStringLiteral("AiToolPermissions")).deleteGroup();
 }
 
 void WhaleAiPanelTest::requestShowsHiddenPanel()

@@ -144,9 +144,12 @@ public:
         return true;
     }
 
-    Orcinus::SettingsPage *createSettingsPage(QWidget *parent) override
+    QList<Orcinus::SettingsPage *> createSettingsPages(QWidget *parent) override
     {
-        return new HelloSettingsPage(parent);
+        // One page: no tabs, unless the plugin also has AI tools.
+        auto *page = new HelloSettingsPage(parent);
+        page->setTitle(QStringLiteral("General"));
+        return {page};
     }
 };
 }

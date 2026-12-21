@@ -9,6 +9,7 @@
 
 #include "orcinus/orcinusplugins_export.h"
 
+#include <QString>
 #include <QWidget>
 
 #include <memory>
@@ -21,8 +22,9 @@ class SettingsPagePrivate;
  * @brief The settings of a plugin or of one of its panels, shown in Orcinus' settings.
  *
  * There are two kinds, both optional:
- * - The settings of the plugin (WindowPlugin::createSettingsPage()) are shown on the page
- *   "Plugins" next to the list of plugins. There is room for many, also in tabs.
+ * - The settings of the plugin (WindowPlugin::createSettingsPages()) are shown on the page
+ *   "Plugins" next to the list of plugins, one tab for each page (title()). With a single page
+ *   and no AI tools there is no tab bar.
  * - The settings of a panel (WindowExtension::createPanelSettingsPage()) are shown on the page
  *   "Panels" below the position of the panel. Keep them to the look and the behavior of this
  *   panel; what also matters without the panel belongs to the settings of the plugin.
@@ -39,6 +41,13 @@ class ORCINUSPLUGINS_EXPORT SettingsPage : public QWidget
 public:
     explicit SettingsPage(QWidget *parent = nullptr);
     ~SettingsPage() override;
+
+    /**
+     * The title of the page's tab on the page "Plugins", e.g. "General" or "Git LFS". Default:
+     * empty, then Orcinus shows "Settings". Not used for the settings of a panel.
+     */
+    QString title() const;
+    void setTitle(const QString &title);
 
     /**
      * Saves what the page shows and makes the plugin use it. It may be called without a change.

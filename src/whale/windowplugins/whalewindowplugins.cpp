@@ -13,6 +13,7 @@
 #include "orcinus/windowextension.h"
 #include "orcinus/windowplugin.h"
 #include "whaleaimcpserver.h"
+#include "whaleaitoolpermissions.h"
 #include "whalepluginregistry.h"
 #include "whaleviewdebug.h"
 #include "whalewindowcontextimpl.h"
@@ -56,6 +57,7 @@ void WhaleWindowPlugins::createExtensions(bool lockPanels)
     }
 
     m_context = new WhaleWindowContextImpl(m_window);
+    connect(WhaleAiToolPermissions::instance(), &WhaleAiToolPermissions::changed, this, &WhaleWindowPlugins::aiToolsChanged);
     for (const WhalePluginRegistry::WindowPluginEntry &plugin : plugins) {
         Orcinus::WindowExtension *extension = plugin.plugin->createExtension(m_context);
         if (!extension) {
@@ -86,11 +88,6 @@ bool WhaleWindowPlugins::isValidAiToolId(const QString &id)
 
 QList<WhaleAiPluginTool> WhaleWindowPlugins::aiTools() const
 {
-    QHash<QString, QString> names;
-    const QList<KPluginMetaData> modules = WhalePluginRegistry::instance()->modules();
-    for (const KPluginMetaData &module : modules) {
-        names.insert(module.pluginId(), module.name());
-    }
     QList<WhaleAiPluginTool> result;
     QStringList seen;
     for (const ExtensionEntry &entry : m_extensions) {
@@ -104,9 +101,10 @@ QList<WhaleAiPluginTool> WhaleWindowPlugins::aiTools() const
             seen.append(name);
             WhaleAiPluginTool tool;
             tool.name = name;
-            tool.pluginName = names.value(entry.pluginId, entry.pluginId);
+            tool.pluginId = entry.pluginId;
+            tool.pluginName = WhalePluginRegistry::instance()->pluginName(entry.pluginId);
             tool.info = info;
-            tool.permission = info.defaultPermission();
+            tool.permission = WhaleAiToolPermissions::permission(entry.pluginId, info);
             tool.start = [extension = QPointer<Orcinus::WindowExtension>(entry.extension)](Orcinus::AiToolCall *call) {
                 if (!extension) {
                     return false;

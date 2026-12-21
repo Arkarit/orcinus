@@ -829,7 +829,7 @@ void WhaleAiMcpServer::callPluginTool(const WhaleAiPluginTool &tool,
     pending.waiting = std::make_shared<bool>(true);
     const std::shared_ptr<bool> waiting = pending.waiting;
     m_pending.insert(key, pending);
-    m_viewActions.confirm(tool, arguments, [guard, key, waiting, run, name = tool.name](bool allowed) {
+    std::function<void()> withdraw = m_viewActions.confirm(tool, arguments, [guard, key, waiting, run, name = tool.name](bool allowed) {
         if (!guard || !*waiting || !guard->m_pending.contains(key)) {
             return;
         }
@@ -844,6 +844,10 @@ void WhaleAiMcpServer::callPluginTool(const WhaleAiPluginTool &tool,
             response(declined.id,
                      toolResult(toolError(QStringLiteral("The user declined this call. Do not call it again unless the user asks for it.")), true)));
     });
+    // Answered at once, or still waiting.
+    if (*waiting && m_pending.contains(key)) {
+        m_pending[key].withdraw = withdraw;
+    }
 }
 
 void WhaleAiMcpServer::cancelCall(const QString &key)
@@ -855,8 +859,11 @@ void WhaleAiMcpServer::cancelCall(const QString &key)
             continue;
         }
         const PendingCall pending = m_pending.take(candidate);
-        if (pending.waiting) {
+        if (pending.waiting && *pending.waiting) {
             *pending.waiting = false;
+            if (pending.withdraw) {
+                pending.withdraw();
+            }
         }
         if (pending.call) {
             pending.call->disconnect(this);

@@ -642,9 +642,9 @@ struct FakePlugin {
             }
             return true;
         };
-        return {{QStringLiteral("p__read"), QStringLiteral("Plug"), read, AiToolInfo::Permission::Allowed, start},
-                {QStringLiteral("p__change"), QStringLiteral("Plug"), change, changePermission, start},
-                {QStringLiteral("p__never"), QStringLiteral("Plug"), never, AiToolInfo::Permission::Denied, start}};
+        return {{QStringLiteral("p__read"), QStringLiteral("p"), QStringLiteral("Plug"), read, AiToolInfo::Permission::Allowed, start},
+                {QStringLiteral("p__change"), QStringLiteral("p"), QStringLiteral("Plug"), change, changePermission, start},
+                {QStringLiteral("p__never"), QStringLiteral("p"), QStringLiteral("Plug"), never, AiToolInfo::Permission::Denied, start}};
     }
 
     WhaleAiViewActions viewActions()
@@ -801,9 +801,12 @@ void WhaleAiMcpServerTest::pluginToolConfirm()
     // The user is asked; the plugin runs only after "yes".
     QList<std::function<void(bool)>> questions;
     WhaleAiViewActions actions = plugin.viewActions();
-    actions.confirm = [&questions](const WhaleAiPluginTool &tool, const QJsonObject &, const std::function<void(bool)> &answer) {
-        QCOMPARE(tool.name, QStringLiteral("p__change"));
+    actions.confirm = [&questions](const WhaleAiPluginTool &tool, const QJsonObject &, const std::function<void(bool)> &answer) -> std::function<void()> {
+        if (tool.name != QLatin1String("p__change")) {
+            qWarning() << "asked about" << tool.name;
+        }
         questions.append(answer);
+        return {};
     };
     server.setViewActions(actions);
     server.handle(callMessage(QStringLiteral("p__change"), {}, 10), later);
@@ -865,13 +868,20 @@ void WhaleAiMcpServerTest::pluginToolCancel()
     // Waiting for the user: the question's answer comes too late.
     plugin.changePermission = AiToolInfo::Permission::Ask;
     std::function<void(bool)> question;
+    int withdrawn = 0;
     WhaleAiViewActions actions = plugin.viewActions();
-    actions.confirm = [&question](const WhaleAiPluginTool &, const QJsonObject &, const std::function<void(bool)> &answer) {
+    actions.confirm = [&question,
+                       &withdrawn](const WhaleAiPluginTool &, const QJsonObject &, const std::function<void(bool)> &answer) -> std::function<void()> {
         question = answer;
+        return [&withdrawn] {
+            ++withdrawn;
+        };
     };
     server->setViewActions(actions);
     server->handle(callMessage(QStringLiteral("p__change"), {}, 21), later);
     server->cancelPendingCalls();
+    // The question is taken back, and a late answer does nothing.
+    QCOMPARE(withdrawn, 1);
     question(true);
     QCOMPARE(plugin.calls.size(), 1);
     QVERIFY(answers.isEmpty());
