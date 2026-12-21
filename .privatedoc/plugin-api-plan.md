@@ -294,7 +294,8 @@ blocked for agents since 4bd372ea9 (`Access::Plugin`).
   agent supports it, else from the next conversation.
 
 ### B. Plugins talk to the AI
-- `WindowContext::ai()`: `isAvailable()`, `availabilityChanged`, `ask(prompt)`. ask() never sends:
+- `WindowContext::isAiAvailable()` + `askAi(prompt)` (done: no separate object and no
+  availability signal; the AI panel exists for the window's lifetime). askAi() never sends:
   it shows the AI panel and puts the text into the input field (appended if the user already
   typed something); the user completes and sends it (user 2026-12-21).
 - The plugin does not see the answer; the way back is the tools of A.
@@ -310,6 +311,10 @@ blocked for agents since 4bd372ea9 (`Access::Plugin`).
   and a LocalChange tool.
 - P4b: asynchronous tool calls in `WhaleAiMcpServer`; plugin tools listed and called with prefix.
 - P4c: permission levels, asking in the panel, settings with "Details" (mockup first).
-- P4d: `WindowContext::ai()`.
+- P4d: `WindowContext::isAiAvailable()` / `askAi()`.
+
+### P4 progress
+- P4a b5eb5a6c5, P4b 031ee95aa, P4c e23249ab3 (settings in tabs: `createSettingsPages()`, user's
+  idea 2026-12-21; questions reuse the transcript's permission requests), P4d next commit.
 - G6: orcinus-git tools + "Suggest Message".
 - Docs: handbook (AI, plugins), docs/orcinus-vs-dolphin.md, CHANGELOG, notes for the interface review.

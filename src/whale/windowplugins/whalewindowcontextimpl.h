@@ -28,6 +28,8 @@ public:
     void selectItems(const QList<QUrl> &urls) override;
     void refreshItemStates() override;
     QWidget *window() const override;
+    bool isAiAvailable() const override;
+    void askAi(const QString &prompt) override;
 
 private:
     DolphinMainWindow *const m_window;

@@ -12,8 +12,12 @@
 #include "dolphinviewcontainer.h"
 #include "global.h"
 #include "views/dolphinview.h"
+#include "whaleaipanel.h"
 
+#include <KActionCollection>
 #include <KFileItem>
+
+#include <QAction>
 
 WhaleWindowContextImpl::WhaleWindowContextImpl(DolphinMainWindow *window)
     : Orcinus::WindowContext(window)
@@ -82,6 +86,31 @@ void WhaleWindowContextImpl::refreshItemStates()
 QWidget *WhaleWindowContextImpl::window() const
 {
     return m_window;
+}
+
+bool WhaleWindowContextImpl::isAiAvailable() const
+{
+    return m_window->findChild<WhaleAiPanel *>() != nullptr;
+}
+
+void WhaleWindowContextImpl::askAi(const QString &prompt)
+{
+    WhaleAiPanel *panel = m_window->findChild<WhaleAiPanel *>();
+    if (!panel || prompt.trimmed().isEmpty()) {
+        return;
+    }
+    // Shown as the user would show it, so the window remembers it.
+    if (QWidget *dock = panel->parentWidget(); dock && !dock->isVisible()) {
+        if (QAction *show = m_window->actionCollection()->action(QStringLiteral("show_ai_panel"))) {
+            show->trigger();
+        } else {
+            dock->show();
+        }
+    }
+    if (QWidget *dock = panel->parentWidget()) {
+        dock->raise();
+    }
+    panel->addToInput(prompt);
 }
 
 #include "moc_whalewindowcontextimpl.cpp"

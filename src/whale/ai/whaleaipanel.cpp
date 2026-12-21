@@ -2146,6 +2146,19 @@ void WhaleAiPanel::updateSuggestions()
     m_suggestions->setVisible(m_fresh && m_input->document()->isEmpty());
 }
 
+void WhaleAiPanel::addToInput(const QString &text)
+{
+    const QString current = m_input->toPlainText();
+    if (current.trimmed().isEmpty()) {
+        m_input->setPlainText(text);
+    } else {
+        const QString separator = current.endsWith(QLatin1Char('\n')) ? QStringLiteral("\n") : QStringLiteral("\n\n");
+        m_input->setPlainText(current + separator + text);
+    }
+    m_input->moveCursor(QTextCursor::End);
+    m_input->setFocus(Qt::OtherFocusReason);
+}
+
 void WhaleAiPanel::insertSuggestion(const QString &text)
 {
     m_input->setPlainText(text);

@@ -46,6 +46,7 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
+#include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
 #include <QSignalSpy>
@@ -112,6 +113,7 @@ private Q_SLOTS:
     void testAiToolsOfThePlugin();
     void testAiToolNames();
     void testAiToolsSettings();
+    void testAskAi();
 
 private:
     bool showMainWindow();
@@ -741,6 +743,31 @@ void WhaleWindowPluginsTest::testAiToolsSettings()
     list->currentItem()->setCheckState(Qt::Unchecked);
     QVERIFY(!tabs->isEnabled());
     list->currentItem()->setCheckState(Qt::Checked);
+}
+
+void WhaleWindowPluginsTest::testAskAi()
+{
+    QVERIFY(showMainWindow());
+    Orcinus::WindowContext *context = plugins()->context();
+    QVERIFY(context->isAiAvailable());
+    QDockWidget *aiDock = m_mainWindow->findChild<QDockWidget *>(QStringLiteral("aiDock"));
+    QVERIFY(aiDock);
+    QVERIFY(!aiDock->isVisible());
+    auto *input = aiDock->findChild<QPlainTextEdit *>(QStringLiteral("input"));
+    QVERIFY(input);
+
+    // Shown, the text put in, nothing sent.
+    context->askAi(QStringLiteral("Suggest a commit message."));
+    QTRY_VERIFY(aiDock->isVisible());
+    QCOMPARE(input->toPlainText(), QStringLiteral("Suggest a commit message."));
+    QVERIFY(m_mainWindow->actionCollection()->action(QStringLiteral("show_ai_panel"))->isChecked());
+
+    // What the user typed stays; the request comes after it.
+    input->setPlainText(QStringLiteral("Be brief."));
+    context->askAi(QStringLiteral("Suggest a commit message."));
+    QCOMPARE(input->toPlainText(), QStringLiteral("Be brief.\n\nSuggest a commit message."));
+    context->askAi(QStringLiteral("   "));
+    QCOMPARE(input->toPlainText(), QStringLiteral("Be brief.\n\nSuggest a commit message."));
 }
 
 void WhaleWindowPluginsTest::testClosingTheWindowWithOpenSettings()

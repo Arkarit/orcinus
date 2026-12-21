@@ -78,6 +78,12 @@ public:
     /** Reloads the agents (after the settings changed). */
     void readSettings() override;
 
+    /**
+     * Puts @p text into the input field after what is there (a plugin's request, #35, P4d) and
+     * gives it the focus; the user sends it.
+     */
+    void addToInput(const QString &text);
+
     /** Sends @p text as if the user typed it. @return False if it is empty or no agent is set up. */
     bool sendPrompt(const QString &text);
     /** Stops the agent's current turn. */

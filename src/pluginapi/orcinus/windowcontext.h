@@ -81,6 +81,20 @@ public:
      */
     virtual QWidget *window() const = 0;
 
+    /**
+     * @return Whether the window has an AI panel that askAi() can use.
+     */
+    virtual bool isAiAvailable() const = 0;
+
+    /**
+     * Prepares a message to the AI agent, e.g. "Suggest a commit message for the staged
+     * changes": shows the AI panel and puts @p prompt into its input field, after what the user
+     * already typed there. It is never sent by itself: the user completes and sends it. The
+     * plugin does not see the answer; the agent works with the plugin's AI tools instead (see
+     * WindowExtension::aiTools()). Does nothing if isAiAvailable() is false.
+     */
+    virtual void askAi(const QString &prompt) = 0;
+
 Q_SIGNALS:
     /**
      * Is emitted when the active view shows another folder, or another view became active.
