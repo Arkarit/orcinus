@@ -350,6 +350,10 @@ void WhaleAiMcpServerTest::access()
     QCOMPARE(WhaleAiUiActions::access(QStringLiteral("servicemenu_konsolerun.desktop::runInKonsole")), A::WayOut);
     QCOMPARE(WhaleAiUiActions::access(QStringLiteral("someplugin::doit")), A::WayOut);
     QCOMPARE(WhaleAiUiActions::access(QStringLiteral("help_about_app")), A::Dialog);
+    QCOMPARE(WhaleAiUiActions::access(QStringLiteral("plugin_orcinusgit_push")), A::Plugin);
+    QCOMPARE(WhaleAiUiActions::access(QStringLiteral("plugin_orcinusgit_menu")), A::Plugin);
+    QCOMPARE(WhaleAiUiActions::access(QStringLiteral("show_plugin_orcinusgit_workbench_panel")), A::Allowed);
+    QVERIFY(!WhaleAiUiActions::reason(A::Plugin).isEmpty());
     QCOMPARE(WhaleAiUiActions::access(QStringLiteral("edit_bookmarks")), A::WayOut);
     QVERIFY(WhaleAiUiActions::reason(A::Allowed).isEmpty());
     QVERIFY(!WhaleAiUiActions::reason(A::FileOperation).isEmpty());
@@ -367,6 +371,7 @@ struct FakeWindow {
         {QStringLiteral("go_home"), QStringLiteral("Home"), {}, QStringLiteral("Go"), false, false, true, false},
         {QStringLiteral("deletefile"), QStringLiteral("Delete…"), {}, QStringLiteral("File"), false, false, true, false},
         {QStringLiteral("options_configure"), QStringLiteral("Configure…"), {}, QStringLiteral("Settings"), false, false, true, false},
+        {QStringLiteral("plugin_orcinusgit_push"), QStringLiteral("Push"), {}, QStringLiteral("Git"), false, false, true, false},
     };
     QStringList triggered;
     QList<int> panes;
@@ -475,6 +480,9 @@ void WhaleAiMcpServerTest::triggerAction()
     QVERIFY(result.value(QLatin1String("error")).toString().contains(QLatin1String("own tools")));
     trigger(name(QStringLiteral("options_configure")), &error);
     QVERIFY(error);
+    result = trigger(name(QStringLiteral("plugin_orcinusgit_push")), &error);
+    QVERIFY(error);
+    QVERIFY(result.value(QLatin1String("error")).toString().contains(QLatin1String("plugin")));
     trigger(name(QStringLiteral("rm_rf")), &error);
     QVERIFY(error);
     trigger(name(QStringLiteral("go_back")), &error);

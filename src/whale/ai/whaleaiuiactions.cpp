@@ -83,6 +83,11 @@ WhaleAiUiActions::Access WhaleAiUiActions::access(const QString &name)
     if (name.startsWith(QLatin1String("servicemenu_")) || name.contains(QLatin1String("::"))) {
         return Access::WayOut;
     }
+    // Actions of window plugins (WhaleWindowPlugins): unknown to Orcinus, they may change files or
+    // remote repositories. Their panels' toggles ("show_plugin_..._panel") stay allowed.
+    if (name.startsWith(QLatin1String("plugin_"))) {
+        return Access::Plugin;
+    }
     // Help: dialogs, the handbook and the web browser, the "What's This?" mode.
     if (name.startsWith(QLatin1String("help_"))) {
         return Access::Dialog;
@@ -105,6 +110,8 @@ QString WhaleAiUiActions::reason(Access access)
         return QStringLiteral("It would close or hide this conversation.");
     case Access::SavedData:
         return QStringLiteral("It overwrites saved data that cannot be restored yet; ask the user to do it.");
+    case Access::Plugin:
+        return QStringLiteral("It belongs to a plugin, whose actions are not available to agents; ask the user to do it.");
     }
     return QString();
 }

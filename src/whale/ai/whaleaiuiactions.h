@@ -39,7 +39,8 @@ Q_DECLARE_METATYPE(WhaleAiUiAction)
  * .privatedoc/ai-support-plan.md (AI9a).
  *
  * New actions are allowed until they are listed: when adding an action to the window, check
- * whether it belongs here.
+ * whether it belongs here. The actions of window plugins are all blocked: Orcinus cannot know
+ * what they do (a Git plugin pushes, pulls and commits). Showing a plugin's panel is allowed.
  */
 namespace WhaleAiUiActions
 {
@@ -50,6 +51,8 @@ enum class Access {
     Dialog,
     Window,
     SavedData,
+    /** An action of a window plugin ("plugin_<id>_<action>"): it may push, pull or change files. */
+    Plugin,
 };
 
 Access access(const QString &name);
