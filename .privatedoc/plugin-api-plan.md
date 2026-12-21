@@ -266,3 +266,50 @@ Findings for the interface review after G5:
 - A panel cannot tell whether the window is active, or that files in the view changed; `orcinus-git`
   uses `applicationStateChanged()` and its `KVersionControlPlugin` (`beginRetrieval()`).
 - The dev MCP triggers only a fixed list of actions, so it cannot test the actions of plugins.
+
+## P4: plugins and the AI panel (API 0.4, approved by the user 2026-12-21)
+
+Before: the AI's MCP channel has a fixed tool list (`windowToolNames()`); plugin actions are
+blocked for agents since 4bd372ea9 (`Access::Plugin`).
+
+### A. Plugins offer tools to the AI
+- `Orcinus::AiToolInfo` (value class): id, title, description (English, for the agent), JSON
+  schema properties + required, kind `Read` / `LocalChange` / `Remote`, optional stricter default.
+- `WindowExtension::aiTools()` + `callAiTool(id, arguments, AiToolCall *call)`: asynchronous;
+  the plugin finishes the call later (`call->finish(result)` / `call->fail(message)`), so pushes
+  and the user's confirmation do not block the window.
+- Orcinus names them `<pluginId>__<id>`, so they neither collide nor pose as Orcinus' tools; the
+  description names the plugin; annotations `readOnlyHint` / `destructiveHint` / `openWorldHint`.
+- Three permission levels per tool: "Can use", "Ask", "Do not use".
+  - Do not use: not in `tools/list` at all.
+  - Ask: Orcinus asks in the AI panel itself (plugin, tool, arguments), even if the agent did not:
+    "Allow Once", "Always Allow" (sets the tool to Can use), "Deny". The agent's own permission
+    request for these tools is answered with allow_once (as for Orcinus' tools).
+  - Defaults (user 2026-12-21): Read → Can use; LocalChange and Remote → Ask. A plugin may only
+    propose a stricter default (e.g. Do not use for a force push).
+- Settings on the page "Plugins", per plugin: one row "AI tools" with the three levels for all
+  tools ("Mixed" when they differ), and a collapsible "Details" with each tool: title, kind,
+  level. Mockup before building it.
+- Tool list changes (plugin off, level changed): `notifications/tools/list_changed` if the
+  agent supports it, else from the next conversation.
+
+### B. Plugins talk to the AI
+- `WindowContext::ai()`: `isAvailable()`, `availabilityChanged`, `ask(prompt)`. ask() never sends:
+  it shows the AI panel and puts the text into the input field (appended if the user already
+  typed something); the user completes and sends it (user 2026-12-21).
+- The plugin does not see the answer; the way back is the tools of A.
+
+### C. orcinus-git as the first user (G6)
+- Read: status, diff (length limit), log, branches, lfs_status.
+- LocalChange: stage/unstage, commit, branch_create/switch, lfs_track.
+- Remote: fetch, pull, push, lfs_lock/lfs_unlock.
+- Button "Suggest Message" in the commit window and the panel, through B.
+
+### Steps (one commit each, with tests, both builds green)
+- P4a: API `AiToolInfo`, `AiToolCall`, `aiTools()`/`callAiTool()`, API 0.4, test plugin with a Read
+  and a LocalChange tool.
+- P4b: asynchronous tool calls in `WhaleAiMcpServer`; plugin tools listed and called with prefix.
+- P4c: permission levels, asking in the panel, settings with "Details" (mockup first).
+- P4d: `WindowContext::ai()`.
+- G6: orcinus-git tools + "Suggest Message".
+- Docs: handbook (AI, plugins), docs/orcinus-vs-dolphin.md, CHANGELOG, notes for the interface review.

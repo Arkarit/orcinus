@@ -13,7 +13,7 @@
 # change raises the minor version. From 1.0 on, a plugin loads if the major versions are equal
 # and its minor version is not newer than this one.
 set(ORCINUS_PLUGIN_API_VERSION_MAJOR 0)
-set(ORCINUS_PLUGIN_API_VERSION_MINOR 3)
+set(ORCINUS_PLUGIN_API_VERSION_MINOR 4)
 set(ORCINUS_PLUGIN_API_VERSION "${ORCINUS_PLUGIN_API_VERSION_MAJOR}.${ORCINUS_PLUGIN_API_VERSION_MINOR}")
 set(ORCINUS_PLUGIN_API_VERSION ${ORCINUS_PLUGIN_API_VERSION} PARENT_SCOPE)
 
@@ -21,6 +21,7 @@ add_library(orcinusplugins SHARED)
 add_library(Orcinus::Plugins ALIAS orcinusplugins)
 
 target_sources(orcinusplugins PRIVATE
+    orcinus/aitool.cpp
     orcinus/fileoperations.cpp
     orcinus/itemlist.cpp
     orcinus/panel.cpp
@@ -73,6 +74,7 @@ set_target_properties(orcinusplugins PROPERTIES
 
 ecm_generate_headers(OrcinusPlugins_CamelCase_HEADERS
     HEADER_NAMES
+        AiTool
         FileOperations
         ItemList
         Panel

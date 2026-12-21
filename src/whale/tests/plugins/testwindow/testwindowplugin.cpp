@@ -4,10 +4,11 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
-// A plugin module for the tests (#35, P3): a window plugin with a panel, two actions and a menu,
-// and a version control plugin for folders with ".testwindowvcs" (E1). The extension records
+// A plugin module for the tests (#35, P3): a window plugin with a panel, two actions, a menu and
+// AI tools (P4), and a version control plugin for folders with ".testwindowvcs" (E1). The extension records
 // what its context reports in properties, so the tests need not link the module.
 
+#include "orcinus/aitool.h"
 #include "orcinus/panel.h"
 #include "orcinus/panelinfo.h"
 #include "orcinus/settingspage.h"
@@ -21,7 +22,10 @@
 #include <QAction>
 #include <QCheckBox>
 #include <QCoreApplication>
+#include <QJsonArray>
 #include <QLabel>
+#include <QPointer>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <QVariant>
 
@@ -160,8 +164,59 @@ public:
         return QStringLiteral("Test Plugin");
     }
 
+    // AI tools: "echo" reads (answers at once), "remember" changes (answers later), "upload"
+    // reaches out and is only there after setUploadTool(true); "Bad-Id" is left out by Orcinus.
+    QList<Orcinus::AiToolInfo> aiTools() const override
+    {
+        using Kind = Orcinus::AiToolInfo::Kind;
+        Orcinus::AiToolInfo echo(QStringLiteral("echo"), QStringLiteral("Echo"), QStringLiteral("Returns the text and the folder."), Kind::Read);
+        echo.setProperties({{QStringLiteral("text"), QJsonObject{{QStringLiteral("type"), QStringLiteral("string")}}},
+                            {QStringLiteral("times"), QJsonObject{{QStringLiteral("type"), QStringLiteral("integer")}}}});
+        echo.setRequired({QStringLiteral("text")});
+        Orcinus::AiToolInfo remember(QStringLiteral("remember"),
+                                     QStringLiteral("Remember"),
+                                     QStringLiteral("Keeps the text in the plugin."),
+                                     Kind::LocalChange);
+        remember.setProperties({{QStringLiteral("text"), QJsonObject{{QStringLiteral("type"), QStringLiteral("string")}}}});
+        QList<Orcinus::AiToolInfo> tools{echo, remember, Orcinus::AiToolInfo(QStringLiteral("Bad-Id"), QStringLiteral("Bad"), {}, Kind::Read)};
+        if (m_uploadTool) {
+            Orcinus::AiToolInfo upload(QStringLiteral("upload"), QStringLiteral("Upload"), QStringLiteral("Sends nothing anywhere."), Kind::Remote);
+            upload.setDefaultPermission(Orcinus::AiToolInfo::Permission::Denied);
+            tools.append(upload);
+        }
+        return tools;
+    }
+
+    void callAiTool(Orcinus::AiToolCall *call) override
+    {
+        setProperty("aiCalls", property("aiCalls").toInt() + 1);
+        const QJsonObject arguments = call->arguments();
+        if (call->toolId() == QLatin1String("echo")) {
+            call->finish({{QStringLiteral("text"), arguments.value(QLatin1String("text"))}, {QStringLiteral("folder"), context()->url().toString()}});
+            return;
+        }
+        if (call->toolId() == QLatin1String("remember")) {
+            // Later, as a real plugin would after a process.
+            QTimer::singleShot(0, this, [this, call = QPointer<Orcinus::AiToolCall>(call), text = arguments.value(QLatin1String("text")).toString()] {
+                if (call && !call->isDone()) {
+                    setProperty("remembered", text);
+                    call->finish({{QStringLiteral("kept"), true}}, QStringLiteral("Remembered: %1").arg(text));
+                }
+            });
+            return;
+        }
+        WindowExtension::callAiTool(call);
+    }
+
+    Q_INVOKABLE void setUploadTool(bool on)
+    {
+        m_uploadTool = on;
+        Q_EMIT aiToolsChanged();
+    }
+
 private:
     QList<QAction *> m_actions;
+    bool m_uploadTool = false;
 };
 
 class TestModuleVcsPlugin : public KVersionControlPlugin

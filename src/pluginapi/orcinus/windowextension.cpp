@@ -53,6 +53,16 @@ QString WindowExtension::menuTitle() const
     return QString();
 }
 
+QList<AiToolInfo> WindowExtension::aiTools() const
+{
+    return {};
+}
+
+void WindowExtension::callAiTool(AiToolCall *call)
+{
+    call->fail(QStringLiteral("This tool is not available."));
+}
+
 WindowContext *WindowExtension::context() const
 {
     return d->context;

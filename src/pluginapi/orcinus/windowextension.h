@@ -7,6 +7,7 @@
 #ifndef ORCINUS_WINDOWEXTENSION_H
 #define ORCINUS_WINDOWEXTENSION_H
 
+#include "orcinus/aitool.h"
 #include "orcinus/orcinusplugins_export.h"
 #include "orcinus/panelinfo.h"
 
@@ -27,7 +28,7 @@ class WindowContext;
 class WindowExtensionPrivate;
 
 /**
- * @brief What a plugin adds to one main window: panels and actions.
+ * @brief What a plugin adds to one main window: panels, actions and tools for the AI agent.
  *
  * Created by WindowPlugin::createExtension() for each main window. Orcinus asks for the panels
  * and actions once, right after creating the extension.
@@ -86,6 +87,28 @@ public:
      *         The default implementation returns an empty string.
      */
     virtual QString menuTitle() const;
+
+    /**
+     * @return The tools this extension offers to the AI agent of the window, see AiToolInfo.
+     *         Orcinus asks again after aiToolsChanged(). The window's actions() are never
+     *         available to agents; offer what an agent may do here instead.
+     *         The default implementation returns no tools.
+     */
+    virtual QList<AiToolInfo> aiTools() const;
+
+    /**
+     * Runs the tool @p call->toolId() from aiTools(); see AiToolCall. Orcinus calls it only when
+     * the user allows the tool (and confirmed this call, if they want to be asked), and checks
+     * the arguments against the schema first. The call has to be answered, also on wrong
+     * arguments. Agents run without the user watching each step: check what a call would
+     * reach, e.g. that a path is inside the repository.
+     * The default implementation fails the call.
+     */
+    virtual void callAiTool(AiToolCall *call);
+
+Q_SIGNALS:
+    /** aiTools() changed, e.g. because a tool needs a repository and the window left it. */
+    void aiToolsChanged();
 
 protected:
     WindowContext *context() const;

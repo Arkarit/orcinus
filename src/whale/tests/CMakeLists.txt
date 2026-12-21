@@ -46,6 +46,10 @@ set_target_properties(whale_test_dynamic PROPERTIES
 set(WHALE_TEST_WINDOW_PLUGIN_DIR ${CMAKE_CURRENT_BINARY_DIR}/testwindowplugins)
 add_subdirectory(plugins/testwindow)
 
+ecm_add_test(orcinusaitooltest.cpp
+    TEST_NAME orcinusaitooltest
+    LINK_LIBRARIES orcinusplugins Qt6::Test)
+
 ecm_add_test(whaleviewregistrytest.cpp
     TEST_NAME whaleviewregistrytest
     LINK_LIBRARIES whaleviewhost Qt6::Test)
