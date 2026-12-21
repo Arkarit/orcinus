@@ -1135,29 +1135,64 @@ WhaleAiViewActions WhaleAiPanel::keepingInputFocus(const WhaleAiViewActions &act
             // Saved settings stay untouched in the read-only mode (user, 2026-11-16, until undo
             // exists, AI9e); views and windows may still change there.
             tool.call = [this, call = tool.call, savesSettings](const QJsonObject &arguments, bool *error, QString *notice) -> QJsonObject {
-                const WhaleAcpConfigOption *mode = m_session ? m_session->configOption(QStringLiteral("mode")) : nullptr;
-                if (mode && !mode->currentValue.isEmpty() && mode->currentValue == WhaleAiAgents::restrictiveMode(*mode)) {
-                    // The names the user sees in the Mode list, so the agent does not guess them.
-                    QStringList others;
-                    for (const WhaleAcpConfigOption::Choice &choice : mode->choices) {
-                        if (choice.value != mode->currentValue) {
-                            others.append(QStringLiteral("\"%1\"").arg(choice.name.isEmpty() ? choice.value : choice.name));
-                        }
-                    }
+                const QString refusal = readOnlyRefusal(savesSettings ? QStringLiteral("Settings and profiles cannot be saved")
+                                                                      : QStringLiteral("Canvas tools cannot be written, opened or used"));
+                if (!refusal.isEmpty()) {
                     *error = true;
-                    return {{QStringLiteral("error"),
-                             QStringLiteral("%3 in the read-only mode \"%1\". Tell the user to choose another "
-                                            "mode in the Mode list of the AI panel (%2), then try again.")
-                                 .arg(modeName(mode->currentValue),
-                                      others.join(QStringLiteral(", ")),
-                                      savesSettings ? QStringLiteral("Settings and profiles cannot be saved")
-                                                    : QStringLiteral("Canvas tools cannot be written, opened or used"))}};
+                    return {{QStringLiteral("error"), refusal}};
                 }
                 return call(arguments, error, notice);
             };
         }
     }
+    if (actions.pluginTools) {
+        // Tools of plugins that change something are refused in the read-only mode, before the
+        // user is asked (#35, P4).
+        result.pluginTools = [this, tools = actions.pluginTools] {
+            QList<WhaleAiPluginTool> list = tools();
+            for (WhaleAiPluginTool &tool : list) {
+                if (tool.info.kind() == Orcinus::AiToolInfo::Kind::Read || tool.permission == Orcinus::AiToolInfo::Permission::Denied) {
+                    continue;
+                }
+                const QString refusal = readOnlyRefusal(QStringLiteral("Tools of plugins that change something cannot be used"));
+                if (!refusal.isEmpty()) {
+                    tool.permission = Orcinus::AiToolInfo::Permission::Allowed;
+                    tool.start = [refusal](Orcinus::AiToolCall *call) {
+                        call->fail(refusal);
+                        return true;
+                    };
+                }
+            }
+            return list;
+        };
+    }
     return result;
+}
+
+QString WhaleAiPanel::readOnlyRefusal(const QString &what) const
+{
+    const WhaleAcpConfigOption *mode = m_session ? m_session->configOption(QStringLiteral("mode")) : nullptr;
+    if (!mode || mode->currentValue.isEmpty() || mode->currentValue != WhaleAiAgents::restrictiveMode(*mode)) {
+        return QString();
+    }
+    // The names the user sees in the Mode list, so the agent does not guess them.
+    QStringList others;
+    for (const WhaleAcpConfigOption::Choice &choice : mode->choices) {
+        if (choice.value != mode->currentValue) {
+            others.append(QStringLiteral("\"%1\"").arg(choice.name.isEmpty() ? choice.value : choice.name));
+        }
+    }
+    return QStringLiteral(
+               "%3 in the read-only mode \"%1\". Tell the user to choose another "
+               "mode in the Mode list of the AI panel (%2), then try again.")
+        .arg(modeName(mode->currentValue), others.join(QStringLiteral(", ")), what);
+}
+
+void WhaleAiPanel::notifyToolsChanged()
+{
+    if (m_mcp) {
+        m_mcp->notifyToolsChanged();
+    }
 }
 
 void WhaleAiPanel::refreshContext()
@@ -1349,6 +1384,12 @@ bool WhaleAiPanel::startSession()
         });
         connect(mcp, &WhaleAiMcpServer::windowToolUsed, this, [this](const QString &notice) {
             addActionNotice(notice);
+        });
+        connect(mcp, &WhaleAiMcpServer::pluginToolUsed, this, [this](const QString &pluginName, const QString &title, bool error, const QString &notice) {
+            Q_UNUSED(title)
+            if (!error && !notice.isEmpty()) {
+                addActionNotice(i18nc("@info %1 is the name of a plugin, %2 what it did", "%1: %2", pluginName, notice));
+            }
         });
         connect(mcp, &WhaleAiMcpServer::actionTriggered, this, [this](const WhaleAiUiAction &action) {
             const QString command = action.menu.isEmpty() ? action.text : action.menu + QStringLiteral(" ▸ ") + action.text;
@@ -1720,6 +1761,7 @@ void WhaleAiPanel::endSession(bool freeLocalModelNow)
     if (m_mcp) {
         // It goes with the session; nothing it does after the end belongs here.
         m_mcp->disconnect(this);
+        m_mcp->cancelPendingCalls();
         m_mcp->setViewActions({});
     }
     m_mcp = nullptr;

@@ -53,6 +53,8 @@ target_link_libraries(whaleai PUBLIC
     KF6::ConfigCore
     KF6::CoreAddons
     KF6::I18n
+    # The AI tools of window plugins (#35, P4).
+    orcinusplugins
 )
 
 ########### settings page (AI2) and panel (AI3), part of the application ###############

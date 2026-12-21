@@ -16,9 +16,11 @@ class DolphinMainWindow;
 class QAction;
 class QMenu;
 class WhaleWindowContextImpl;
+struct WhaleAiPluginTool;
 
 namespace Orcinus
 {
+class AiToolInfo;
 class Panel;
 class SettingsPage;
 class WindowContext;
@@ -71,6 +73,22 @@ public:
     QList<DolphinDockWidget *> panelsOfPlugin(const QString &pluginId) const;
 
     /**
+     * @return The AI tools of the extensions (#35, P4) with the user's permissions, for the AI
+     *         panel's MCP server. Tools with an invalid or a repeated id are left out.
+     */
+    QList<WhaleAiPluginTool> aiTools() const;
+
+    /**
+     * @return The name of the tool @p toolId of the plugin @p pluginId for the agent:
+     *         "<pluginId>__<toolId>", with characters MCP does not allow in the plugin ID
+     *         replaced by "_".
+     */
+    static QString aiToolName(const QString &pluginId, const QString &toolId);
+
+    /** @return Whether @p id is a valid id of an AI tool (see Orcinus::AiToolInfo). */
+    static bool isValidAiToolId(const QString &id);
+
+    /**
      * Adds the menus of the extensions to the menu bar, before "Settings".
      */
     void plugMenus();
@@ -89,6 +107,10 @@ public:
      * @return The context given to the extensions, for tests; nullptr without window plugins.
      */
     Orcinus::WindowContext *context() const;
+
+Q_SIGNALS:
+    /** The AI tools of an extension changed. */
+    void aiToolsChanged();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;

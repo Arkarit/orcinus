@@ -19,10 +19,12 @@
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QRandomGenerator>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 
 #include <algorithm>
+#include <cmath>
 #include <optional>
 
 namespace
@@ -296,6 +298,46 @@ QJsonObject toolResult(const QJsonObject &structured, bool error = false)
             {QStringLiteral("structuredContent"), structured},
             {QStringLiteral("isError"), error}};
 }
+
+/** The part of a pending call's key that names the request. */
+QString requestKey(const QJsonValue &id)
+{
+    return id.isString() ? QStringLiteral("s") + id.toString() : QStringLiteral("n") + QString::number(id.toDouble(), 'g', 17);
+}
+
+/** A plugin tool (#35, P4) as tools/list shows it. */
+QJsonObject pluginToolEntry(const WhaleAiPluginTool &tool)
+{
+    using Kind = Orcinus::AiToolInfo::Kind;
+    const Kind kind = tool.info.kind();
+    const QJsonObject properties = tool.info.properties();
+    QJsonObject schema{{QStringLiteral("type"), QStringLiteral("object")}, {QStringLiteral("properties"), properties}};
+    QStringList order = tool.info.required();
+    for (auto it = properties.begin(); it != properties.end(); ++it) {
+        if (!order.contains(it.key())) {
+            order.append(it.key());
+        }
+    }
+    if (!tool.info.required().isEmpty()) {
+        schema.insert(QStringLiteral("required"), QJsonArray::fromStringList(tool.info.required()));
+    }
+    if (order.size() > 1) {
+        schema.insert(WhaleAiMcpServer::propertyOrderKey(), QJsonArray::fromStringList(order));
+    }
+    QString description = QStringLiteral("From the Orcinus plugin \"%1\". %2").arg(tool.pluginName, tool.info.description());
+    if (tool.permission == Orcinus::AiToolInfo::Permission::Ask) {
+        description += QStringLiteral(" The user confirms each call in Orcinus; if they decline, do not call it again unless they ask for it.");
+    }
+    return {{QStringLiteral("name"), tool.name},
+            {QStringLiteral("title"), tool.info.title()},
+            {QStringLiteral("description"), description},
+            {QStringLiteral("inputSchema"), schema},
+            {QStringLiteral("annotations"),
+             QJsonObject{{QStringLiteral("readOnlyHint"), kind == Kind::Read},
+                         {QStringLiteral("destructiveHint"), kind != Kind::Read},
+                         {QStringLiteral("idempotentHint"), false},
+                         {QStringLiteral("openWorldHint"), kind == Kind::Remote}}}};
+}
 }
 
 WhaleAiMcpServer::WhaleAiMcpServer(QObject *parent)
@@ -305,6 +347,7 @@ WhaleAiMcpServer::WhaleAiMcpServer(QObject *parent)
 
 WhaleAiMcpServer::~WhaleAiMcpServer()
 {
+    cancelPendingCalls();
     if (m_server) {
         m_server->close();
     }
@@ -424,7 +467,7 @@ QList<WhaleAiWindowTool> WhaleAiMcpServer::windowTools() const
 QString WhaleAiMcpServer::ownTool(const WhaleAcpToolCall &toolCall)
 {
     auto known = [](const QString &tool) {
-        return toolNames().contains(tool) || windowToolNames().contains(tool) ? tool : QString();
+        return toolNames().contains(tool) || windowToolNames().contains(tool) || isPluginToolName(tool) ? tool : QString();
     };
     // Claude Agent: the MCP server and the tool in its own _meta.
     const QJsonObject claude = toolCall.meta.value(QLatin1String("claudeCode")).toObject();
@@ -537,6 +580,14 @@ void WhaleAiMcpServer::newConnection()
         });
         connect(socket, &QLocalSocket::disconnected, this, [this, socket] {
             m_authorized.remove(socket);
+            // The agent is gone: its calls need no answer.
+            const QString prefix = QString::number(quintptr(socket), 16) + QLatin1Char(':');
+            const QStringList keys = m_pending.keys();
+            for (const QString &key : keys) {
+                if (key.startsWith(prefix)) {
+                    cancelCall(key);
+                }
+            }
             socket->deleteLater();
         });
     }
@@ -566,7 +617,14 @@ void WhaleAiMcpServer::readConnection(QLocalSocket *socket)
         if (parseError.error != QJsonParseError::NoError || !document.isObject()) {
             answer = errorResponse(QJsonValue::Null, -32700, QStringLiteral("Parse error"));
         } else {
-            answer = handle(document.object());
+            m_connectionKey = QString::number(quintptr(socket), 16);
+            QPointer<QLocalSocket> guard(socket);
+            answer = handle(document.object(), [guard](const QJsonObject &response) {
+                if (guard && guard->state() == QLocalSocket::ConnectedState) {
+                    guard->write(serialize(response) + '\n');
+                }
+            });
+            m_connectionKey.clear();
         }
         if (!answer.isEmpty()) {
             socket->write(serialize(answer) + '\n');
@@ -578,7 +636,7 @@ void WhaleAiMcpServer::readConnection(QLocalSocket *socket)
     }
 }
 
-QJsonObject WhaleAiMcpServer::handle(const QJsonObject &message)
+QJsonObject WhaleAiMcpServer::handle(const QJsonObject &message, const std::function<void(const QJsonObject &response)> &later)
 {
     const QString method = message.value(QLatin1String("method")).toString();
     const bool isRequest = message.contains(QLatin1String("id"));
@@ -589,17 +647,20 @@ QJsonObject WhaleAiMcpServer::handle(const QJsonObject &message)
             ? errorResponse(id, -32600, QStringLiteral("Invalid request"))
             : QJsonObject();
     }
+    const QJsonObject params = message.value(QLatin1String("params")).toObject();
     if (!isRequest) {
-        // notifications/initialized, notifications/cancelled: nothing to do.
+        // A plugin tool's call the agent gave up; notifications/initialized: nothing to do.
+        if (method == QLatin1String("notifications/cancelled")) {
+            cancelCall(m_connectionKey + QLatin1Char(':') + requestKey(params.value(QLatin1String("requestId"))));
+        }
         return QJsonObject();
     }
-    const QJsonObject params = message.value(QLatin1String("params")).toObject();
     if (method == QLatin1String("initialize")) {
         const QString asked = params.value(QLatin1String("protocolVersion")).toString();
         return response(
             id,
             {{QStringLiteral("protocolVersion"), protocolVersions().contains(asked) ? asked : protocolVersions().constFirst()},
-             {QStringLiteral("capabilities"), QJsonObject{{QStringLiteral("tools"), QJsonObject()}}},
+             {QStringLiteral("capabilities"), QJsonObject{{QStringLiteral("tools"), QJsonObject{{QStringLiteral("listChanged"), true}}}}},
              {QStringLiteral("serverInfo"),
               QJsonObject{{QStringLiteral("name"), QStringLiteral("orcinus")}, {QStringLiteral("version"), QCoreApplication::applicationVersion()}}},
              {QStringLiteral("instructions"),
@@ -627,10 +688,28 @@ QJsonObject WhaleAiMcpServer::handle(const QJsonObject &message)
                             windowTool.required,
                             windowTool.propertyOrder));
         }
+        for (const WhaleAiPluginTool &pluginTool : pluginTools()) {
+            all.append(pluginToolEntry(pluginTool));
+        }
         return response(id, {{QStringLiteral("tools"), all}});
     }
     if (method == QLatin1String("tools/call")) {
         const QString name = params.value(QLatin1String("name")).toString();
+        if (isPluginToolName(name)) {
+            const QList<WhaleAiPluginTool> plugins = pluginTools();
+            const auto it = std::find_if(plugins.cbegin(), plugins.cend(), [&name](const WhaleAiPluginTool &tool) {
+                return tool.name == name;
+            });
+            if (it == plugins.cend()) {
+                return errorResponse(id, -32602, QStringLiteral("Unknown tool: %1").arg(name));
+            }
+            if (!later) {
+                Q_EMIT toolCalled(name, true);
+                return response(id, toolResult(toolError(QStringLiteral("This tool cannot be called here.")), true));
+            }
+            callPluginTool(*it, id, params.value(QLatin1String("arguments")).toObject(), later);
+            return QJsonObject();
+        }
         bool known = false;
         const QJsonObject result = callTool(name, params.value(QLatin1String("arguments")).toObject(), &known);
         if (!known) {
@@ -640,6 +719,175 @@ QJsonObject WhaleAiMcpServer::handle(const QJsonObject &message)
         return response(id, result);
     }
     return errorResponse(id, -32601, QStringLiteral("Method not found: %1").arg(method));
+}
+
+QList<WhaleAiPluginTool> WhaleAiMcpServer::pluginTools() const
+{
+    if (!m_viewActions.pluginTools) {
+        return {};
+    }
+    QList<WhaleAiPluginTool> tools = m_viewActions.pluginTools();
+    tools.removeIf([](const WhaleAiPluginTool &tool) {
+        return tool.permission == Orcinus::AiToolInfo::Permission::Denied || !isPluginToolName(tool.name);
+    });
+    return tools;
+}
+
+bool WhaleAiMcpServer::isPluginToolName(const QString &name)
+{
+    // Orcinus' own tools never have "__"; MCP allows 64 characters, of which Claude's prefix
+    // "mcp__orcinus__" takes 14.
+    static const QRegularExpression pattern(QStringLiteral("^[a-z0-9][a-z0-9_]*__[a-z0-9][a-z0-9_]*$"));
+    return name.size() <= 50 && pattern.match(name).hasMatch();
+}
+
+QString WhaleAiMcpServer::checkArguments(const Orcinus::AiToolInfo &info, const QJsonObject &arguments)
+{
+    const QJsonObject properties = info.properties();
+    for (const QString &name : info.required()) {
+        if (!arguments.contains(name) || arguments.value(name).isNull()) {
+            return QStringLiteral("\"%1\" is required.").arg(name);
+        }
+    }
+    for (auto it = arguments.begin(); it != arguments.end(); ++it) {
+        if (!properties.contains(it.key())) {
+            return QStringLiteral("There is no argument \"%1\".").arg(it.key());
+        }
+        const QString type = properties.value(it.key()).toObject().value(QLatin1String("type")).toString();
+        const QJsonValue value = it.value();
+        bool right = true;
+        if (type == QLatin1String("string")) {
+            right = value.isString();
+        } else if (type == QLatin1String("number")) {
+            right = value.isDouble();
+        } else if (type == QLatin1String("integer")) {
+            right = value.isDouble() && value.toDouble() == std::floor(value.toDouble());
+        } else if (type == QLatin1String("boolean")) {
+            right = value.isBool();
+        } else if (type == QLatin1String("array")) {
+            right = value.isArray();
+        } else if (type == QLatin1String("object")) {
+            right = value.isObject();
+        }
+        if (!right) {
+            return QStringLiteral("\"%1\" must be of the type %2.").arg(it.key(), type);
+        }
+    }
+    return QString();
+}
+
+void WhaleAiMcpServer::callPluginTool(const WhaleAiPluginTool &tool,
+                                      const QJsonValue &id,
+                                      const QJsonObject &arguments,
+                                      const std::function<void(const QJsonObject &response)> &later)
+{
+    auto refuse = [this, &tool, &id, &later](const QString &message) {
+        Q_EMIT toolCalled(tool.name, true);
+        later(response(id, toolResult(toolError(message), true)));
+    };
+    const QString problem = checkArguments(tool.info, arguments);
+    if (!problem.isEmpty()) {
+        refuse(problem);
+        return;
+    }
+    const bool ask = tool.permission == Orcinus::AiToolInfo::Permission::Ask;
+    if (ask && !m_viewActions.confirm) {
+        refuse(QStringLiteral("This tool needs the user's confirmation, which is not possible now."));
+        return;
+    }
+    const QString key = m_connectionKey + QLatin1Char(':') + requestKey(id) + QLatin1Char(':') + QString::number(++m_callSerial);
+    PendingCall pending;
+    pending.answer = later;
+    pending.id = id;
+    pending.requestKey = m_connectionKey + QLatin1Char(':') + requestKey(id);
+
+    QPointer<WhaleAiMcpServer> guard(this);
+    auto run = [guard, key, tool, arguments] {
+        if (!guard || !guard->m_pending.contains(key)) {
+            return;
+        }
+        auto *call = new Orcinus::AiToolCall(tool.info.id(), arguments, guard);
+        guard->m_pending[key].call = call;
+        connect(call, &Orcinus::AiToolCall::done, guard, [guard, key, tool, call](const QJsonObject &result, bool error, const QString &notice) {
+            call->deleteLater();
+            const PendingCall done = guard->m_pending.take(key);
+            Q_EMIT guard->toolCalled(tool.name, error);
+            Q_EMIT guard->pluginToolUsed(tool.pluginName, tool.info.title(), error, notice);
+            if (done.answer) {
+                done.answer(response(done.id, toolResult(result, error)));
+            }
+        });
+        if (!tool.start || !tool.start(call)) {
+            call->fail(QStringLiteral("The plugin is not available any more."));
+        }
+    };
+    if (!ask) {
+        m_pending.insert(key, pending);
+        run();
+        return;
+    }
+    pending.waiting = std::make_shared<bool>(true);
+    const std::shared_ptr<bool> waiting = pending.waiting;
+    m_pending.insert(key, pending);
+    m_viewActions.confirm(tool, arguments, [guard, key, waiting, run, name = tool.name](bool allowed) {
+        if (!guard || !*waiting || !guard->m_pending.contains(key)) {
+            return;
+        }
+        *waiting = false;
+        if (allowed) {
+            run();
+            return;
+        }
+        const PendingCall declined = guard->m_pending.take(key);
+        Q_EMIT guard->toolCalled(name, true);
+        declined.answer(
+            response(declined.id,
+                     toolResult(toolError(QStringLiteral("The user declined this call. Do not call it again unless the user asks for it.")), true)));
+    });
+}
+
+void WhaleAiMcpServer::cancelCall(const QString &key)
+{
+    // By request (notifications/cancelled) or exactly.
+    const QStringList keys = m_pending.keys();
+    for (const QString &candidate : keys) {
+        if (candidate != key && m_pending.value(candidate).requestKey != key) {
+            continue;
+        }
+        const PendingCall pending = m_pending.take(candidate);
+        if (pending.waiting) {
+            *pending.waiting = false;
+        }
+        if (pending.call) {
+            pending.call->disconnect(this);
+            pending.call->cancel();
+            pending.call->deleteLater();
+        }
+    }
+}
+
+void WhaleAiMcpServer::cancelPendingCalls()
+{
+    const QStringList keys = m_pending.keys();
+    for (const QString &key : keys) {
+        cancelCall(key);
+    }
+}
+
+int WhaleAiMcpServer::pendingCalls() const
+{
+    return m_pending.size();
+}
+
+void WhaleAiMcpServer::notifyToolsChanged()
+{
+    const QByteArray line =
+        serialize({{QStringLiteral("jsonrpc"), QStringLiteral("2.0")}, {QStringLiteral("method"), QStringLiteral("notifications/tools/list_changed")}}) + '\n';
+    for (auto it = m_authorized.cbegin(); it != m_authorized.cend(); ++it) {
+        if (it.value() && it.key()->state() == QLocalSocket::ConnectedState) {
+            it.key()->write(line);
+        }
+    }
 }
 
 QJsonObject WhaleAiMcpServer::callTool(const QString &name, const QJsonObject &arguments, bool *known)

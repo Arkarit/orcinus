@@ -11,9 +11,13 @@
 #include "whaleaicontext.h"
 #include "whaleaiuiactions.h"
 
+#include "orcinus/aitool.h"
+#include <QHash>
+
 #include <QHash>
 #include <QJsonObject>
 #include <QObject>
+#include <QPointer>
 
 #include <functional>
 #include <memory>
@@ -39,6 +43,25 @@ struct WhaleAiWindowTool {
     QStringList propertyOrder = {};
 };
 
+/**
+ * A tool of a window plugin (#35, P4), see Orcinus::AiToolInfo. The window collects them from its
+ * plugins' extensions; the server offers those the user allows.
+ */
+struct WhaleAiPluginTool {
+    /** The name for the agent: "<pluginId>__<id>". */
+    QString name;
+    /** The plugin's name, for the agent and the user. */
+    QString pluginName;
+    Orcinus::AiToolInfo info{QString(), QString(), QString(), Orcinus::AiToolInfo::Kind::Read};
+    /** The user's choice for this tool; Denied ones are not offered. */
+    Orcinus::AiToolInfo::Permission permission = Orcinus::AiToolInfo::Permission::Ask;
+    /**
+     * Hands a call to the extension, which answers it (see Orcinus::AiToolCall); the server owns
+     * the call. False if the extension is gone; then the call is not answered.
+     */
+    std::function<bool(Orcinus::AiToolCall *call)> start;
+};
+
 /** What the back channel may do in the window (AI6c); set by the window, like the context. */
 struct WhaleAiViewActions {
     /** Opens @p folder (absolute, an existing local folder) in the active view. */
@@ -57,6 +80,13 @@ struct WhaleAiViewActions {
     QList<WhaleAiWindowTool> windowTools;
     /** The active view after a command: folder, mode, sorting (optional). */
     std::function<QJsonObject()> viewState;
+    /** The tools of window plugins (#35, P4), asked for each tools/list and tools/call. */
+    std::function<QList<WhaleAiPluginTool>()> pluginTools;
+    /**
+     * Asks the user whether @p tool may run with @p arguments (permission Ask) and calls
+     * @p answer with the decision, now or later. Without it, such tools are refused.
+     */
+    std::function<void(const WhaleAiPluginTool &tool, const QJsonObject &arguments, const std::function<void(bool allowed)> &answer)> confirm;
 };
 
 class QLocalServer;
@@ -110,8 +140,30 @@ public:
      */
     static QString ownTool(const WhaleAcpToolCall &toolCall);
 
-    /** Answers one JSON-RPC message; for the tests. @return The response, empty for a notification. */
-    QJsonObject handle(const QJsonObject &message);
+    /**
+     * Answers one JSON-RPC message; for the tests. @return The response, empty for a notification
+     * and for a call that answers later: that answer goes to @p later (a call without @p later
+     * is refused if it cannot answer at once).
+     */
+    QJsonObject handle(const QJsonObject &message, const std::function<void(const QJsonObject &response)> &later = {});
+
+    /** Tells the connected agents that the tool list changed (notifications/tools/list_changed). */
+    void notifyToolsChanged();
+
+    /** Gives up all calls that wait for a plugin or for the user. */
+    void cancelPendingCalls();
+
+    /** @return The number of calls that wait for a plugin or for the user; for the tests. */
+    int pendingCalls() const;
+
+    /**
+     * Checks @p arguments against the schema of @p info: required ones there, known types right.
+     * @return An error message for the agent, or an empty string.
+     */
+    static QString checkArguments(const Orcinus::AiToolInfo &info, const QJsonObject &arguments);
+
+    /** @return Whether @p name has the form of a plugin tool ("<plugin>__<tool>"). */
+    static bool isPluginToolName(const QString &name);
 
     /**
      * The key of a schema object that lists the order of its "properties". QJsonObject sorts keys,
@@ -141,6 +193,8 @@ Q_SIGNALS:
     void actionTriggered(const WhaleAiUiAction &action);
     /** A window tool changed what the user sees; @p notice says what, for the transcript. */
     void windowToolUsed(const QString &notice);
+    /** A plugin tool (#35, P4) answered; @p notice is the plugin's line for the transcript, if any. */
+    void pluginToolUsed(const QString &pluginName, const QString &title, bool error, const QString &notice);
 
 private:
     void newConnection();
@@ -156,6 +210,29 @@ private:
     QList<WhaleAiUiAction> allowedActions() const;
     /** The window tools set and allowed. */
     QList<WhaleAiWindowTool> windowTools() const;
+    /** The plugin tools the user allows or wants to be asked about. */
+    QList<WhaleAiPluginTool> pluginTools() const;
+    /** Calls a plugin tool; the answer goes to @p later. */
+    void callPluginTool(const WhaleAiPluginTool &tool,
+                        const QJsonValue &id,
+                        const QJsonObject &arguments,
+                        const std::function<void(const QJsonObject &response)> &later);
+    void cancelCall(const QString &key);
+
+    struct PendingCall {
+        QPointer<Orcinus::AiToolCall> call;
+        /** Gives up the wait for the user's answer. */
+        std::shared_ptr<bool> waiting;
+        std::function<void(const QJsonObject &response)> answer;
+        QJsonValue id;
+        /** "<socket>:<request>", for notifications/cancelled. */
+        QString requestKey;
+    };
+    /** By "<socket>:<id>"; the socket part is empty for calls from the tests. */
+    QHash<QString, PendingCall> m_pending;
+    quint64 m_callSerial = 0;
+    /** The connection whose message handle() answers; empty for the tests. */
+    QString m_connectionKey;
 
     std::unique_ptr<QTemporaryDir> m_dir;
     QLocalServer *m_server = nullptr;

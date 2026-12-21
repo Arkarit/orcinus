@@ -130,6 +130,8 @@ public:
     void setContextProvider(const std::function<WhaleAiContext()> &provider);
     /** Asks the provider again (the window's folder, selection or split changed). */
     void refreshContext();
+    /** The tools of the window plugins changed (#35, P4): tells the agent. */
+    void notifyToolsChanged();
     /** What the agent may do in the window through the back channel (AI6c). */
     void setViewActions(const WhaleAiViewActions &actions);
     /** What the window lets the back channel do; for the tests. */
@@ -164,6 +166,8 @@ protected:
 private:
     /** @return @p actions, giving the focus back to the input if it had it (the user is typing). */
     WhaleAiViewActions keepingInputFocus(const WhaleAiViewActions &actions);
+    /** @return Why @p what ("... cannot be ...") is refused in the read-only mode, or empty if not in it. */
+    QString readOnlyRefusal(const QString &what) const;
     /** A line in the transcript about what the agent did in the window (hidden with the Actions filter). */
     void addActionNotice(const QString &text, const QString &toolTip = QString());
     /** See WhaleAiViewActions::activePane. */

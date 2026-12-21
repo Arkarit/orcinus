@@ -2956,7 +2956,14 @@ void DolphinMainWindow::setupDockWidgets()
         [this] {
             return WhaleAiWindowTools::activeViewState(this);
         },
+        // The tools of the window plugins (#35, P4).
+        [this] {
+            return m_whaleWindowPlugins ? m_whaleWindowPlugins->aiTools() : QList<WhaleAiPluginTool>();
+        },
     });
+    if (m_whaleWindowPlugins) {
+        connect(m_whaleWindowPlugins, &WhaleWindowPlugins::aiToolsChanged, aiPanel, &WhaleAiPanel::notifyToolsChanged);
+    }
     // While the panel is hidden it asks when it is shown again.
     auto refreshAiContext = [aiPanel] {
         if (aiPanel->isVisible()) {
@@ -3137,6 +3144,9 @@ void DolphinMainWindow::setupDockWidgets()
     // Whale (#35): panels and actions of the window plugins.
     m_whaleWindowPlugins = new WhaleWindowPlugins(this);
     m_whaleWindowPlugins->createExtensions(lock);
+    if (auto *aiPanel = findChild<WhaleAiPanel *>()) {
+        connect(m_whaleWindowPlugins, &WhaleWindowPlugins::aiToolsChanged, aiPanel, &WhaleAiPanel::notifyToolsChanged);
+    }
 
     KActionMenu *panelsMenu = new KActionMenu(i18nc("@action:inmenu View", "Show Panels"), this);
     actionCollection()->addAction(QStringLiteral("panels"), panelsMenu);

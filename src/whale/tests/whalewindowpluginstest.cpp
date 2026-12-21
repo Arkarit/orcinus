@@ -15,6 +15,7 @@
 #include "dolphintabpage.h"
 #include "dolphintabwidget.h"
 #include "dolphinviewcontainer.h"
+#include "orcinus/aitool.h"
 #include "orcinus/windowcontext.h"
 #include "orcinus/windowextension.h"
 #include "settings/dolphinsettingsdialog.h"
@@ -24,6 +25,7 @@
 #include "views/dolphinview.h"
 #include "views/versioncontrol/kversioncontrolplugin.h"
 #include "views/versioncontrol/versioncontrolobserver.h"
+#include "whaleaimcpserver.h"
 #include "whalepluginmetadata.h"
 #include "whalepluginregistry.h"
 #include "whalepluginssettingspage.h"
@@ -102,6 +104,8 @@ private Q_SLOTS:
     void testPluginSettings();
     void testPanelSettings();
     void testClosingTheWindowWithOpenSettings();
+    void testAiToolsOfThePlugin();
+    void testAiToolNames();
 
 private:
     bool showMainWindow();
@@ -581,6 +585,74 @@ void WhaleWindowPluginsTest::testPanelSettings()
     Q_EMIT(*link)->linkActivated(QString());
     QTRY_VERIFY(settings->findChild<QCheckBox *>(QStringLiteral("orcinusTestPluginSettings_box")));
     QTRY_VERIFY(settings->findChild<QCheckBox *>(QStringLiteral("orcinusTestPluginSettings_box"))->isVisible());
+}
+
+void WhaleWindowPluginsTest::testAiToolsOfThePlugin()
+{
+    QVERIFY(showMainWindow());
+    using Permission = Orcinus::AiToolInfo::Permission;
+    auto toolsByName = [this] {
+        QHash<QString, WhaleAiPluginTool> result;
+        const QList<WhaleAiPluginTool> tools = plugins()->aiTools();
+        for (const WhaleAiPluginTool &tool : tools) {
+            if (tool.name.startsWith(testId + QStringLiteral("__"))) {
+                result.insert(tool.name, tool);
+            }
+        }
+        return result;
+    };
+    QHash<QString, WhaleAiPluginTool> tools = toolsByName();
+    // "Bad-Id" is left out, "upload" is not there yet.
+    QCOMPARE(tools.size(), 2);
+    const WhaleAiPluginTool echo = tools.value(QStringLiteral("orcinus_testwindow__echo"));
+    const WhaleAiPluginTool remember = tools.value(QStringLiteral("orcinus_testwindow__remember"));
+    QCOMPARE(echo.pluginName, QStringLiteral("Test Window Plugin (orcinus_testwindow)"));
+    QCOMPARE(echo.permission, Permission::Allowed);
+    QCOMPARE(remember.permission, Permission::Ask);
+
+    // The extension changes its tools.
+    QSignalSpy changed(plugins(), &WhaleWindowPlugins::aiToolsChanged);
+    QVERIFY(QMetaObject::invokeMethod(extension(), "setUploadTool", Q_ARG(bool, true)));
+    QCOMPARE(changed.size(), 1);
+    tools = toolsByName();
+    QCOMPARE(tools.size(), 3);
+    QCOMPARE(tools.value(QStringLiteral("orcinus_testwindow__upload")).permission, Permission::Denied);
+
+    // A call reaches the extension, which sees the window.
+    Orcinus::AiToolCall call(QStringLiteral("echo"), {{QStringLiteral("text"), QStringLiteral("hi")}});
+    QSignalSpy done(&call, &Orcinus::AiToolCall::done);
+    QVERIFY(echo.start(&call));
+    QCOMPARE(done.size(), 1);
+    const QJsonObject result = done.first().at(0).toJsonObject();
+    QCOMPARE(result.value(QLatin1String("text")).toString(), QStringLiteral("hi"));
+    QCOMPARE(result.value(QLatin1String("folder")).toString(), m_dir->url().toString());
+
+    // One that answers later.
+    Orcinus::AiToolCall later(QStringLiteral("remember"), {{QStringLiteral("text"), QStringLiteral("note")}});
+    QSignalSpy laterDone(&later, &Orcinus::AiToolCall::done);
+    QVERIFY(remember.start(&later));
+    QCOMPARE(laterDone.size(), 0);
+    QTRY_COMPARE(laterDone.size(), 1);
+    QCOMPARE(laterDone.first().at(2).toString(), QStringLiteral("Remembered: note"));
+    QCOMPARE(extension()->property("remembered").toString(), QStringLiteral("note"));
+
+    // After the window is gone, the tool says so instead of crashing.
+    m_mainWindow.reset();
+    Orcinus::AiToolCall orphan(QStringLiteral("echo"), {{QStringLiteral("text"), QStringLiteral("hi")}});
+    QVERIFY(!echo.start(&orphan));
+}
+
+void WhaleWindowPluginsTest::testAiToolNames()
+{
+    QCOMPARE(WhaleWindowPlugins::aiToolName(QStringLiteral("orcinus_git"), QStringLiteral("status")), QStringLiteral("orcinus_git__status"));
+    QCOMPARE(WhaleWindowPlugins::aiToolName(QStringLiteral("My-Plugin.x"), QStringLiteral("go")), QStringLiteral("my_plugin_x__go"));
+    QVERIFY(WhaleWindowPlugins::isValidAiToolId(QStringLiteral("status")));
+    QVERIFY(WhaleWindowPlugins::isValidAiToolId(QStringLiteral("lfs_track2")));
+    QVERIFY(!WhaleWindowPlugins::isValidAiToolId(QStringLiteral("Bad-Id")));
+    QVERIFY(!WhaleWindowPlugins::isValidAiToolId(QStringLiteral("_hidden")));
+    QVERIFY(!WhaleWindowPlugins::isValidAiToolId(QStringLiteral("a__b")));
+    QVERIFY(!WhaleWindowPlugins::isValidAiToolId(QString(41, QLatin1Char('a'))));
+    QVERIFY(!WhaleWindowPlugins::isValidAiToolId(QString()));
 }
 
 void WhaleWindowPluginsTest::testClosingTheWindowWithOpenSettings()

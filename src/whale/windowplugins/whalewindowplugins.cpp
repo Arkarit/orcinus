@@ -8,9 +8,11 @@
 
 #include "dolphindockwidget.h"
 #include "dolphinmainwindow.h"
+#include "orcinus/aitool.h"
 #include "orcinus/panel.h"
 #include "orcinus/windowextension.h"
 #include "orcinus/windowplugin.h"
+#include "whaleaimcpserver.h"
 #include "whalepluginregistry.h"
 #include "whaleviewdebug.h"
 #include "whalewindowcontextimpl.h"
@@ -22,6 +24,8 @@
 #include <QEvent>
 #include <QMenu>
 #include <QMenuBar>
+#include <QPointer>
+#include <QRegularExpression>
 #include <QScopedValueRollback>
 #include <QTimer>
 
@@ -62,7 +66,58 @@ void WhaleWindowPlugins::createExtensions(bool lockPanels)
         m_extensions.append(entry);
         addPanels(entry, lockPanels);
         addActions(entry);
+        connect(extension, &Orcinus::WindowExtension::aiToolsChanged, this, &WhaleWindowPlugins::aiToolsChanged);
     }
+}
+
+QString WhaleWindowPlugins::aiToolName(const QString &pluginId, const QString &toolId)
+{
+    static const QRegularExpression notAllowed(QStringLiteral("[^a-z0-9_]"));
+    QString plugin = pluginId.toLower();
+    plugin.replace(notAllowed, QStringLiteral("_"));
+    return plugin + QStringLiteral("__") + toolId;
+}
+
+bool WhaleWindowPlugins::isValidAiToolId(const QString &id)
+{
+    static const QRegularExpression pattern(QStringLiteral("^[a-z0-9][a-z0-9_]{0,39}$"));
+    return pattern.match(id).hasMatch() && !id.contains(QLatin1String("__"));
+}
+
+QList<WhaleAiPluginTool> WhaleWindowPlugins::aiTools() const
+{
+    QHash<QString, QString> names;
+    const QList<KPluginMetaData> modules = WhalePluginRegistry::instance()->modules();
+    for (const KPluginMetaData &module : modules) {
+        names.insert(module.pluginId(), module.name());
+    }
+    QList<WhaleAiPluginTool> result;
+    QStringList seen;
+    for (const ExtensionEntry &entry : m_extensions) {
+        const QList<Orcinus::AiToolInfo> tools = entry.extension->aiTools();
+        for (const Orcinus::AiToolInfo &info : tools) {
+            const QString name = aiToolName(entry.pluginId, info.id());
+            if (!isValidAiToolId(info.id()) || !WhaleAiMcpServer::isPluginToolName(name) || seen.contains(name)) {
+                qCWarning(WhaleViewDebug) << "Ignoring the AI tool" << info.id() << "of the plugin" << entry.pluginId << "(invalid or repeated id)";
+                continue;
+            }
+            seen.append(name);
+            WhaleAiPluginTool tool;
+            tool.name = name;
+            tool.pluginName = names.value(entry.pluginId, entry.pluginId);
+            tool.info = info;
+            tool.permission = info.defaultPermission();
+            tool.start = [extension = QPointer<Orcinus::WindowExtension>(entry.extension)](Orcinus::AiToolCall *call) {
+                if (!extension) {
+                    return false;
+                }
+                extension->callAiTool(call);
+                return true;
+            };
+            result.append(tool);
+        }
+    }
+    return result;
 }
 
 void WhaleWindowPlugins::addPanels(const ExtensionEntry &entry, bool lockPanels)
