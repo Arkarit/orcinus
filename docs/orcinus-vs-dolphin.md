@@ -157,7 +157,9 @@ a menu of their own before *Settings*, and a version control plugin (Dolphin's
 *Settings → Plugins* lists the installed plugins of both kinds and switches them on and off;
 plugins built for another API version are listed below with the reason. Changes take effect
 after a restart. A plugin is on by default if its metadata says so (`EnabledByDefault`).
-Dolphin's version control plugins stay on the *Context Menu* page.
+Dolphin's version control plugins stay on the *Context Menu* page. The settings of a plugin are
+shown in tabs, one for each of its pages and *AI Tools* last for plugins with tools for the AI
+agent (9.1); a plugin with a single page has no tab bar.
 
 The view chosen for a location is remembered for that location only (not for its
 subfolders), and in the history and the session. The display style saved for the folder is
@@ -357,7 +359,16 @@ open a saved one and reach the settings (*Settings → Configure Orcinus… → 
 - **What the agent does in Orcinus.** It can open folders, select files, switch the view mode,
   split the view, change a number of settings and profiles, and run most actions of the menus.
   Each of these shows up as a line in the conversation (the *Actions* box hides them). It cannot
-  change its own AI settings: it can only suggest a new agent, which you add yourself.
+  change its own AI settings: it can only suggest a new agent, which you add yourself. The
+  actions of plugins (e.g. *Git → Push*) are never available to it.
+- **Tools of plugins.** Plugins can offer the agent tools of their own, e.g. the Git plugin's
+  status, diff, log, commit, branches, fetch, pull and push. *Settings → Plugins → (plugin) → AI
+  Tools* sets each tool, its kind (reads, changes on this computer, reaches other computers) or
+  all of them to *Can use*, *Ask* or *Do not use*. By default reading tools can be used and all
+  others ask: Orcinus asks in the conversation itself, with the plugin, the tool and its
+  arguments (*Allow Once*, *Always Allow*, *Deny*). Tools on *Do not use* are not offered at all;
+  in a read-only mode tools that change something are refused. Plugins can also prepare a
+  message, e.g. *Suggest Message* in the Git commit window: it goes into the input, you send it.
 - **Commands.** A message starting with `/` is a command of the agent and goes to it alone (e.g.
   Claude's `/usage` with its 5-hour and weekly limits, or Codex' `/status`). Typing `/` lists
   Orcinus' and the agent's commands.
@@ -495,6 +506,8 @@ A new user (no Orcinus settings yet) starts with these differences from Dolphin'
   zoom slider; Compact view previews are 16 pixels.
 - The information density is *Compact* in all four view modes (4.6), and so is the bar
   density (2.5).
+- The AI agent may use the reading tools of plugins without asking and is asked about all
+  others (9.1). (New, so the same for existing users.)
 
 ## 12. Smaller differences
 

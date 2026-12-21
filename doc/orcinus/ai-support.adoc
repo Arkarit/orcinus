@@ -54,6 +54,21 @@ With every message, the agent gets the folder of the active view, the selected i
 
 It can open folders, select files, change the view mode, split the view, change a number of settings and profiles and trigger most actions from the menus. Each of these actions shows up as a line in the conversation. The _Actions_ checkbox hides them.
 
+[#ai-plugin-tools]
+===== Tools of plugins
+
+Plugins can bring tools of their own. The Git plugin, for example, lets the agent read the status, the changes and the log, commit, switch branches, fetch, pull and push. The menu entries of plugins themselves are off limits for the agent.
+
+You decide what it may use: in _Settings → Plugins_, choose the plugin and open the tab _AI Tools_. Each tool, each kind of tool (reads, changes on this computer, reaches other computers) or all of them at once can be set to
+
+* *Can use*: the agent uses it without asking,
+* *Ask*: you confirm each use in the conversation,
+* *Do not use*: the agent doesn't even know the tool exists.
+
+At first, tools that only read can be used, and everything else asks. When Orcinus asks, you see the plugin, the tool and what the agent wants to pass to it, and you answer with _Allow Once_, _Always Allow_ (from now on without asking) or _Deny_. In a read-only mode, tools that change something are refused anyway.
+
+Plugins can also prepare a message for the agent. _Suggest Message_ in the Git commit window, for example, puts a request into the input field. You can add to it, and you send it.
+
 [#ai-limits]
 ===== Limits
 
