@@ -674,7 +674,15 @@ void WhaleWindowPluginsTest::testAiToolsSettings()
     auto *page = settings->findChild<WhalePluginsSettingsPage *>();
     Q_EMIT settings->findChild<PanelSettingsPage *>()->pluginSettingsRequested(testId);
     QTabWidget *tabs = nullptr;
-    QTRY_VERIFY((tabs = page->findChild<QTabWidget *>(QStringLiteral("pluginTabs"))) && tabs->isVisible());
+    // The installed plugins have tabs too (e.g. orcinus-git): the ones shown.
+    QTRY_VERIFY([&]() {
+        const auto all = page->findChildren<QTabWidget *>(QStringLiteral("pluginTabs"));
+        const auto shown = std::find_if(all.cbegin(), all.cend(), [](const QTabWidget *widget) {
+            return widget->isVisible();
+        });
+        tabs = shown == all.cend() ? nullptr : *shown;
+        return tabs != nullptr;
+    }());
 
     // The plugin's pages in its order (one named by Orcinus), "AI Tools" last.
     QCOMPARE(tabs->count(), 3);
