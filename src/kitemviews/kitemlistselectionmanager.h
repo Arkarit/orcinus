@@ -76,11 +76,19 @@ public:
     void setSameGroup(const std::function<bool(int, int)> &sameGroup);
     bool isGroupLimited() const;
 
+    /**
+     * Whale: @return Whether the indexes are being adjusted because items were inserted, removed or
+     * moved. Until adjustedToModel(), currentItem() and selectedItems() may not fit together.
+     */
+    bool isAdjustingToModel() const;
+
 Q_SIGNALS:
     void currentChanged(int current, int previous);
     void selectionChanged(const KItemSet &current, const KItemSet &previous);
     /// Whale: items were left out of the selection because of setSameGroup().
     void selectionRestricted();
+    /// Whale: isAdjustingToModel() ended; the current item and the selection are up to date.
+    void adjustedToModel();
 
 private:
     void setModel(KItemModelBase *model);
@@ -104,6 +112,7 @@ private:
     int m_anchorItem;
     KItemSet m_selectedItems;
     bool m_isAnchoredSelectionActive;
+    bool m_isAdjustingToModel = false; // Whale: isAdjustingToModel()
 
     KItemModelBase *m_model;
     std::function<bool(int, int)> m_sameGroup; // Whale: setSameGroup()

@@ -120,6 +120,7 @@ void WhaleSplitLock::setLocked(bool locked)
     }
     m_locked = locked;
     m_movedView = nullptr;
+    m_mirrored.reset();
     update();
     Q_EMIT lockedChanged(m_locked);
     if (m_locked) {
@@ -161,12 +162,17 @@ void WhaleSplitLock::connectContainer(DolphinViewContainer *container)
     // Upstream's swapView() (columns view): the new view gets the connections and the lock's state.
     connect(container, &DolphinViewContainer::viewReplaced, this, [this, view = QPointer<DolphinViewContainer>(container)]() {
         if (view) {
+            m_mirrored.reset();
             connectView(view);
             scheduleUpdate();
         }
     });
     if (WhaleViewHost *host = container->viewHost()) {
         connect(host, &WhaleViewHost::currentViewChanged, this, &WhaleSplitLock::scheduleUpdate, Qt::UniqueConnection);
+        // The new view may not show the selection yet.
+        connect(host, &WhaleViewHost::currentViewChanged, this, [this]() {
+            m_mirrored.reset();
+        });
         connect(host, &WhaleViewHost::capabilitiesChanged, this, &WhaleSplitLock::scheduleUpdate, Qt::UniqueConnection);
         // LK5: the selection of a plugin view that is its own (e.g. deep in the treemap).
         connect(host, &WhaleViewHost::viewSelectionChanged, this, [this, view = QPointer<DolphinViewContainer>(container)]() {
@@ -219,8 +225,11 @@ DolphinViewContainer *WhaleSplitLock::otherView(const DolphinViewContainer *cont
 
 void WhaleSplitLock::follow(DolphinViewContainer *leader)
 {
-    if (!m_following && leader == m_movedView) {
-        m_movedView = nullptr; // it went somewhere itself
+    if (!m_following) {
+        m_mirrored.reset(); // a selection of another location
+        if (leader == m_movedView) {
+            m_movedView = nullptr; // it went somewhere itself
+        }
     }
     DolphinViewContainer *other = otherView(leader);
     if (!m_locked || m_following || !other) {
@@ -247,18 +256,33 @@ void WhaleSplitLock::mirror(DolphinViewContainer *source)
     if (!m_locked || m_mirroring || !other) {
         return;
     }
-    m_mirroring = true;
     const WhaleViewHost *sourceHost = source->viewHost();
-    const WhaleSelection selection =
+    const WhaleSelection shown =
         sourceHost ? sourceHost->linkedSelection() : WhaleSelection(source->view()->selectedItems().urlList(), source->view()->currentItemUrl());
+    const QList<QUrl> selected = shown.selected();
+    const QSet<QUrl> selectedSet(selected.cbegin(), selected.cend());
+    // #40: only a selected item counts as the current one: a click on the arrow of a folder makes
+    // the folder the current item without selecting it.
+    QUrl current = shown.current();
+    if (!selectedSet.isEmpty() && !selectedSet.contains(current)) {
+        current = m_mirrored && selectedSet.contains(m_mirrored->current) ? m_mirrored->current : selected.constFirst();
+    }
+    const Mirrored mirrored{selectedSet, current};
+    if (m_mirrored == mirrored) {
+        return; // e.g. only the indexes changed
+    }
+    // Without a selection, before and now, the other view does not go anywhere.
+    const bool mayMove = !selectedSet.isEmpty() || (m_mirrored && !m_mirrored->selected.isEmpty());
+    m_mirrored = mirrored;
+    const WhaleSelection selection(selected, current);
+    m_mirroring = true;
     // E6: where the other view cannot show the items, it goes into their folder (one folder, A1),
     // without an entry in its history (E7) and without taking the active view along. Only for
     // items of the active view's location: while it changes, its selection is of the old one.
     // Not where the views cannot be linked: the lock is released instead (E3, update()).
-    const QUrl item = selection.current().isValid() ? selection.current() : selection.selected().value(0);
-    const QUrl folder = folderOf(item);
+    const QUrl folder = folderOf(current);
     const QUrl location = source->url().adjusted(QUrl::StripTrailingSlash);
-    if (item.isValid() && lockability(source).lockable && (folder == location || location.isParentOf(folder)) && !showsInPlace(other, item)
+    if (mayMove && current.isValid() && lockability(source).lockable && (folder == location || location.isParentOf(folder)) && !showsInPlace(other, current)
         && folder != other->url().adjusted(QUrl::StripTrailingSlash)) {
         m_following = true;
         other->setUrlWithoutActivation(folder, other == m_movedView);
