@@ -310,8 +310,14 @@ void KItemListSelectionManager::setModel(KItemModelBase *model)
     }
 }
 
+bool KItemListSelectionManager::isAdjustingToModel() const
+{
+    return m_isAdjustingToModel;
+}
+
 void KItemListSelectionManager::itemsInserted(const KItemRangeList &itemRanges)
 {
+    m_isAdjustingToModel = true;
     // Store the current selection (needed in the selectionChanged() signal)
     const KItemSet previousSelection = selectedItems();
 
@@ -371,10 +377,13 @@ void KItemListSelectionManager::itemsInserted(const KItemRangeList &itemRanges)
     if (selection != previousSelection) {
         Q_EMIT selectionChanged(selection, previousSelection);
     }
+    m_isAdjustingToModel = false;
+    Q_EMIT adjustedToModel();
 }
 
 void KItemListSelectionManager::itemsRemoved(const KItemRangeList &itemRanges)
 {
+    m_isAdjustingToModel = true;
     // Store the current selection (needed in the selectionChanged() signal)
     const KItemSet previousSelection = selectedItems();
     const int previousCurrent = m_currentItem;
@@ -416,6 +425,8 @@ void KItemListSelectionManager::itemsRemoved(const KItemRangeList &itemRanges)
     if (selection != previousSelection) {
         Q_EMIT selectionChanged(selection, previousSelection);
     }
+    m_isAdjustingToModel = false;
+    Q_EMIT adjustedToModel();
 
     Q_ASSERT(m_currentItem < m_model->count());
     Q_ASSERT(m_anchorItem < m_model->count());
@@ -423,6 +434,7 @@ void KItemListSelectionManager::itemsRemoved(const KItemRangeList &itemRanges)
 
 void KItemListSelectionManager::itemsMoved(const KItemRange &itemRange, const QList<int> &movedToIndexes)
 {
+    m_isAdjustingToModel = true;
     // Store the current selection (needed in the selectionChanged() signal)
     const KItemSet previousSelection = selectedItems();
 
@@ -468,6 +480,8 @@ void KItemListSelectionManager::itemsMoved(const KItemRange &itemRange, const QL
     if (selection != previousSelection) {
         Q_EMIT selectionChanged(selection, previousSelection);
     }
+    m_isAdjustingToModel = false;
+    Q_EMIT adjustedToModel();
 }
 
 int KItemListSelectionManager::indexAfterRangesRemoving(int index, const KItemRangeList &itemRanges, const RangesRemovingBehaviour behaviour) const

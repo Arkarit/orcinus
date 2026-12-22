@@ -65,6 +65,8 @@ changes that come from Dolphin itself are not listed here. Versions follow
   (up to 128 MiB) instead of being loaded from disk one by one each time.
 - Previews that arrive shortly after each other are shown together. Before, only one appeared per
   screen refresh, so a folder with many files took seconds even with all thumbnails cached.
+- Linked views: expanding or collapsing a folder in one view no longer changes the other view, as
+  long as the same items stay selected (#40).
 
 ## 1.0.0-beta.1 (2026-12-08)
 

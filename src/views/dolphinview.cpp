@@ -1929,12 +1929,14 @@ QList<QMetaObject::Connection> DolphinView::connectItemController(KItemListContr
         // Whale: LK4, the linked views of a split view.
         connect(controller->selectionManager(), &KItemListSelectionManager::selectionChanged, this, &DolphinView::emitLinkedSelectionChanged),
         connect(controller->selectionManager(), &KItemListSelectionManager::currentChanged, this, &DolphinView::emitLinkedSelectionChanged),
+        connect(controller->selectionManager(), &KItemListSelectionManager::adjustedToModel, this, &DolphinView::emitLinkedSelectionChanged),
     };
 }
 
 void DolphinView::emitLinkedSelectionChanged()
 {
-    if (!m_applyingLinkedSelection) {
+    // While items are inserted or removed, the selected indexes may still be those of before.
+    if (!m_applyingLinkedSelection && !linkedItemListView()->controller()->selectionManager()->isAdjustingToModel()) {
         Q_EMIT linkedSelectionChanged();
     }
 }

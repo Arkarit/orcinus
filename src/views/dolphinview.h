@@ -815,7 +815,8 @@ Q_SIGNALS:
 
     /**
      * Whale: the selection or the current item changed, at once (selectionChanged() comes
-     * later), unless showLinkedSelection() changed it.
+     * later), unless showLinkedSelection() changed it. Also emitted when items were inserted or
+     * removed, so the selected items may be the same as before.
      */
     void linkedSelectionChanged();
 

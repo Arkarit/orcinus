@@ -9,7 +9,11 @@
 
 #include <QObject>
 #include <QPointer>
+#include <QSet>
 #include <QString>
+#include <QUrl>
+
+#include <optional>
 
 class DolphinTabPage;
 class DolphinViewContainer;
@@ -37,7 +41,9 @@ class QToolButton;
  * the active one. Where the inactive view cannot show the items where it is (an item of a
  * subfolder it has not expanded, e.g. in icons), it goes into their folder, with one history
  * entry for such folders, and back when the selection returns (LK7, E6/E7); it never expands
- * folders for them. The active view stays where it is. A selection is limited to the items of one folder (A1,
+ * folders for them. Only what is selected counts: a folder that becomes the current item because
+ * the user expands it changes nothing in the other view (#40). The active view stays where it is.
+ * A selection is limited to the items of one folder (A1,
  * DolphinView::setSelectionLimitedToOneFolder()); a view says so when it refuses or leaves out
  * items.
  *
@@ -111,6 +117,13 @@ private:
     bool m_mirroring = false;
     // The view that went into the folder of a selection (E6), so its history entry is not its own.
     QPointer<DolphinViewContainer> m_movedView;
+    // What mirror() showed last, to tell a new selection from other changes (#40).
+    struct Mirrored {
+        QSet<QUrl> selected;
+        QUrl current;
+        bool operator==(const Mirrored &other) const = default;
+    };
+    std::optional<Mirrored> m_mirrored;
 };
 
 #endif

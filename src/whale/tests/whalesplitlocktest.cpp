@@ -132,6 +132,9 @@ private Q_SLOTS:
     void testMirrorIntoFolder();
     void testMirrorIntoIconsView();
     void testMirrorInPlace();
+    void testExpandingIsNoSelection();
+    void testExpandingWithoutSelection();
+    void testCollapsingSelectedItem();
     void testMirrorAfterFollowing();
     void testMirrorShowsWhatIsSelected();
     void testMirrorLeavesOutFilteredItems();
@@ -153,6 +156,8 @@ private:
     static QUrl normalized(const QUrl &url);
     static KItemListSelectionManager *selectionManager(DolphinViewContainer *container);
     static KFileItemModel *model(DolphinViewContainer *container);
+    /// Expands or collapses the folder as a click on its arrow does: it becomes the current item.
+    void toggleExpansion(DolphinViewContainer *container, const QString &folder);
     void select(DolphinViewContainer *container, const QStringList &relativePaths, const QString &current);
     QStringList selected(DolphinViewContainer *container) const;
     QString current(DolphinViewContainer *container) const;
@@ -291,6 +296,22 @@ void WhaleSplitLockTest::select(DolphinViewContainer *container, const QStringLi
     manager->setCurrentItem(currentIndex);
     manager->setSelectedItems(items);
     manager->beginAnchoredSelection(currentIndex);
+}
+
+void WhaleSplitLockTest::toggleExpansion(DolphinViewContainer *container, const QString &folder)
+{
+    const int index = model(container)->index(url(folder));
+    QVERIFY2(index >= 0, qPrintable(folder));
+    KItemListSelectionManager *manager = selectionManager(container);
+    manager->endAnchoredSelection();
+    manager->setCurrentItem(index);
+    manager->beginAnchoredSelection(index);
+    const bool expand = !model(container)->isExpanded(index);
+    QVERIFY(model(container)->setExpanded(index, expand));
+    if (expand) {
+        const int count = model(container)->count();
+        QTRY_VERIFY(model(container)->count() > count);
+    }
 }
 
 QString WhaleSplitLockTest::relative(const QUrl &url) const
@@ -1015,6 +1036,94 @@ void WhaleSplitLockTest::testMirrorInPlace()
     QCOMPARE(current(m_right), QStringLiteral("sub/b.txt"));
     QTest::qWait(100);
     QCOMPARE(normalized(m_right->url()), normalized(m_dir->url()));
+}
+
+void WhaleSplitLockTest::testExpandingIsNoSelection()
+{
+    // #40: expanding a folder makes it the current item and moves the items below it, but the
+    // same items stay selected: the other view does not react at all.
+    m_dir->createFile(QStringLiteral("sub/another/d.txt"));
+    showSplit();
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+    m_left->view()->setViewMode(DolphinView::DetailsView);
+    m_right->view()->setViewMode(DolphinView::DetailsView);
+    m_left->setActive(true);
+    lock()->setLocked(true);
+
+    // In the same folder: "sub" is above the selected item.
+    select(m_left, {QStringLiteral("a.txt")}, QStringLiteral("a.txt"));
+    QCOMPARE(selected(m_right), QStringList{QStringLiteral("a.txt")});
+    QSignalSpy currentSpy(selectionManager(m_right), &KItemListSelectionManager::currentChanged);
+    QSignalSpy selectionSpy(selectionManager(m_right), &KItemListSelectionManager::selectionChanged);
+    QSignalSpy urlSpy(m_right->view(), &DolphinView::urlChanged);
+    toggleExpansion(m_left, QStringLiteral("sub"));
+    QCOMPARE(selected(m_left), QStringList{QStringLiteral("a.txt")});
+    QCOMPARE(current(m_right), QStringLiteral("a.txt"));
+    QCOMPARE(currentSpy.count(), 0);
+    QCOMPARE(selectionSpy.count(), 0);
+    QCOMPARE(urlSpy.count(), 0);
+
+    // The other view is in the folder of the selected item; "another" is above it, in another folder.
+    toggleExpansion(m_left, QStringLiteral("sub/deeper"));
+    QCOMPARE(urlSpy.count(), 0);
+    select(m_left, {QStringLiteral("sub/deeper/c.txt")}, QStringLiteral("sub/deeper/c.txt"));
+    QTRY_COMPARE(selected(m_right), QStringList{QStringLiteral("sub/deeper/c.txt")});
+    urlSpy.clear();
+    toggleExpansion(m_left, QStringLiteral("sub/another"));
+    toggleExpansion(m_left, QStringLiteral("sub/another"));
+    QCOMPARE(selected(m_left), QStringList{QStringLiteral("sub/deeper/c.txt")});
+    QCOMPARE(urlSpy.count(), 0);
+    QCOMPARE(normalized(m_right->url()), url(QStringLiteral("sub/deeper")));
+    QCOMPARE(selected(m_right), QStringList{QStringLiteral("sub/deeper/c.txt")});
+
+    // Another selection still reaches the other view.
+    select(m_left, {QStringLiteral("a.txt")}, QStringLiteral("a.txt"));
+    QTRY_COMPARE(selected(m_right), QStringList{QStringLiteral("a.txt")});
+    QCOMPARE(normalized(m_right->url()), normalized(m_dir->url()));
+}
+
+void WhaleSplitLockTest::testExpandingWithoutSelection()
+{
+    // #40: nothing is selected, so the other view does not go into the folder of the current item.
+    showSplit();
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+    m_left->view()->setViewMode(DolphinView::DetailsView);
+    m_right->view()->setViewMode(DolphinView::DetailsView);
+    m_left->setActive(true);
+    lock()->setLocked(true);
+    QSignalSpy urlSpy(m_right->view(), &DolphinView::urlChanged);
+    toggleExpansion(m_left, QStringLiteral("sub"));
+    toggleExpansion(m_left, QStringLiteral("sub/deeper"));
+    QVERIFY(selected(m_left).isEmpty());
+    QVERIFY(selected(m_right).isEmpty());
+    QCOMPARE(urlSpy.count(), 0);
+}
+
+void WhaleSplitLockTest::testCollapsingSelectedItem()
+{
+    // Collapsing the folder of the selected item does change the selection: the other view leaves
+    // that folder again.
+    showSplit();
+    if (QTest::currentTestFailed()) {
+        return;
+    }
+    m_left->view()->setViewMode(DolphinView::DetailsView);
+    m_right->view()->setViewMode(DolphinView::DetailsView);
+    m_left->setActive(true);
+    lock()->setLocked(true);
+    toggleExpansion(m_left, QStringLiteral("sub"));
+    select(m_left, {QStringLiteral("sub/b.txt")}, QStringLiteral("sub/b.txt"));
+    QTRY_COMPARE(selected(m_right), QStringList{QStringLiteral("sub/b.txt")});
+
+    toggleExpansion(m_left, QStringLiteral("sub"));
+    QVERIFY(selected(m_left).isEmpty());
+    QTRY_COMPARE(normalized(m_right->url()), normalized(m_dir->url()));
+    QTRY_COMPARE(current(m_right), current(m_left));
+    QVERIFY(selected(m_right).isEmpty());
 }
 
 void WhaleSplitLockTest::testMirrorShowsWhatIsSelected()
