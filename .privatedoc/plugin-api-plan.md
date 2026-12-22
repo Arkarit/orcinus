@@ -316,5 +316,8 @@ blocked for agents since 4bd372ea9 (`Access::Plugin`).
 ### P4 progress
 - P4a b5eb5a6c5, P4b 031ee95aa, P4c e23249ab3 (settings in tabs: `createSettingsPages()`, user's
   idea 2026-12-21; questions reuse the transcript's permission requests), P4d next commit.
+- API 0.5 (#41, 2026-12-22): `WindowContext::revealItems(urls, Reveal)`: selects items in subfolders
+  by expanding (falls back to going to the folder); `ExpandAndCollapse` closes what earlier calls
+  opened. `WhaleItemRevealer`, one per DolphinView. First user: the link of the Git panel.
 - G6: orcinus-git tools + "Suggest Message".
 - Docs: handbook (AI, plugins), docs/orcinus-vs-dolphin.md, CHANGELOG, notes for the interface review.

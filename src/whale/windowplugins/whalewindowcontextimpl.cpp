@@ -11,13 +11,20 @@
 #include "dolphintabwidget.h"
 #include "dolphinviewcontainer.h"
 #include "global.h"
+#include "orcinus/selection.h"
+#include "orcinus/view.h"
 #include "views/dolphinview.h"
 #include "whaleaipanel.h"
+#include "whaleitemrevealer.h"
+#include "whaleviewhost.h"
 
 #include <KActionCollection>
 #include <KFileItem>
 
 #include <QAction>
+
+#include <algorithm>
+#include <iterator>
 
 WhaleWindowContextImpl::WhaleWindowContextImpl(DolphinMainWindow *window)
     : Orcinus::WindowContext(window)
@@ -73,6 +80,47 @@ void WhaleWindowContextImpl::selectItems(const QList<QUrl> &urls)
     if (DolphinViewContainer *container = m_window->activeViewContainer()) {
         container->view()->selectUrls(urls);
     }
+}
+
+void WhaleWindowContextImpl::revealItems(const QList<QUrl> &urls, Reveal mode)
+{
+    DolphinViewContainer *container = m_window->activeViewContainer();
+    if (!container || urls.isEmpty()) {
+        return;
+    }
+    DolphinView *view = container->view();
+    const QUrl location = container->url().adjusted(QUrl::StripTrailingSlash);
+    const auto isBelow = [&location](const QUrl &url) {
+        return location.isParentOf(url);
+    };
+
+    WhaleViewHost *host = container->viewHost();
+    if (host && !host->isDolphinViewShown()) {
+        // A view that shows more than the folder (the treemap) shows the items where they are.
+        constexpr auto needed = Orcinus::ViewCapability::RecursiveContent | Orcinus::ViewCapability::LinkedSelection;
+        if ((host->currentView()->capabilities() & needed) == needed && isBelow(urls.first())) {
+            host->showLinkedSelection(Orcinus::Selection(urls, urls.first()));
+            return;
+        }
+    } else if (isBelow(urls.first()) && (WhaleItemRevealer::canExpand(view) || (host && host->isRecursiveContentShown()))) {
+        QList<QUrl> below;
+        std::copy_if(urls.cbegin(), urls.cend(), std::back_inserter(below), isBelow);
+        WhaleItemRevealer::of(view)->reveal(below, mode == Reveal::ExpandAndCollapse);
+        return;
+    }
+
+    const auto folderOf = [](const QUrl &url) {
+        return url.adjusted(QUrl::StripTrailingSlash).adjusted(QUrl::RemoveFilename | QUrl::StripTrailingSlash);
+    };
+    const QUrl folder = folderOf(urls.first());
+    QList<QUrl> inFolder;
+    std::copy_if(urls.cbegin(), urls.cend(), std::back_inserter(inFolder), [&](const QUrl &url) {
+        return folderOf(url) == folder;
+    });
+    if (folder != location) {
+        openUrl(folder);
+    }
+    selectItems(inFolder);
 }
 
 void WhaleWindowContextImpl::refreshItemStates()

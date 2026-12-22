@@ -114,6 +114,7 @@ target_include_directories(dolphinstatic PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/styl
 target_sources(dolphinstatic PRIVATE
     windowplugins/whaleaitoolpermissions.cpp
     windowplugins/whaleaitoolssettingspage.cpp
+    windowplugins/whaleitemrevealer.cpp
     windowplugins/whalepluginssettingspage.cpp
     windowplugins/whalewindowcontextimpl.cpp
     windowplugins/whalewindowplugins.cpp

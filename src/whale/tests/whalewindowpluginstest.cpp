@@ -15,6 +15,9 @@
 #include "dolphintabpage.h"
 #include "dolphintabwidget.h"
 #include "dolphinviewcontainer.h"
+#include "kitemviews/kfileitemmodel.h"
+#include "kitemviews/kitemlistcontainer.h"
+#include "kitemviews/kitemlistcontroller.h"
 #include "orcinus/aitool.h"
 #include "orcinus/windowcontext.h"
 #include "orcinus/windowextension.h"
@@ -105,6 +108,10 @@ private Q_SLOTS:
     void testTheContextFollowsTheActiveView();
     void testSelectItemsReplacesTheSelection();
     void testSelectItemsAfterOpeningAFolder();
+    void testRevealExpands();
+    void testRevealCollapsesOnlyItsOwnFolders();
+    void testRevealGoesToTheFolder();
+    void testRevealLeavesTheUsersSelection();
     void testOpenUrlTargets();
     void testClosingTheWindowWithAShownPanel();
     void testPluginSettings();
@@ -465,6 +472,138 @@ void WhaleWindowPluginsTest::testSelectItemsAfterOpeningAFolder()
     DolphinView *view = m_mainWindow->activeViewContainer()->view();
     QTRY_COMPARE(view->url(), sub);
     QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({inner}));
+}
+
+// #41: the view stays in its folder and expands down to the items, also to several at once.
+void WhaleWindowPluginsTest::testRevealExpands()
+{
+    m_dir->createFile(QStringLiteral("sub/deep/x.txt"));
+    m_dir->createFile(QStringLiteral("sub/other/y.txt"));
+    QVERIFY(showMainWindow());
+    Orcinus::WindowContext *context = plugins()->context();
+    DolphinView *view = m_mainWindow->activeViewContainer()->view();
+    view->setViewMode(DolphinView::DetailsView);
+    const auto file = [this](const QString &path) {
+        return QUrl::fromLocalFile(m_dir->path() + QLatin1Char('/') + path);
+    };
+    const QUrl x = file(QStringLiteral("sub/deep/x.txt"));
+    const QUrl y = file(QStringLiteral("sub/other/y.txt"));
+    const QUrl a = file(QStringLiteral("a.txt"));
+    const auto selected = [view]() {
+        const QList<QUrl> urls = view->selectedItems().urlList();
+        return QSet<QUrl>(urls.cbegin(), urls.cend());
+    };
+
+    context->revealItems({x});
+    QTRY_COMPARE(selected(), QSet<QUrl>({x}));
+    QCOMPARE(view->currentItemUrl(), x);
+    QCOMPARE(context->url(), m_dir->url());
+    QTRY_COMPARE(extension()->property("lastSelection").value<QList<QUrl>>(), QList<QUrl>({x}));
+
+    // The first one is the current item; the one that is not there is left out.
+    context->revealItems({y, a, x, file(QStringLiteral("sub/gone.txt"))});
+    QTRY_COMPARE(selected(), QSet<QUrl>({a, x, y}));
+    QCOMPARE(view->currentItemUrl(), y);
+    QCOMPARE(context->url(), m_dir->url());
+    // Nothing of it is there: the selection stays.
+    context->revealItems({file(QStringLiteral("sub/gone.txt"))});
+    QTest::qWait(50);
+    QCOMPARE(selected(), QSet<QUrl>({a, x, y}));
+    // Without collapsing, the folders stay open.
+    context->revealItems({a});
+    QTRY_COMPARE(selected(), QSet<QUrl>({a}));
+    QVERIFY(view->showsItem(x));
+}
+
+void WhaleWindowPluginsTest::testRevealCollapsesOnlyItsOwnFolders()
+{
+    m_dir->createFile(QStringLiteral("sub/deep/x.txt"));
+    m_dir->createFile(QStringLiteral("sub/other/y.txt"));
+    QVERIFY(showMainWindow());
+    Orcinus::WindowContext *context = plugins()->context();
+    DolphinView *view = m_mainWindow->activeViewContainer()->view();
+    view->setViewMode(DolphinView::DetailsView);
+    auto *model = qobject_cast<KFileItemModel *>(view->itemListContainer()->controller()->model());
+    const auto file = [this](const QString &path) {
+        return QUrl::fromLocalFile(m_dir->path() + QLatin1Char('/') + path);
+    };
+    const QUrl a = file(QStringLiteral("a.txt"));
+    const QUrl sub = file(QStringLiteral("sub"));
+    const QUrl deep = file(QStringLiteral("sub/deep"));
+    const QUrl other = file(QStringLiteral("sub/other"));
+    const QUrl x = file(QStringLiteral("sub/deep/x.txt"));
+    const QUrl y = file(QStringLiteral("sub/other/y.txt"));
+    constexpr auto mode = Orcinus::WindowContext::Reveal::ExpandAndCollapse;
+
+    context->revealItems({x}, mode);
+    QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({x}));
+    QCOMPARE(model->expandedDirectories(), QSet<QUrl>({sub, deep}));
+    // "sub" is still needed.
+    context->revealItems({y}, mode);
+    QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({y}));
+    QCOMPARE(model->expandedDirectories(), QSet<QUrl>({sub, other}));
+    context->revealItems({a}, mode);
+    QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({a}));
+    QCOMPARE(model->expandedDirectories(), QSet<QUrl>());
+
+    // A folder the user expanded stays, and so does the one around it.
+    context->revealItems({x}, mode);
+    QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({x}));
+    QVERIFY(model->setExpanded(model->index(other), true));
+    QTRY_VERIFY(view->showsItem(y));
+    context->revealItems({a}, mode);
+    QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({a}));
+    QCOMPARE(model->expandedDirectories(), QSet<QUrl>({sub, other}));
+
+    // Collapsed and expanded again by the user: it is theirs now.
+    QVERIFY(model->setExpanded(model->index(other), false));
+    QVERIFY(model->setExpanded(model->index(sub), false));
+    QVERIFY(model->setExpanded(model->index(sub), true));
+    QTRY_VERIFY(view->showsItem(deep));
+    context->revealItems({x}, mode);
+    QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({x}));
+    context->revealItems({a}, mode);
+    QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({a}));
+    QCOMPARE(model->expandedDirectories(), QSet<QUrl>({sub}));
+}
+
+// Where nothing can be expanded, or for an item elsewhere.
+void WhaleWindowPluginsTest::testRevealGoesToTheFolder()
+{
+    m_dir->createFile(QStringLiteral("sub/deep/x.txt"));
+    QVERIFY(showMainWindow());
+    Orcinus::WindowContext *context = plugins()->context();
+    DolphinView *view = m_mainWindow->activeViewContainer()->view();
+    view->setViewMode(DolphinView::IconsView);
+    const QUrl a = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/a.txt"));
+    const QUrl b = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/b.txt"));
+    const QUrl inner = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub/inner.txt"));
+
+    context->revealItems({inner, a});
+    QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({inner}));
+    QCOMPARE(context->url().adjusted(QUrl::StripTrailingSlash), QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub")));
+    // Not below the shown folder.
+    view->setViewMode(DolphinView::DetailsView);
+    context->revealItems({a, b});
+    QTRY_COMPARE(view->selectedItems().count(), 2);
+    QCOMPARE(view->currentItemUrl(), a);
+    QCOMPARE(context->url().adjusted(QUrl::StripTrailingSlash), m_dir->url().adjusted(QUrl::StripTrailingSlash));
+}
+
+void WhaleWindowPluginsTest::testRevealLeavesTheUsersSelection()
+{
+    m_dir->createFile(QStringLiteral("sub/deep/x.txt"));
+    QVERIFY(showMainWindow());
+    Orcinus::WindowContext *context = plugins()->context();
+    DolphinView *view = m_mainWindow->activeViewContainer()->view();
+    view->setViewMode(DolphinView::DetailsView);
+    const QUrl x = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub/deep/x.txt"));
+    const QUrl b = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/b.txt"));
+    context->revealItems({x});
+    context->selectItems({b}); // before the folders are listed
+    QTRY_VERIFY(view->showsItem(x));
+    QTest::qWait(50);
+    QCOMPARE(view->selectedItems().urlList(), QList<QUrl>({b}));
 }
 
 void WhaleWindowPluginsTest::testOpenUrlTargets()

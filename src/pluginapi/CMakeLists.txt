@@ -13,7 +13,7 @@
 # change raises the minor version. From 1.0 on, a plugin loads if the major versions are equal
 # and its minor version is not newer than this one.
 set(ORCINUS_PLUGIN_API_VERSION_MAJOR 0)
-set(ORCINUS_PLUGIN_API_VERSION_MINOR 4)
+set(ORCINUS_PLUGIN_API_VERSION_MINOR 5)
 set(ORCINUS_PLUGIN_API_VERSION "${ORCINUS_PLUGIN_API_VERSION_MAJOR}.${ORCINUS_PLUGIN_API_VERSION_MINOR}")
 set(ORCINUS_PLUGIN_API_VERSION ${ORCINUS_PLUGIN_API_VERSION} PARENT_SCOPE)
 

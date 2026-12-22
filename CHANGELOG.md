@@ -37,9 +37,12 @@ changes that come from Dolphin itself are not listed here. Versions follow
 - Plugins can have settings: those of the plugin on the page *Plugins*, next to the list, and the
   options of its panels on the page *Panels* (#35).
 - Plugin modules (`orcinus/plugins`) can add panels, window actions with a menu of their own,
-  and a version control plugin. The plugin API is a preview (0.4): with
+  and a version control plugin. The plugin API is a preview (0.5): with
   `-DWHALE_INSTALL_PLUGIN_SDK=ON` Orcinus installs headers and the CMake package
   `OrcinusPlugins`; plugins must be built for the exact Orcinus version (#35).
+- Plugins can show items in the file view where they are: it expands the folders down to them, and
+  can collapse those folders again later. The Git panel uses this to link its list of changes with
+  the file view (#41).
 - The settings of a plugin are shown in tabs, one per page of the plugin (#35).
 - Plugins can offer tools to the AI agent. *Settings → Plugins → AI Tools* sets each one to *Can
   use*, *Ask* or *Do not use*; by default the agent asks before anything that changes something,

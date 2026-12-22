@@ -45,6 +45,15 @@ public:
     };
     Q_ENUM(OpenTarget)
 
+    /**
+     * What revealItems() does with folders it has expanded before.
+     */
+    enum class Reveal {
+        Expand, ///< they stay expanded
+        ExpandAndCollapse, ///< they are collapsed when they are no longer needed
+    };
+    Q_ENUM(Reveal)
+
     ~WindowContext() override;
 
     /**
@@ -68,6 +77,22 @@ public:
      * called, the items of the new folder are selected once it has been listed.
      */
     virtual void selectItems(const QList<QUrl> &urls) = 0;
+
+    /**
+     * Selects @p urls in the active view like selectItems(), also if they are in subfolders: the
+     * view stays in its folder and expands the subfolders. The items are selected once they are
+     * listed, unless the user has selected something else by then. Items that are not shown,
+     * e.g. hidden files, are left out.
+     *
+     * If the first item is not below the shown folder, or the view cannot expand folders (e.g.
+     * Icons), the view goes to the folder of the first item and selects those of @p urls that
+     * are in it.
+     *
+     * With Reveal::ExpandAndCollapse, the folders that earlier calls have expanded are collapsed
+     * unless they lead to @p urls. Folders the user has expanded, and the folders around them,
+     * always stay expanded.
+     */
+    virtual void revealItems(const QList<QUrl> &urls, Reveal mode = Reveal::Expand) = 0;
 
     /**
      * Asks the version control plugins again for the states of the shown items, in all views

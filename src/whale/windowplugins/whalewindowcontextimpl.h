@@ -26,6 +26,7 @@ public:
     QList<QUrl> selectedItems() const override;
     void openUrl(const QUrl &url, OpenTarget target = OpenTarget::ActiveView) override;
     void selectItems(const QList<QUrl> &urls) override;
+    void revealItems(const QList<QUrl> &urls, Reveal mode = Reveal::Expand) override;
     void refreshItemStates() override;
     QWidget *window() const override;
     bool isAiAvailable() const override;

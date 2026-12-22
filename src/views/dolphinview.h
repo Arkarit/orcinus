@@ -1455,6 +1455,7 @@ private:
     friend class WhaleStyleManagerTest;
     friend class WhaleStylesSettingsPageTest;
     friend class WhaleViewerListTest;
+    friend class WhaleWindowPluginsTest;
     void updateSelectionState();
 };
 
