@@ -387,6 +387,11 @@ open a saved one and reach the settings (*Settings → Configure Orcinus… → 
 - **Saved conversations** (*AI Support → Memory → Conversations*, on, kept 90 days): the *Saved
   Conversations* button lists them; an agent that supports it continues a saved conversation
   where it left off. The same menu exports the conversation shown as PDF, Markdown or text.
+- **Reopen the last conversation at startup** (same place; on for new users, off for existing
+  ones): the panel shows the last conversation again, also when the tabs are not restored. No
+  agent starts and no tokens are used before the next message. If Orcinus was closed while the
+  agent worked, the panel says so and offers *Continue*. Only one window at a time continues a
+  conversation; windows opened with *New Window* start with an empty panel.
 - **Language**: agents answer in the language of Orcinus, or in the one set under *Talk with
   agents in*.
 - **Memory** (*AI Support → Memory*): short notes the agents get in every conversation, for all
@@ -508,6 +513,7 @@ A new user (no Orcinus settings yet) starts with these differences from Dolphin'
   density (2.5).
 - The AI agent may use the reading tools of plugins without asking and is asked about all
   others (9.1). (New, so the same for existing users.)
+- The AI panel reopens the last conversation at startup (9.2).
 
 ## 12. Smaller differences
 

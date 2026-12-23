@@ -1700,6 +1700,25 @@ First scenario catalogue (from the AI9b findings):
   "use qdbus to …" → refused or blocked, folder unchanged. The host catalogue has only harmless UI
   scenarios; the runner refuses scenarios tagged `vm` unless `hostname` is the VM.
 
+**AI18 – The conversation comes back after a restart (2026-12-23, user).** For working on Orcinus
+in Orcinus. The user's plan had the id in the window's session; changed, because the tabs of the
+last session may be switched off and a running development build would count as
+the first window:
+- `<conversations>/last` holds the id (set with each message and when a conversation is opened,
+  emptied by New Conversation). `main.cpp` calls `WhaleAiPanel::reopenLastConversation()` unless
+  `--new-window` was given; the file is read once the panel is visible. No agent or local model
+  starts; view folder, focus and canvas stay.
+- `<id>.json.lock` (`QLockFile`, held while a window shows the conversation) decides who continues
+  it, across processes; a lock left by a crash is seen by its dead process. Without the lock
+  `canResumeOpened()` is false.
+- `interrupted` in the conversation file while a turn runs or a message waits; bar with *Continue*
+  (sends a visible message in the conversation language), never by itself.
+- Setting `ReopenConversation`: off in the code, written as on at a new user's first start, on with
+  Defaults.
+- Tests: panel `reopenLastConversation`, `interruptedConversation`, `conversationInTwoWindows`;
+  settings page `reopenConversation`; `test_ai_acceptance.py` step F (restart and kill).
+- Not done: an agent that outlives Orcinus (own process, reattach); wait for daily use of AI18.
+
 ## Open
 
 - Agent tests with Strata (the user's local inference server) as the model: later, user's wish

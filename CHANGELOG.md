@@ -51,6 +51,10 @@ changes that come from Dolphin itself are not listed here. Versions follow
 
 ### AI support
 
+- *AI Support → Memory → Reopen the last conversation at startup* (on for new users, off for
+  existing ones): after a restart the AI panel shows the last conversation, and the next message
+  continues it. If Orcinus was closed while the agent worked, the panel offers *Continue*.
+- A conversation is continued in one window only; another window shows it and says so.
 - The actions of plugins in the menus (e.g. *Git → Push*) are no longer available to the agent;
   plugins offer tools for it instead.
 

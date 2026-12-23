@@ -103,6 +103,7 @@ If it's allowed (_AI Support → Agents → Administrator rights → Let agents 
 === Conversations and memory
 
 * *Saving conversations* (_AI Support → Memory → Conversations_, on by default, for 90 days): the _Saved Conversations_ button lists them. An agent that supports it continues a saved conversation exactly where it left off. In the same menu you can *export* the displayed conversation as PDF, Markdown or text.
+* *After a restart* (_Reopen the last conversation at startup_, on for new users): the AI panel shows the last conversation again. This uses no tokens; the agent only starts with your next message. If Orcinus was closed while the agent was working, the panel says so and offers _Continue_. A conversation can only be continued in one window at a time; another window just shows it.
 * *Language:* the agents answer in Orcinus' language or in the one you set in _Talk with agents in_.
 * *Memory:* short notes the agent gets in every conversation, for all folders or for one folder and its subfolders. For example: "Invoices go into one folder per year, PDFs keep their names."
 ** _Manual_ (default): the agent proposes a note, and you keep or discard it.
