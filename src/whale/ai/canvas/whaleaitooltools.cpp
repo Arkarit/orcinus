@@ -127,9 +127,15 @@ QList<WhaleAiWindowTool> WhaleAiToolTools::create(WhaleAiCanvasPanel *panel, con
          bind([](WhaleAiCanvasPanel *panel, const QJsonObject &, bool *, QString *) -> QJsonObject {
              const WhaleAiToolStore &store = panel->toolStore();
              QJsonArray tools;
+             QStringList listed;
              const QStringList ids = store.ids();
              for (const QString &id : ids) {
+                 // Read again: the manifest may have changed since ids(); then it is reported below.
                  const auto tool = store.tool(id);
+                 if (!tool) {
+                     continue;
+                 }
+                 listed.append(id);
                  QJsonObject entry = toolStatus(panel, id);
                  entry.insert(QStringLiteral("id"), id);
                  entry.insert(QStringLiteral("name"), tool->name);
@@ -144,7 +150,7 @@ QList<WhaleAiWindowTool> WhaleAiToolTools::create(WhaleAiCanvasPanel *panel, con
              const QStringList folders = QDir(store.root()).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name);
              for (const QString &folder : folders) {
                  QString problem;
-                 if (!ids.contains(folder) && !store.tool(folder, &problem)) {
+                 if (!listed.contains(folder) && !store.tool(folder, &problem)) {
                      invalid.append(QJsonObject{{QStringLiteral("id"), folder}, {QStringLiteral("error"), problem}});
                  }
              }

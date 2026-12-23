@@ -305,9 +305,13 @@ QList<WhaleAiTool> WhaleAiToolStore::examples(const QStringList &roots) const
     for (const QString &root : roots) {
         const WhaleAiToolStore store(root, m_config);
         for (const QString &id : store.ids()) {
-            if (!seen.contains(id)) {
+            if (seen.contains(id)) {
+                continue;
+            }
+            // Read again: the manifest may have changed since ids().
+            if (const auto example = store.tool(id)) {
                 seen.append(id);
-                result.append(*store.tool(id));
+                result.append(*example);
             }
         }
     }
