@@ -12,6 +12,8 @@ with the scripted agent whaleacpfakeagent instead of a real one (no model, no qu
   C  a permission request waits; it is answered through the transcript's button
   D  a new conversation starts the record afresh
   E  the first conversation, saved, is opened again and the agent continues it (AI14)
+  F  after a restart the conversation is there again, without an agent; killed while the agent
+     waits, it is marked as interrupted, and the next message continues it (AI18)
 
 Arguments as test_m4_acceptance.py, plus --fake-agent.
 """
@@ -23,6 +25,7 @@ import pathlib
 import shutil
 import sys
 import tempfile
+import time
 
 sys.dont_write_bytecode = True  # no __pycache__ next to the sources
 from mcp_test_support import Failure, McpClient, run_on_private_bus, start_whale, wait_for_instance
@@ -32,7 +35,7 @@ def configure_agent(config, fake_agent):
     """The fake agent as the only agent, the disclaimer accepted (the user's step)."""
     orcinusrc = config / "orcinusrc"
     text = orcinusrc.read_text() if orcinusrc.exists() else ""
-    text += (f"\n[AI]\nAgents=fake\nDefaultAgent=fake\nDisclaimerAccepted=true\n"
+    text += (f"\n[AI]\nAgents=fake\nDefaultAgent=fake\nDisclaimerAccepted=true\nReopenConversation=true\n"
              f"\n[AI][fake]\nName=Fake\nCommand={fake_agent} basic\n")
     orcinusrc.write_text(text)
 
@@ -131,6 +134,54 @@ def run(args, work):
         if not any("resumed=yes;" in answer for answer in answers):
             raise Failure(f"E: the agent did not load its session: {answers}")
         print("ok    E: saved conversation opened and continued")
+
+        # F (AI18): a normal end first, which also saves that the panel is shown
+        def restart():
+            """Without a folder, thus without --new-window, as from the start menu."""
+            whale = start_whale(args.whale, None, profile, args.plugin_dir, args.platform, automation=True)
+            client = McpClient(args.adapter, dict(os.environ, WHALE_DEV_MCP_PID=str(whale.pid)))
+            client.request("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                                          "clientInfo": {"name": "test_ai_acceptance", "version": "1"}})
+            client.notify("notifications/initialized")
+            wait_for_instance(client, whale)
+            return whale, client
+
+        def wait_for(what, condition):
+            deadline = time.monotonic() + 15
+            while not condition():
+                if time.monotonic() > deadline:
+                    raise Failure(f"F: {what}: {client.state()['ai']}")
+                time.sleep(0.1)
+
+        client.tool("quit")
+        whale.wait(timeout=20)
+        client.close()
+        whale, client = restart()
+        wait_for("the conversation did not come back", lambda: client.state()["ai"]["openedConversationId"] == opened["id"])
+        ai = client.state()["ai"]
+        if ai["sessionState"] != "none" or ai["interrupted"]:
+            raise Failure(f"F: an agent started, or an interruption is shown: {ai}")
+        # Now killed in the middle of a turn.
+        tool_json("ai_send_prompt", text="please ask")
+        ai = tool_json("ai_wait_idle", timeout_ms=30000)
+        if len(ai["pendingPermissions"]) != 1 or not ai["resumed"]:
+            raise Failure(f"F: no waiting permission request: {ai}")
+        saved = profile / "state" / "orcinus" / "conversations" / f"{opened['id']}.json"
+        wait_for("the running turn was not marked in the file", lambda: json.loads(saved.read_text()).get("interrupted"))
+        whale.kill()
+        whale.wait(timeout=10)
+        client.close()
+        whale, client = restart()
+        wait_for("the conversation did not come back after the crash",
+                 lambda: client.state()["ai"]["openedConversationId"] == opened["id"])
+        ai = client.state()["ai"]
+        if ai["sessionState"] != "none" or not ai["interrupted"]:
+            raise Failure(f"F: an agent started, or the interruption is not shown: {ai}")
+        tool_json("ai_send_prompt", text="nopermission go on")
+        ai = tool_json("ai_wait_idle", timeout_ms=30000)
+        if ai["timedOut"] or not ai["resumed"] or ai["interrupted"] or ai["conversationId"] != opened["id"]:
+            raise Failure(f"F: not continued: {ai}")
+        print("ok    F: conversation back after a restart and after a crash, continued")
     finally:
         client.close()
         whale.terminate()

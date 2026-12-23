@@ -50,6 +50,7 @@ class WhaleAiSettingsPageTest : public QObject
 private Q_SLOTS:
     void initTestCase();
     void init();
+    void reopenConversation();
 
     void emptyPage();
     void addKnownAgent();
@@ -796,6 +797,27 @@ void WhaleAiSettingsPageTest::pageInDialog()
     apply->click();
     QCOMPARE(WhaleAiAgents::agents().size(), 1);
     QCOMPARE(WhaleAiAgents::defaultAgentId(), QStringLiteral("shell"));
+}
+
+void WhaleAiSettingsPageTest::reopenConversation()
+{
+    // AI18: off unless chosen, on with the defaults; only with saved conversations.
+    WhaleAiAgents::setSaveConversations(true);
+    WhaleAiAgents::setReopenConversation(false);
+    WhaleAiSettingsPage page;
+    auto *reopen = page.findChild<QCheckBox *>(QStringLiteral("reopenConversation"));
+    auto *save = page.findChild<QCheckBox *>(QStringLiteral("saveConversations"));
+    QVERIFY(reopen && save);
+    QVERIFY(!reopen->isChecked());
+    QVERIFY(reopen->isEnabled());
+    save->setChecked(false);
+    QVERIFY(!reopen->isEnabled());
+    page.restoreDefaults();
+    QVERIFY(reopen->isEnabled());
+    QVERIFY(reopen->isChecked());
+    QVERIFY(!WhaleAiAgents::reopenConversation());
+    page.applySettings();
+    QVERIFY(WhaleAiAgents::reopenConversation());
 }
 
 QTEST_MAIN(WhaleAiSettingsPageTest)

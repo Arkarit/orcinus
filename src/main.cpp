@@ -16,6 +16,10 @@
 #include "global.h"
 #include "kitemviews/previewjobkill.h"
 #include "settings/viewmodes/viewmodesettings.h"
+#if WHALE_ENABLE_AI
+#include "whaleaiagents.h" // Whale
+#include "whaleaipanel.h" // Whale
+#endif
 #include "whaledefaultstyles.h" // Whale
 #include "whaledensitystyle.h" // Whale
 #include "whalesplitviewstartup.h" // Whale
@@ -340,6 +344,9 @@ int main(int argc, char **argv)
             styles->save();
             startWithStyle = true;
         }
+#if WHALE_ENABLE_AI
+        WhaleAiAgents::initReopenConversation(); // Whale: AI18, off for existing users
+#endif
     }
 
     // Whale: the toolbar density wraps the application style before the first widget exists (TD1).
@@ -447,6 +454,15 @@ int main(int argc, char **argv)
     }
 
     mainWindow->setSessionAutoSaveEnabled(GeneralSettings::rememberOpenedTabs());
+
+#if WHALE_ENABLE_AI
+    // Whale: AI18, the last conversation with the agent, also without the last session's tabs.
+    if (!parser.isSet(QStringLiteral("new-window"))) {
+        if (auto *aiPanel = mainWindow->findChild<WhaleAiPanel *>()) {
+            aiPanel->reopenLastConversation();
+        }
+    }
+#endif
 
 #ifdef Q_OS_MACOS
     app.installEventFilter(new FileOpenEventFilter(mainWindow));

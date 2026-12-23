@@ -46,6 +46,8 @@ struct WhaleAiConversation {
     QString folder; ///< the agent's working folder
     QString sessionId; ///< the agent's ACP session; empty if it never got one
     QString mode;
+    /** The agent had not finished its answer when this was saved: Orcinus was closed or crashed. */
+    bool interrupted = false;
     QJsonArray entries; ///< WhaleAiTranscript::record()
 
     /** @return A new conversation with a fresh id, created now. */
@@ -88,6 +90,13 @@ public:
     bool remove(const QString &id) const;
     /** Deletes those not updated within @p days (0: keeps all). @return How many went. */
     int prune(int days) const;
+
+    /** Remembers @p id (empty: none) as the conversation to reopen at the next start. */
+    void setLast(const QString &id) const;
+    /** @return The conversation remembered with setLast(); it may be gone meanwhile. */
+    QString last() const;
+    /** @return The lock file for @p id: the window that holds it is the one that continues the conversation. */
+    QString lockFileOf(const QString &id) const;
 
 private:
     QString fileOf(const QString &id) const;

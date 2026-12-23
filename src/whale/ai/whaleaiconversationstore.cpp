@@ -80,7 +80,7 @@ QString WhaleAiConversation::titleFor(const QJsonArray &entries)
 
 QJsonObject WhaleAiConversation::toJson() const
 {
-    return QJsonObject{
+    QJsonObject object{
         {QStringLiteral("version"), FormatVersion},
         {QStringLiteral("id"), id},
         {QStringLiteral("title"), title},
@@ -98,6 +98,10 @@ QJsonObject WhaleAiConversation::toJson() const
         {QStringLiteral("mode"), mode},
         {QStringLiteral("entries"), entries},
     };
+    if (interrupted) {
+        object.insert(QStringLiteral("interrupted"), true);
+    }
+    return object;
 }
 
 std::optional<WhaleAiConversation> WhaleAiConversation::fromJson(const QJsonObject &object)
@@ -132,6 +136,7 @@ std::optional<WhaleAiConversation> WhaleAiConversation::fromJson(const QJsonObje
     conversation.folder = object.value(QLatin1String("folder")).toString();
     conversation.sessionId = object.value(QLatin1String("sessionId")).toString();
     conversation.mode = object.value(QLatin1String("mode")).toString();
+    conversation.interrupted = object.value(QLatin1String("interrupted")).toBool();
     return conversation;
 }
 
@@ -237,4 +242,31 @@ int WhaleAiConversationStore::prune(int days) const
         }
     }
     return removed;
+}
+
+void WhaleAiConversationStore::setLast(const QString &id) const
+{
+    if (id == last() || !QDir().mkpath(m_folder)) {
+        return;
+    }
+    QSaveFile file(m_folder + QStringLiteral("/last"));
+    if (!file.open(QIODevice::WriteOnly)) {
+        qCWarning(WhaleAiDebug) << "Cannot remember the last conversation:" << file.errorString();
+        return;
+    }
+    file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+    file.write(id.toLatin1());
+    file.commit();
+}
+
+QString WhaleAiConversationStore::last() const
+{
+    QFile file(m_folder + QStringLiteral("/last"));
+    return file.open(QIODevice::ReadOnly) ? QString::fromLatin1(file.read(64)).trimmed() : QString();
+}
+
+QString WhaleAiConversationStore::lockFileOf(const QString &id) const
+{
+    const QString path = fileOf(id);
+    return path.isEmpty() ? QString() : path + QStringLiteral(".lock");
 }

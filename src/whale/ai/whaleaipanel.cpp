@@ -42,6 +42,7 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLocale>
+#include <QLockFile>
 #include <QMenu>
 #include <QMimeData>
 #include <QPlainTextEdit>
@@ -341,6 +342,18 @@ WhaleAiPanel::WhaleAiPanel(QWidget *parent)
     m_proposalBar->addAction(review);
     m_proposalBar->addAction(discard);
     upperLayout->addWidget(m_proposalBar);
+    // AI18: Orcinus was closed while the agent worked. Nothing goes on by itself.
+    m_interruptedBar = new KMessageWidget(i18nc("@info", "The agent was interrupted when Orcinus was closed."), upper);
+    m_interruptedBar->setObjectName(QStringLiteral("interrupted"));
+    m_interruptedBar->setMessageType(KMessageWidget::Information);
+    m_interruptedBar->setWordWrap(true);
+    m_interruptedBar->hide();
+    m_continueInterrupted = new QAction(QIcon::fromTheme(QStringLiteral("media-playback-start")), i18nc("@action:button", "Continue"), m_interruptedBar);
+    m_continueInterrupted->setObjectName(QStringLiteral("continueInterrupted"));
+    m_continueInterrupted->setToolTip(i18nc("@info:tooltip", "Asks the agent to check what is done and to go on"));
+    connect(m_continueInterrupted, &QAction::triggered, this, &WhaleAiPanel::continueInterrupted);
+    m_interruptedBar->addAction(m_continueInterrupted);
+    upperLayout->addWidget(m_interruptedBar);
     m_chips->setParent(upper);
     upperLayout->addWidget(m_chips);
     // Suggestions to start with (user, 2026-11-21): over the input, where a new conversation has room
@@ -1277,6 +1290,10 @@ bool WhaleAiPanel::sendPrompt(const QString &text)
     if (!m_session && !startSession()) {
         return false;
     }
+    m_reopenId.clear();
+    if (m_conversation && WhaleAiAgents::saveConversations()) {
+        WhaleAiConversationStore().setLast(m_conversation->id);
+    }
     // AI17a: a command of the agent ("/usage", "/compact …") goes alone, as one text block:
     // agents answer some commands only so (Claude's /usage gives its limits). Context, notes
     // and the system prompt wait for the next message. A path ("/home/…") is no command.
@@ -1418,7 +1435,7 @@ bool WhaleAiPanel::startSession()
         mcpServers.append(mcp->mcpServer(relay));
     }
     m_sessionStart = m_transcript->entryCount();
-    beginConversation(agent, directory);
+    const QString newId = beginConversation(agent, directory);
     m_resumeMode.clear();
     if (resumed) {
         // The same record goes on, once the agent has loaded its session.
@@ -1429,6 +1446,7 @@ bool WhaleAiPanel::startSession()
         m_session->setResumeSessionId(resumed->sessionId);
         m_transcript->addNotice(i18nc("@info %1 is the name of an AI agent, %2 a folder", "%1 continues the conversation in %2.", agent.name, directory));
     } else {
+        claimConversation(newId);
         m_transcript->addNotice(i18nc("@info %1 is the name of an AI agent, %2 a folder", "%1 works in %2.", agent.name, directory));
     }
 
@@ -1438,7 +1456,11 @@ bool WhaleAiPanel::startSession()
         m_resumePending = false;
         m_resumeMode.clear();
         m_systemPromptSent = false;
-        beginConversation(agent, directory);
+        const QString newId = beginConversation(agent, directory);
+        claimConversation(newId);
+        if (WhaleAiAgents::saveConversations()) {
+            WhaleAiConversationStore().setLast(newId);
+        }
         m_conversationStart = m_sessionStart;
         m_transcript->addNotice(i18nc("@info", "The agent could not continue the saved conversation, so this is a new one."),
                                 WhaleAiTranscript::Kind::Notice,
@@ -1736,6 +1758,7 @@ void WhaleAiPanel::stop()
     if (m_session->state() == WhaleAcpSession::State::Prompting) {
         m_session->cancel();
     } else if (m_session->state() == WhaleAcpSession::State::Starting || !m_pendingPrompt.isEmpty()) {
+        m_pendingPrompt.clear(); // stopped by the user, not interrupted
         endSession();
         m_transcript->addNotice(i18nc("@info", "Stopped."));
     }
@@ -1788,7 +1811,7 @@ void WhaleAiPanel::endSession(bool freeLocalModelNow)
     updateCommands();
 }
 
-void WhaleAiPanel::beginConversation(const WhaleAiAgent &agent, const QString &folder)
+QString WhaleAiPanel::beginConversation(const WhaleAiAgent &agent, const QString &folder)
 {
     m_saveTimer->stop();
     m_opened.reset();
@@ -1803,6 +1826,7 @@ void WhaleAiPanel::beginConversation(const WhaleAiAgent &agent, const QString &f
     m_conversationStart = m_transcript->entryCount();
     m_fresh = false;
     updateSuggestions();
+    return conversation.id;
 }
 
 void WhaleAiPanel::saveConversation()
@@ -1828,6 +1852,9 @@ void WhaleAiPanel::saveConversation()
             conversation.mode = mode->currentValue;
         }
     }
+    // AI18: still there after a crash or the end of Orcinus, else gone with the end of the turn.
+    conversation.interrupted = m_session && m_session->state() != WhaleAcpSession::State::Failed
+        && (m_session->state() == WhaleAcpSession::State::Prompting || !m_pendingPrompt.isEmpty());
     conversation.entries = entries;
     if (conversation.titleSource == WhaleAiConversation::TitleSource::Auto) {
         conversation.title = WhaleAiConversation::titleFor(entries);
@@ -1909,7 +1936,8 @@ std::optional<WhaleAiConversation> WhaleAiPanel::shownConversation() const
 
 bool WhaleAiPanel::canResumeOpened() const
 {
-    if (!m_opened || m_opened->sessionId.isEmpty() || m_opened->agentId != agentId() || !QFileInfo(m_opened->folder).isDir()) {
+    if (!m_opened || m_opened->sessionId.isEmpty() || m_opened->agentId != agentId() || !QFileInfo(m_opened->folder).isDir()
+        || !holdsConversation(m_opened->id)) {
         return false;
     }
     // The same program: another one would not know the session.
@@ -1933,7 +1961,8 @@ void WhaleAiPanel::fillConversationsMenu()
         action->setToolTip(i18nc("@info:tooltip %1 is the name of an AI agent, %2 a folder", "%1 in %2", conversation.agentName, conversation.folder));
         action->setCheckable(conversation.id == shown);
         action->setChecked(conversation.id == shown);
-        action->setEnabled(conversation.id != shown);
+        // Shown, but another window had it: to be opened again once that one is closed.
+        action->setEnabled(conversation.id != shown || !holdsConversation(shown));
         const QString id = conversation.id;
         connect(action, &QAction::triggered, this, [this, id] {
             openConversation(id);
@@ -1981,7 +2010,65 @@ void WhaleAiPanel::showAllConversations()
     }
 }
 
+bool WhaleAiPanel::claimConversation(const QString &id)
+{
+    if (!id.isEmpty() && holdsConversation(id)) {
+        return true;
+    }
+    m_conversationLock.reset();
+    m_heldConversation.clear();
+    const WhaleAiConversationStore store;
+    const QString path = store.lockFileOf(id);
+    if (path.isEmpty() || !QDir().mkpath(store.folder())) {
+        return false;
+    }
+    auto lock = std::make_unique<QLockFile>(path);
+    // Held as long as the window shows it; one left by a crash is seen by its dead process.
+    lock->setStaleLockTime(0);
+    if (!lock->tryLock(0)) {
+        return false;
+    }
+    m_conversationLock = std::move(lock);
+    m_heldConversation = id;
+    return true;
+}
+
+bool WhaleAiPanel::holdsConversation(const QString &id) const
+{
+    return m_conversationLock && m_heldConversation == id;
+}
+
+void WhaleAiPanel::reopenLastConversation()
+{
+    if (!WhaleAiAgents::reopenConversation() || !WhaleAiAgents::saveConversations() || !WhaleAiAgents::disclaimerAccepted() || m_session || m_opened) {
+        return;
+    }
+    const QString id = WhaleAiConversationStore().last();
+    // Claimed at once, so that the next window does not take it.
+    if (id.isEmpty() || !claimConversation(id)) {
+        return;
+    }
+    m_reopenId = id;
+    if (isVisible()) {
+        showConversation(std::exchange(m_reopenId, QString()), false);
+    }
+}
+
+void WhaleAiPanel::continueInterrupted()
+{
+    // In the conversation language, as the suggestions.
+    const KLocalizedString text =
+        ki18nc("@info a message to the AI agent", "Orcinus was closed while you were working. Check what is already done, then go on with the last task.");
+    const QString language = WhaleAiAgents::conversationLanguage();
+    sendPrompt(language.isEmpty() ? text.toString() : text.toString(QStringList{language}));
+}
+
 bool WhaleAiPanel::openConversation(const QString &id)
+{
+    return showConversation(id, true);
+}
+
+bool WhaleAiPanel::showConversation(const QString &id, bool byUser)
 {
     const bool busy = m_session && (m_session->state() == WhaleAcpSession::State::Starting || m_session->state() == WhaleAcpSession::State::Prompting);
     if (busy || !m_pendingPrompt.isEmpty()) {
@@ -1989,14 +2076,25 @@ bool WhaleAiPanel::openConversation(const QString &id)
     }
     const std::optional<WhaleAiConversation> conversation = WhaleAiConversationStore().load(id);
     if (!conversation) {
-        m_transcript->addNotice(i18nc("@info", "The saved conversation could not be read."), WhaleAiTranscript::Kind::Error);
+        if (byUser) {
+            m_transcript->addNotice(i18nc("@info", "The saved conversation could not be read."), WhaleAiTranscript::Kind::Error);
+        } else {
+            claimConversation(QString()); // deleted meanwhile: an empty panel, as ever
+        }
         return false;
     }
+    m_reopenId.clear();
     // The current one is saved and ends, as with a new conversation.
     endSession();
     WhaleAiChangeLog::of(window())->clear();
     m_transcript->clear();
-    Q_EMIT conversationCleared();
+    if (byUser) {
+        Q_EMIT conversationCleared(); // at the start the canvas shows its own tabs of the last time
+    }
+    const bool claimed = claimConversation(id);
+    if (claimed) {
+        WhaleAiConversationStore().setLast(id);
+    }
     m_transcript->restore(conversation->entries);
     m_opened = conversation;
     m_fresh = false;
@@ -2008,19 +2106,30 @@ bool WhaleAiPanel::openConversation(const QString &id)
             i18nc("@info %1 is the name of an AI agent", "The agent “%1” of this conversation is no longer set up.", conversation->agentName));
     }
     const QString date = QLocale().toString(conversation->updated, QLocale::ShortFormat);
-    m_transcript->addNotice(canResumeOpened()
-                                ? i18nc("@info %1 is a date and time", "Saved conversation of %1. The next message continues it.", date)
-                                : i18nc("@info %1 is a date and time", "Saved conversation of %1. The next message starts a new conversation.", date));
+    if (!claimed) {
+        m_transcript->addNotice(i18nc("@info %1 is a date and time",
+                                      "Saved conversation of %1. It is open in another window, so the next message starts a new conversation here.",
+                                      date));
+    } else if (canResumeOpened()) {
+        m_transcript->addNotice(i18nc("@info %1 is a date and time", "Saved conversation of %1. The next message continues it.", date));
+    } else {
+        m_transcript->addNotice(i18nc("@info %1 is a date and time", "Saved conversation of %1. The next message starts a new conversation.", date));
+    }
+    if (conversation->interrupted && canResumeOpened()) {
+        m_interruptedBar->show();
+    }
     // The view goes to the conversation's folder, where its agent goes on working, so what the
     // panel sends along (folder, selection) fits it (user, 2026-11-21).
-    if (!conversation->folder.isEmpty() && QFileInfo(conversation->folder).isDir()) {
+    if (byUser && !conversation->folder.isEmpty() && QFileInfo(conversation->folder).isDir()) {
         const QUrl folder = QUrl::fromLocalFile(conversation->folder);
         if (!folder.matches(url(), QUrl::StripTrailingSlash)) {
             Q_EMIT localUrlActivated(folder);
             m_transcript->addNotice(i18nc("@info %1 is a folder", "Opened the folder of this conversation: %1", conversation->folder));
         }
     }
-    m_input->setFocus();
+    if (byUser) {
+        m_input->setFocus();
+    }
     updateState();
     updateSessionInfo();
     return true;
@@ -2029,7 +2138,13 @@ bool WhaleAiPanel::openConversation(const QString &id)
 void WhaleAiPanel::newConversation()
 {
     m_opened.reset();
+    m_reopenId.clear();
     endSession();
+    // An ended conversation does not come back at the next start (AI18).
+    if (const WhaleAiConversationStore store; !m_heldConversation.isEmpty() && store.last() == m_heldConversation) {
+        store.setLast(QString());
+    }
+    claimConversation(QString());
     // What the agent changed stays; it can no longer be undone from here (user, 2026-11-16).
     WhaleAiChangeLog::of(window())->clear();
     m_transcript->clear();
@@ -2180,6 +2295,10 @@ void WhaleAiPanel::updateState()
     m_transcript->setAgentName(m_conversation ? m_conversation->agentName : m_opened ? m_opened->agentName : m_agents->currentText());
     // Opening another one ends this conversation: not in the middle of an answer.
     m_conversationsButton->setEnabled(!busy);
+    // Answered by the next message, whatever it is; without its agent nothing can go on.
+    if (!canResumeOpened()) {
+        m_interruptedBar->hide();
+    }
     // Not while the agent works: it may be changing the same things.
     const auto *log = window()->findChild<WhaleAiChangeLog *>(QString(), Qt::FindDirectChildrenOnly);
     m_undoChanges->setEnabled(!busy && log && log->count() > 0);
@@ -2641,6 +2760,14 @@ void WhaleAiPanel::showEvent(QShowEvent *event)
     // The window does not update a hidden panel.
     refreshContext();
     m_hiddenTimer->stop();
+    if (!m_reopenId.isEmpty()) {
+        // After the window has painted: a long conversation takes a moment.
+        QTimer::singleShot(0, this, [this] {
+            if (!m_reopenId.isEmpty()) {
+                showConversation(std::exchange(m_reopenId, QString()), false);
+            }
+        });
+    }
 }
 
 void WhaleAiPanel::hideEvent(QHideEvent *event)

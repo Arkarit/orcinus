@@ -94,6 +94,9 @@ private Q_SLOTS:
     void savedConversation();
     void openSavedConversation();
     void resumeSavedConversation();
+    void reopenLastConversation();
+    void interruptedConversation();
+    void conversationInTwoWindows();
     void memoryNotesSent();
     void memoryTools();
     void conversationTitle();
@@ -565,6 +568,154 @@ void WhaleAiPanelTest::resumeSavedConversation()
     QVERIFY(!panel.canResumeOpened());
     QVERIFY(panel.openedConversationId().isEmpty());
     QVERIFY(texts(panel).contains(QLatin1String("Now talking to Fake crash. The next message starts a new conversation.")));
+}
+
+void WhaleAiPanelTest::reopenLastConversation()
+{
+    const WhaleAiConversationStore store;
+    QString id;
+    {
+        WhaleAiPanel panel;
+        panel.setUrl(QUrl::fromLocalFile(m_work.path()));
+        QVERIFY(panel.sendPrompt(QStringLiteral("nopermission hello")));
+        QVERIFY(waitForReady(panel));
+        id = panel.conversationId();
+        QCOMPARE(store.last(), id);
+    }
+    QCOMPARE(store.last(), id);
+    QVERIFY(!store.load(id)->interrupted);
+
+    QTemporaryDir elsewhere;
+    auto reopened = [&elsewhere](WhaleAiPanel &panel) {
+        panel.setUrl(QUrl::fromLocalFile(elsewhere.path()));
+        panel.reopenLastConversation();
+        panel.show();
+        QTest::qWait(50);
+        return panel.openedConversationId();
+    };
+    {
+        // Off by default (existing users).
+        WhaleAiPanel panel;
+        QCOMPARE(reopened(panel), QString());
+    }
+    WhaleAiAgents::initReopenConversation();
+    QVERIFY(WhaleAiAgents::reopenConversation());
+    {
+        // Shown once the panel is, without an agent; the view and the canvas stay.
+        WhaleAiPanel panel;
+        QSignalSpy folderShown(&panel, &WhaleAiPanel::localUrlActivated);
+        QSignalSpy cleared(&panel, &WhaleAiPanel::conversationCleared);
+        panel.setUrl(QUrl::fromLocalFile(elsewhere.path()));
+        panel.reopenLastConversation();
+        QTest::qWait(50);
+        QCOMPARE(panel.openedConversationId(), QString());
+        panel.show();
+        QTRY_COMPARE(panel.openedConversationId(), id);
+        QVERIFY(!panel.session());
+        QVERIFY(panel.canResumeOpened());
+        QVERIFY(folderShown.isEmpty());
+        QVERIFY(cleared.isEmpty());
+        QVERIFY(panel.findChild<KMessageWidget *>(QStringLiteral("interrupted"))->isHidden());
+        QVERIFY(texts(panel).contains(QLatin1String("The next message continues it.")));
+        // The next message goes on where the agent worked.
+        QVERIFY(panel.sendPrompt(QStringLiteral("nopermission more")));
+        QVERIFY(waitForReady(panel));
+        QVERIFY(panel.session()->isResumed());
+        QCOMPARE(panel.conversationId(), id);
+        // Ended: it does not come back.
+        panel.newConversation();
+        QCOMPARE(store.last(), QString());
+    }
+    {
+        WhaleAiPanel panel;
+        QCOMPARE(reopened(panel), QString());
+    }
+    {
+        // Deleted meanwhile: an empty panel, no error.
+        store.setLast(QStringLiteral("0123-4567"));
+        WhaleAiPanel panel;
+        QCOMPARE(reopened(panel), QString());
+        QVERIFY(!kinds(panel).contains(WhaleAiTranscript::Kind::Error));
+    }
+    // The user's choice stays.
+    WhaleAiAgents::setReopenConversation(false);
+    WhaleAiAgents::initReopenConversation();
+    QVERIFY(!WhaleAiAgents::reopenConversation());
+    store.setLast(id);
+    WhaleAiPanel panel;
+    QCOMPARE(reopened(panel), QString());
+}
+
+void WhaleAiPanelTest::interruptedConversation()
+{
+    const WhaleAiConversationStore store;
+    WhaleAiAgents::setReopenConversation(true);
+    QString id;
+    {
+        WhaleAiPanel panel;
+        panel.setUrl(QUrl::fromLocalFile(m_work.path()));
+        QVERIFY(panel.sendPrompt(QStringLiteral("hello")));
+        QVERIFY(waitForPermission(panel));
+        id = panel.conversationId();
+        // Already in the file while the agent works: Orcinus may crash.
+        QTRY_VERIFY(store.load(id) && store.load(id)->interrupted);
+    }
+    QVERIFY(store.load(id)->interrupted);
+    {
+        WhaleAiPanel panel;
+        panel.setUrl(QUrl::fromLocalFile(m_work.path()));
+        panel.show();
+        panel.reopenLastConversation();
+        QCOMPARE(panel.openedConversationId(), id);
+        auto *bar = panel.findChild<KMessageWidget *>(QStringLiteral("interrupted"));
+        QVERIFY(!bar->isHidden());
+        // Nothing goes on by itself.
+        QTest::qWait(100);
+        QVERIFY(!panel.session());
+        panel.findChild<QAction *>(QStringLiteral("continueInterrupted"))->trigger();
+        QVERIFY(bar->isHidden());
+        QVERIFY(texts(panel).contains(QLatin1String("Orcinus was closed while you were working.")));
+        QWidget *permission = waitForPermission(panel);
+        QVERIFY(permission);
+        QVERIFY(panel.session()->isResumed());
+        QCOMPARE(panel.conversationId(), id);
+        // Stopped by the user: that is no interruption.
+        panel.stop();
+        QVERIFY(waitForReady(panel));
+        QVERIFY(!store.load(id)->interrupted);
+    }
+    QVERIFY(!store.load(id)->interrupted);
+}
+
+void WhaleAiPanelTest::conversationInTwoWindows()
+{
+    const WhaleAiConversationStore store;
+    WhaleAiAgents::setReopenConversation(true);
+    auto first = std::make_unique<WhaleAiPanel>();
+    first->setUrl(QUrl::fromLocalFile(m_work.path()));
+    QVERIFY(first->sendPrompt(QStringLiteral("nopermission hello")));
+    QVERIFY(waitForReady(*first));
+    const QString id = first->conversationId();
+
+    WhaleAiPanel second;
+    second.setUrl(QUrl::fromLocalFile(m_work.path()));
+    second.show();
+    // Not at the start: the first window has it.
+    second.reopenLastConversation();
+    QCOMPARE(second.openedConversationId(), QString());
+    // Opened by the user: to read only.
+    QVERIFY(second.openConversation(id));
+    QVERIFY(!second.canResumeOpened());
+    QVERIFY(texts(second).contains(QLatin1String("It is open in another window")));
+    // Once the first window is gone, it can be opened again and goes on.
+    first.reset();
+    auto *menu = second.findChild<QMenu *>(QStringLiteral("conversationsMenu"));
+    Q_EMIT menu->aboutToShow();
+    auto *entry = menu->findChild<QAction *>(QStringLiteral("conversation-") + id);
+    QVERIFY(entry && entry->isEnabled());
+    entry->trigger();
+    QVERIFY(second.canResumeOpened());
+    QCOMPARE(store.last(), id);
 }
 
 void WhaleAiPanelTest::memoryNotesSent()

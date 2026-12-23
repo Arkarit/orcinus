@@ -233,6 +233,7 @@ QJsonObject WhaleDevAi::state() const
     }
 
     const QWidget *stop = aiPanel->findChild<QWidget *>(QStringLiteral("stop"));
+    const QWidget *interrupted = aiPanel->findChild<QWidget *>(QStringLiteral("interrupted"));
     const QWidget *dock = qobject_cast<QWidget *>(aiPanel->parent());
     // AI17: the session line with its tooltip (tokens, cost) and the agent's commands.
     const QLabel *info = aiPanel->findChild<QLabel *>(QStringLiteral("sessionInfo"));
@@ -258,6 +259,7 @@ QJsonObject WhaleDevAi::state() const
         {QStringLiteral("conversation"), m_conversation},
         {QStringLiteral("conversationId"), aiPanel->conversationId()},
         {QStringLiteral("openedConversationId"), aiPanel->openedConversationId()},
+        {QStringLiteral("interrupted"), interrupted && !interrupted->isHidden()},
         {QStringLiteral("resumed"), session && session->isResumed()},
         {QStringLiteral("prompts"), m_prompts},
         {QStringLiteral("turnsFinished"), m_turnsFinished},

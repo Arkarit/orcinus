@@ -16,6 +16,7 @@
 #include "whaleaimemory.h"
 
 #include <functional>
+#include <memory>
 #include <optional>
 
 #include <QPointer>
@@ -23,6 +24,7 @@
 
 class KBusyIndicatorWidget;
 class KMessageWidget;
+class QLockFile;
 class QCheckBox;
 class QComboBox;
 class QImage;
@@ -115,6 +117,11 @@ public:
      * saved). Not while the agent works. @return False if it cannot be opened.
      */
     bool openConversation(const QString &id);
+    /**
+     * AI18: shows the conversation of the last time again, once the panel is visible; only from
+     * its file, no agent starts. Not if the user does not want it, or another window has it.
+     */
+    void reopenLastConversation();
     /** @return The id of the opened saved conversation while it shows (AI14b); empty otherwise. */
     QString openedConversationId() const;
     /** @return Where images pasted into the input are kept. */
@@ -208,6 +215,13 @@ private:
     bool rememberByUser(const QString &text, bool global);
     /** A button of a memory note in the transcript (Forget, Keep, Discard, Undo). */
     void memoryButtonClicked(const QString &key, const QString &buttonId);
+    /** Shows the saved conversation @p id; @p byUser also goes to its folder and into the input. */
+    bool showConversation(const QString &id, bool byUser);
+    /** Makes this window the one that continues @p id (empty: none). @return False if another one is. */
+    bool claimConversation(const QString &id);
+    bool holdsConversation(const QString &id) const;
+    /** Asks the agent to go on with what the end of Orcinus interrupted (AI18). */
+    void continueInterrupted();
     void showProposal(const WhaleAiAgent &agent);
     /** Add… of the proposal bar: the agent dialog, filled in, for the user to edit and confirm. */
     void reviewProposal();
@@ -255,8 +269,8 @@ private:
     void updateSessionInfo();
     void openLink(const QString &link);
     void updateModes();
-    /** AI14: a new saved conversation from the next entry on, of the session that starts. */
-    void beginConversation(const WhaleAiAgent &agent, const QString &folder);
+    /** AI14: a new saved conversation from the next entry on, of the session that starts. @return Its id. */
+    QString beginConversation(const WhaleAiAgent &agent, const QString &folder);
     /** Saves the conversation now (if it has a message of the user and saving is on). */
     void saveConversation();
     /** The menu of the saved conversations: the latest ones and "Show All…". */
@@ -266,6 +280,8 @@ private:
     QStackedWidget *m_stack = nullptr;
     QComboBox *m_agents = nullptr;
     KMessageWidget *m_proposalBar = nullptr;
+    KMessageWidget *m_interruptedBar = nullptr; ///< AI18
+    QAction *m_continueInterrupted = nullptr;
     std::optional<WhaleAiAgent> m_proposal;
     QToolButton *m_newConversation = nullptr;
     QToolButton *m_undoChanges = nullptr; ///< "Undo the agent's changes" (AI9e)
@@ -319,6 +335,9 @@ private:
     int m_conversationStart = 0; ///< its first entry in the transcript
     QTimer *m_saveTimer = nullptr;
     std::optional<WhaleAiConversation> m_opened; ///< the saved conversation shown, until the next one starts (AI14b)
+    std::unique_ptr<QLockFile> m_conversationLock; ///< of the conversation this window continues (AI18)
+    QString m_heldConversation; ///< its id
+    QString m_reopenId; ///< to show once the panel is visible (AI18)
     bool m_resumePending = false; ///< the agent is asked to load m_conversation's session; not saved meanwhile (AI14c)
     int m_sessionStart = 0; ///< the first entry of the running session in the transcript
     QString m_resumeMode; ///< the mode the resumed conversation had

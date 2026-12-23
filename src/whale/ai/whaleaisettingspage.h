@@ -114,6 +114,7 @@ private:
     QCheckBox *m_allowAdmin = nullptr; ///< agents may use pkexec
     QComboBox *m_conversationLanguage = nullptr; ///< empty data: same as Orcinus
     QCheckBox *m_saveConversations = nullptr; ///< AI14
+    QCheckBox *m_reopenConversation = nullptr; ///< AI18
     QSpinBox *m_keepConversations = nullptr; ///< days; 0: always
     WhaleAiMemoryWidget *m_memoryWidget = nullptr; ///< AI16e
 };

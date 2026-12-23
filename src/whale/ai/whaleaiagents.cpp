@@ -41,6 +41,7 @@ const char ShowActionsKey[] = "ShowActions";
 const char ShowTimestampsKey[] = "ShowTimestamps";
 const char InputHeightKey[] = "InputHeight";
 const char SaveConversationsKey[] = "SaveConversations";
+const char ReopenConversationKey[] = "ReopenConversation";
 const char KeepConversationsDaysKey[] = "KeepConversationsDays";
 const char ExportActionsKey[] = "ExportActions";
 const char ExportTimesKey[] = "ExportTimes";
@@ -772,6 +773,25 @@ void setSaveConversations(bool save)
     KConfigGroup group = aiGroup();
     group.writeEntry(SaveConversationsKey, save);
     Dolphin::syncConfig(group);
+}
+
+bool reopenConversation()
+{
+    return aiGroup().readEntry(ReopenConversationKey, false);
+}
+
+void setReopenConversation(bool reopen)
+{
+    KConfigGroup group = aiGroup();
+    group.writeEntry(ReopenConversationKey, reopen);
+    Dolphin::syncConfig(group);
+}
+
+void initReopenConversation()
+{
+    if (!aiGroup().hasKey(ReopenConversationKey)) {
+        setReopenConversation(true);
+    }
 }
 
 int keepConversationsDays()

@@ -241,8 +241,16 @@ WhaleAiSettingsPage::WhaleAiSettingsPage(QWidget *parent)
     m_keepConversations->setValue(WhaleAiAgents::keepConversationsDays());
     m_keepConversations->setEnabled(m_saveConversations->isChecked());
     conversationForm->addRow(i18nc("@label:spinbox", "Keep for:"), m_keepConversations);
+    m_reopenConversation = new QCheckBox(i18nc("@option:check", "Reopen the last conversation at startup"), conversationGroup);
+    m_reopenConversation->setObjectName(QStringLiteral("reopenConversation"));
+    m_reopenConversation->setToolTip(i18nc("@info:tooltip", "Only shows it. The agent starts, and uses tokens, with your next message."));
+    m_reopenConversation->setChecked(WhaleAiAgents::reopenConversation());
+    m_reopenConversation->setEnabled(m_saveConversations->isChecked());
+    conversationForm->addRow(m_reopenConversation);
+    connect(m_reopenConversation, &QCheckBox::toggled, this, &WhaleAiSettingsPage::changed);
     connect(m_saveConversations, &QCheckBox::toggled, this, [this](bool on) {
         m_keepConversations->setEnabled(on);
+        m_reopenConversation->setEnabled(on);
         Q_EMIT changed();
     });
     connect(m_keepConversations, &QSpinBox::valueChanged, this, &WhaleAiSettingsPage::changed);
@@ -358,6 +366,7 @@ void WhaleAiSettingsPage::applySettings()
     WhaleAiAgents::setConversationLanguage(m_conversationLanguage->currentData().toString());
     WhaleAiAgents::setSaveConversations(m_saveConversations->isChecked());
     WhaleAiAgents::setKeepConversationsDays(m_keepConversations->value());
+    WhaleAiAgents::setReopenConversation(m_reopenConversation->isChecked());
     m_memoryWidget->apply();
 }
 
@@ -371,6 +380,7 @@ void WhaleAiSettingsPage::restoreDefaults()
     m_conversationLanguage->setCurrentIndex(0);
     m_saveConversations->setChecked(true);
     m_keepConversations->setValue(90);
+    m_reopenConversation->setChecked(true);
     m_memoryWidget->restoreDefaults();
 }
 

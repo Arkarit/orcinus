@@ -230,6 +230,14 @@ void setInputHeight(int height);
 /** @return Whether the panel saves its conversations (AI14; on by default). */
 bool saveConversations();
 void setSaveConversations(bool save);
+/**
+ * @return Whether the first window shows the last conversation again after a start. Off unless
+ *         chosen; new users get it on (main.cpp).
+ */
+bool reopenConversation();
+void setReopenConversation(bool reopen);
+/** Turns it on for a new user, unless they chose already. */
+void initReopenConversation();
 /** @return For how many days saved conversations are kept (0: always; default 90). */
 int keepConversationsDays();
 void setKeepConversationsDays(int days);
