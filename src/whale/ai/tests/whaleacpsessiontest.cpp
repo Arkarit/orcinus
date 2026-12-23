@@ -159,7 +159,8 @@ void WhaleAcpSessionTest::promptTurn()
 
     // The user allows the write the agent asks for.
     WhaleAcpPermissionRequest asked;
-    connect(session, &WhaleAcpSession::permissionRequested, this, [session, &asked](const WhaleAcpPermissionRequest &request) {
+    const QObject context; // ends the connection with this test
+    connect(session, &WhaleAcpSession::permissionRequested, &context, [session, &asked](const WhaleAcpPermissionRequest &request) {
         asked = request;
         QCOMPARE(session->pendingPermissions().size(), 1);
         session->answerPermission(request.key, QStringLiteral("yes"));
@@ -293,7 +294,8 @@ void WhaleAcpSessionTest::cancelAnswersPermission()
     WhaleAcpSession *session = startSession(QStringLiteral("basic"));
     QSignalSpy withdrawn(session, &WhaleAcpSession::permissionWithdrawn);
     QString key;
-    connect(session, &WhaleAcpSession::permissionRequested, this, [session, &key](const WhaleAcpPermissionRequest &request) {
+    const QObject context; // ends the connection with this test
+    connect(session, &WhaleAcpSession::permissionRequested, &context, [session, &key](const WhaleAcpPermissionRequest &request) {
         key = request.key;
         session->cancel();
     });

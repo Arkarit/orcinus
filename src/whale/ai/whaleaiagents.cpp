@@ -648,8 +648,10 @@ localAgent(const WhaleAiLocalProvider &provider, const WhaleAiLocalModel &model,
 QString uniqueId(const QString &base, const QList<WhaleAiAgent> &agents)
 {
     QString stem = base.toLower();
-    stem.replace(QRegularExpression(QStringLiteral("[^a-z0-9]+")), QStringLiteral("-"));
-    stem.remove(QRegularExpression(QStringLiteral("^-+|-+$")));
+    static const QRegularExpression separators(QStringLiteral("[^a-z0-9]+"));
+    static const QRegularExpression outerDashes(QStringLiteral("^-+|-+$"));
+    stem.replace(separators, QStringLiteral("-"));
+    stem.remove(outerDashes);
     if (stem.isEmpty()) {
         stem = QStringLiteral("agent");
     }

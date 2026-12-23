@@ -159,8 +159,8 @@ private:
 
     struct Entry {
         WhaleTreeWalker::Outcome outcome;
-        quint64 owner;
-        quint64 lastUse;
+        quint64 owner = 0;
+        quint64 lastUse = 0;
     };
 
     static Key keyOf(const QUrl &root, const Orcinus::TreeScanner::Options &options);

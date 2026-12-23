@@ -66,12 +66,12 @@ protected:
 private:
     struct PluginEntry {
         KPluginMetaData metaData;
-        QListWidgetItem *item;
+        QListWidgetItem *item = nullptr;
         /** Where the settings go when they are created. */
         QVBoxLayout *layout = nullptr;
         /** The plugin's pages and the tab "AI Tools", in a tab widget if more than one. */
         QWidget *settings = nullptr;
-        QList<Orcinus::SettingsPage *> pages;
+        QList<Orcinus::SettingsPage *> pages = {};
         WhaleAiToolsSettingsPage *aiTools = nullptr;
         bool settingsCreated = false;
         bool settingsModified = false;

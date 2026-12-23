@@ -198,7 +198,10 @@ Q_SIGNALS:
      * @param urls The items the operation was started for.
      * @param newUrls Rename: the new URLs of the renamed items; otherwise empty.
      */
-    void operationFinished(FileOperations::Operation operation, const QList<QUrl> &urls, FileOperations::Result result, const QList<QUrl> &newUrls);
+    void operationFinished(Orcinus::FileOperations::Operation operation,
+                           const QList<QUrl> &urls,
+                           Orcinus::FileOperations::Result result,
+                           const QList<QUrl> &newUrls);
 
 protected:
     explicit FileOperations(QObject *parent = nullptr);

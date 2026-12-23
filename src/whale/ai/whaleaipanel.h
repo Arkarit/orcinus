@@ -331,7 +331,7 @@ private:
             Proposed, ///< to keep (Manual): Keep, Discard
             Forgotten, ///< forgotten at once (Automatic): Undo
             ToForget, ///< to forget (Manual): Forget, Keep
-        } type;
+        } type = Kept;
         WhaleAiNote note;
     };
     QHash<QString, MemoryAction> m_memoryActions;

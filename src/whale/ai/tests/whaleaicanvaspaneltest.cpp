@@ -259,14 +259,15 @@ void WhaleAiCanvasPanelTest::testKeysStayInCanvas()
 
     int deleted = 0;
     int reloaded = 0;
+    const QObject context; // ends the connection with this test
     auto deleteAction = new QAction(m_window);
     deleteAction->setShortcut(Qt::Key_Delete);
-    connect(deleteAction, &QAction::triggered, [&deleted] {
+    connect(deleteAction, &QAction::triggered, &context, [&deleted] {
         ++deleted;
     });
     auto reloadAction = new QAction(m_window);
     reloadAction->setShortcut(Qt::Key_F5);
-    connect(reloadAction, &QAction::triggered, [&reloaded] {
+    connect(reloadAction, &QAction::triggered, &context, [&reloaded] {
         ++reloaded;
     });
     m_window->addAction(deleteAction);

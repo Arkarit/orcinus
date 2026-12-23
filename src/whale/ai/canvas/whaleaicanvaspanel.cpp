@@ -641,7 +641,7 @@ void WhaleAiCanvasPanel::showTabMenu(const QPoint &position)
             keepTool(id);
         }
     });
-    connect(menu.addAction(QIcon::fromTheme(QStringLiteral("view-refresh")), i18nc("@action:inmenu", "Reload")), &QAction::triggered, tab, [this, tab] {
+    connect(menu.addAction(QIcon::fromTheme(QStringLiteral("view-refresh")), i18nc("@action:inmenu", "Reload")), &QAction::triggered, tab, [tab] {
         if (!tab->isBlocked()) {
             tab->load();
         }

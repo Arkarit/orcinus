@@ -152,7 +152,7 @@ Q_SIGNALS:
      * collected and reported once the event loop is idle, so items() is up to date
      * when the signal arrives.
      */
-    void selectionChanged(const Selection &selection);
+    void selectionChanged(const Orcinus::Selection &selection);
 
 protected:
     explicit ViewContext(QObject *parent = nullptr);

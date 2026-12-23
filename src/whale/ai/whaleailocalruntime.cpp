@@ -1299,7 +1299,7 @@ void WhaleAiLocalRuntime::runLms(const QStringList &arguments, const std::functi
         done(exitCode, process->readAllStandardOutput(), process->readAllStandardError());
         process->deleteLater();
     };
-    connect(process, &QProcess::finished, this, [process, finish](int exitCode, QProcess::ExitStatus status) {
+    connect(process, &QProcess::finished, this, [finish](int exitCode, QProcess::ExitStatus status) {
         finish(status == QProcess::NormalExit ? exitCode : -1);
     });
     connect(process, &QProcess::errorOccurred, this, [finish](QProcess::ProcessError error) {

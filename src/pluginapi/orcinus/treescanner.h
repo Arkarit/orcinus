@@ -103,14 +103,14 @@ Q_SIGNALS:
     /**
      * The scan is complete. @p root is the root folder with the tree below it.
      */
-    void finished(const TreeNode &root);
+    void finished(const Orcinus::TreeNode &root);
 
     void canceled();
 
     /**
      * The scan could not be done. @p message describes it for the user.
      */
-    void failed(TreeScanner::Error error, const QString &message);
+    void failed(Orcinus::TreeScanner::Error error, const QString &message);
 
 protected:
     explicit TreeScanner(QObject *parent = nullptr);

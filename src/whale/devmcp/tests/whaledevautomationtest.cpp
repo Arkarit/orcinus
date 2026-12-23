@@ -540,7 +540,6 @@ void WhaleDevAutomationTest::testSetSelection()
 
     // Activation through the same host API: entering a folder.
     const QString sub = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub")).toString();
-    const QString typed = m_dir->path() + QStringLiteral("/sub");
     QVERIFY(m_automation->activateItems(0, {sub}).value(QStringLiteral("ok")).toBool());
     QVERIFY(reaches(expect({{QStringLiteral("url"), sub}, {QStringLiteral("panes.0.viewId"), QStringLiteral("whale_testlist")}})));
 }

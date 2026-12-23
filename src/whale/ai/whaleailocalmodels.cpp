@@ -44,7 +44,8 @@ QStringList processArguments(const QString &procPath, qint64 pid)
 /** @return Whether @p arguments are those of a Strata server: python …/serve/server.py --engine strata … */
 bool strataServerArguments(const QStringList &arguments)
 {
-    const qsizetype script = arguments.indexOf(QRegularExpression(QStringLiteral(".*(^|/)serve/server\\.py$")));
+    static const QRegularExpression serverScript(QStringLiteral(".*(^|/)serve/server\\.py$"));
+    const qsizetype script = arguments.indexOf(serverScript);
     const qsizetype engine = arguments.indexOf(QStringLiteral("--engine"));
     return script >= 0 && engine > script && arguments.value(engine + 1) == StrataId;
 }

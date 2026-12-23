@@ -2038,6 +2038,9 @@ QJsonObject WhaleDevAutomation::deliverDrag(DolphinViewContainer *target, const 
     } else {
         // The file list's own item view (KItemListContainer's QGraphicsView), or the active column's.
         const auto [graphicsView, itemListView, model] = activeItemList(target->view());
+        if (!graphicsView || !itemListView || !model) {
+            return failure(QStringLiteral("the target file list shows no item view"));
+        }
         widget = graphicsView->viewport();
         if (item.isEmpty()) {
             position = QPoint(widget->width() - 20, widget->height() - 20);

@@ -73,8 +73,8 @@ WhaleViewer::WhaleViewer(DolphinView *source, const WhaleViewerList &list, QWidg
     , m_loadTimer(new QTimer(this))
     , m_overlayTimer(new QTimer(this))
     , m_cursorTimer(new QTimer(this))
-    , m_overlayFade(new QVariantAnimation(this))
     , m_overlayWidget(new WhaleViewerOverlay(this))
+    , m_overlayFade(new QVariantAnimation(this))
 {
     setAttribute(Qt::WA_DeleteOnClose);
     setAttribute(Qt::WA_OpaquePaintEvent);

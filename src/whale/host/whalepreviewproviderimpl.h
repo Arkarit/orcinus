@@ -67,10 +67,10 @@ public:
 
 private:
     struct Pending {
-        KIO::PreviewJob *job;
+        KIO::PreviewJob *job = nullptr;
         KFileItem item;
         QSize size;
-        qreal devicePixelRatio;
+        qreal devicePixelRatio = 1;
     };
 
     void updateEnabled();
