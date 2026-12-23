@@ -29,10 +29,13 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OWN_CODE = ("src/whale/", "src/pluginapi/")
+# Built by plugin authors against the installed API, not by Orcinus: not in its compile commands.
+NOT_BUILT_HERE = "src/pluginapi/examples/"
 HEADER_FILTER = r".*/src/(whale|pluginapi)/.*"
 
 # Not non-pod-global-static: our file-local QString constants are cheap and harmless.
@@ -49,9 +52,12 @@ TIDY_CHECKS = [
     "-bugprone-easily-swappable-parameters",
     "-bugprone-implicit-widening-of-multiplication-result",
     "-bugprone-narrowing-conversions",
+    "-bugprone-signed-bitwise",  # Qt's flags; new in clang-tidy 23
     "-bugprone-suspicious-include",  # the moc includes
     "-clang-analyzer-optin.core.EnumCastOutOfRange",  # QFlags, QSizePolicy
     "-performance-enum-size",
+    "-performance-use-std-move",  # new in clang-tidy 23, small gains only
+    "-performance-implicit-conversion-in-loop",  # for (const QJsonValue &value : array)
 ]
 # Tests may crash on an empty optional: that is a failed test.
 TIDY_CHECKS_OFF_IN_TESTS = [
@@ -59,6 +65,9 @@ TIDY_CHECKS_OFF_IN_TESTS = [
     "-bugprone-assignment-in-if-condition",
     "-clang-analyzer-security.FloatLoopCounter",
 ]
+
+# Flags of a GCC build that Clang refuses or complains about (the first one comes with Arch's Qt).
+GCC_ONLY_FLAGS = re.compile(r" (-mno-direct-extern-access|-Wlogical-op)(?= |$)")
 
 # How many files that include a changed header are analyzed besides its own .cpp file.
 MAX_OTHER_USERS = 3
@@ -80,7 +89,7 @@ def git(*arguments):
 
 
 def is_own_code(path):
-    return path.startswith(OWN_CODE) and path.endswith((".cpp", ".h"))
+    return path.startswith(OWN_CODE) and not path.startswith(NOT_BUILT_HERE) and path.endswith((".cpp", ".h"))
 
 
 def changed_files(arguments):
@@ -108,16 +117,25 @@ def changed_lines(path, revision):
     return lines
 
 
-def compiled_files(build_dir):
+def compiled_files(build_dir, copy_dir):
+    """The files of this build; writes its compile commands without GCC's own flags to copy_dir."""
     database = build_dir / "compile_commands.json"
     if not database.is_file():
         raise AnalysisError(f"{database} is missing: configure and build first, or name another directory with --build-dir")
+    entries = json.loads(database.read_text())
     files = set()
-    for entry in json.loads(database.read_text()):
+    for entry in entries:
+        entry["command"] = GCC_ONLY_FLAGS.sub("", entry["command"])
         path = Path(os.path.realpath(os.path.join(entry["directory"], entry["file"])))
         if path.is_relative_to(ROOT):
             files.add(str(path.relative_to(ROOT)))
+    (copy_dir / "compile_commands.json").write_text(json.dumps(entries))
     return files
+
+
+def included_names(path):
+    text = (ROOT / path).read_text(errors="replace")
+    return {Path(name).name for name in re.findall(r'^\s*#\s*include\s*[<"]([^">]+)[">]', text, re.MULTILINE)}
 
 
 def translation_units(files, compiled):
@@ -134,10 +152,16 @@ def translation_units(files, compiled):
                 missing.append(path)
             continue
         if not sources:
-            sources = {unit: (ROOT / unit).read_text(errors="replace") for unit in sorted(compiled)}
+            sources = {path: included_names(path) for path in sorted(compiled | set(git("ls-files", "--", "src/**.h").splitlines()))}
         own = path[:-2] + ".cpp"
-        include = re.compile(r'^\s*#\s*include\s*[<"](?:[^">]*/)?' + re.escape(Path(path).name) + r'[">]', re.MULTILINE)
-        users = [unit for unit, text in sources.items() if unit != own and include.search(text)]
+        # The files that include it, or else those that do so through another header.
+        users, headers, seen = [], {path}, set()
+        while headers and not users:
+            seen |= headers
+            names = {Path(header).name for header in headers}
+            including = [file for file, included in sources.items() if file != own and file not in seen and included & names]
+            users = [file for file in including if file.endswith(".cpp")]
+            headers = {file for file in including if file.endswith(".h")}
         users.sort(key=lambda unit: "/tests/" in unit)  # tests last
         found = ([own] if own in compiled else []) + users[:MAX_OTHER_USERS]
         units.update(found)
@@ -146,12 +170,12 @@ def translation_units(files, compiled):
     return sorted(units), missing
 
 
-def analyze(tool, unit, build_dir):
+def analyze(tool, unit, database_dir):
     if tool == "clazy":
-        command = ["clazy-standalone", "-p", str(build_dir), f"--checks={CLAZY_CHECKS}", f"--header-filter={HEADER_FILTER}"]
+        command = ["clazy-standalone", "-p", str(database_dir), f"--checks={CLAZY_CHECKS}", f"--header-filter={HEADER_FILTER}"]
     else:
         checks = TIDY_CHECKS + (TIDY_CHECKS_OFF_IN_TESTS if "/tests/" in unit else [])
-        command = ["clang-tidy", "-p", str(build_dir), "--quiet", f"--checks={','.join(checks)}", f"--header-filter={HEADER_FILTER}"]
+        command = ["clang-tidy", "-p", str(database_dir), "--quiet", f"--checks={','.join(checks)}", f"--header-filter={HEADER_FILTER}"]
     result = subprocess.run(["nice", "-n", "10", *command, str(ROOT / unit)], cwd=ROOT, capture_output=True, text=True, errors="replace")
     findings, problems = {}, []
     excerpt = None
@@ -164,6 +188,8 @@ def analyze(tool, unit, build_dir):
                 excerpt.add(int(shown[1]))
             elif ": note: " in line:
                 excerpt = None
+            elif line.startswith("error: "):  # about the command, not a place in the code
+                problems.append(f"{tool} on {unit}: {line}")
             continue
         excerpt = None
         check = match["check"] or ""
@@ -211,6 +237,7 @@ def main():
     what.add_argument("--install-hook", action="store_true", help="install the pre-commit hook in this clone")
     parser.add_argument("--build-dir", type=Path, default=ROOT.parent / "build-whale")
     parser.add_argument("--tool", choices=("clazy", "clang-tidy"), help="only this one")
+    parser.add_argument("--skip-unbuilt", action="store_true", help="only mention files the build leaves out (CI: no dev automation)")
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 2))
     arguments = parser.parse_args()
 
@@ -233,17 +260,27 @@ def main():
         if not shutil.which(program):
             raise AnalysisError(f"{program} is not installed")
     build_dir = arguments.build_dir.resolve()
-    compiled = compiled_files(build_dir)
+    with tempfile.TemporaryDirectory(prefix="orcinus-analysis-") as directory:
+        return run(arguments, tools, files, lines, build_dir, Path(directory))
+
+
+def run(arguments, tools, files, lines, build_dir, database_dir):
+    compiled = compiled_files(build_dir, database_dir)
     if arguments.all:
         # Headers are seen through the files that include them; what this build leaves out is no error here.
         units, missing = sorted(path for path in files if path in compiled), []
     else:
         units, missing = translation_units(files, compiled)
 
-    findings, problems = {}, [f"{path} is not part of the build in {build_dir}: build first" for path in missing]
+    findings, problems = {}, []
+    for path in missing:
+        if arguments.skip_unbuilt:
+            print(f"Skipped, not part of this build: {path}", file=sys.stderr)
+        else:
+            problems.append(f"{path} is not part of the build in {build_dir}: build first")
     print(f"Static analysis: {len(files)} files, {len(units)} to analyze", file=sys.stderr)
     with concurrent.futures.ThreadPoolExecutor(arguments.jobs) as pool:
-        for found, failed in pool.map(lambda job: analyze(*job, build_dir), [(tool, unit) for tool in tools for unit in units]):
+        for found, failed in pool.map(lambda job: analyze(*job, database_dir), [(tool, unit) for tool in tools for unit in units]):
             findings.update(found)
             problems += failed
 

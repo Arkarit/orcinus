@@ -8,7 +8,7 @@ name: CI
 
 on:
   push:
-    branches: [master]
+    branches: [master, dev-2.0]
   pull_request:
   workflow_dispatch:
 
@@ -24,7 +24,7 @@ jobs:
       - name: Install dependencies
         run: |
           pacman -Syu --noconfirm --needed \
-            base-devel git cmake ninja clang python python-dbus gettext dbus \
+            base-devel git cmake ninja clang clazy python python-dbus gettext dbus \
             extra-cmake-modules qt6-base qt6-multimedia \
             kcmutils knewstuff kcoreaddons ki18n kdbusaddons kbookmarks kconfig kio kparts \
             solid kiconthemes kcompletion ktextwidgets knotifications kcrash kwindowsystem \
@@ -39,9 +39,10 @@ jobs:
           fetch-depth: 0
 
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTING=ON -DWHALE_TESTS_OWN_HOME=ON
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DBUILD_TESTING=ON -DWHALE_TESTS_OWN_HOME=ON -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
 
       - name: Build
+        id: build
         run: cmake --build build
 
       - name: Test
@@ -55,7 +56,9 @@ jobs:
       - name: Release configuration
         run: cmake -DBUILD_DIR=build -P cmake/WhaleReleaseCheck.cmake
 
-      - name: Formatting of the changed lines
+      - name: Find the revision to compare with
+        id: base
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           git config --global --add safe.directory "$PWD"
           if [ "${{ github.event_name }}" = pull_request ]; then
@@ -66,11 +69,21 @@ jobs:
           if ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
             base="$(git rev-parse HEAD~1)"
           fi
-          diff="$(git clang-format --diff --extensions cpp,h "${base}" HEAD || true)"
+          echo "revision=${base}" >> "$GITHUB_OUTPUT"
+
+      - name: Formatting of the changed lines
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        run: |
+          diff="$(git clang-format --diff --extensions cpp,h "${{ steps.base.outputs.revision }}" HEAD || true)"
           if [ -n "${diff}" ] && ! echo "${diff}" | grep -qE '^(no modified files to format|clang-format did not modify any files)$'; then
             echo "${diff}"
             exit 1
           fi
+
+      - name: Static analysis of the changed lines
+        # Clazy and clang-tidy on our own code; also when a test failed. Locally: the pre-commit hook.
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        run: python3 ci/static-analysis.py --build-dir build --skip-unbuilt --jobs "$(nproc)" --base "${{ steps.base.outputs.revision }}"
 
   release-test:
     # The installed release build next to Arch's Dolphin, checked as a new user (release plan
