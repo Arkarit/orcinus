@@ -574,11 +574,15 @@ void WhaleAiCanvasPanel::fillToolsMenu()
         if (open.contains(id)) {
             continue;
         }
+        // Read again: the manifest may be gone or half written since ids() (an agent at work).
+        const auto tool = m_store.tool(id);
+        if (!tool) {
+            continue;
+        }
         if (!separated) {
             menu->addSeparator();
             separated = true;
         }
-        const auto tool = m_store.tool(id);
         QAction *action = menu->addAction(QIcon::fromTheme(tool->icon, QIcon::fromTheme(QStringLiteral("tools"))), tool->name);
         action->setObjectName(QStringLiteral("tool"));
         action->setToolTip(tool->description);
