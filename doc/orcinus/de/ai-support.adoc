@@ -68,7 +68,7 @@ Was er davon benutzen darf, bestimmst Du: unter _Einstellungen → Orcinus einri
 
 Anfangs dürfen Werkzeuge, die nur lesen, benutzt werden, alles andere fragt. Fragt Orcinus nach, siehst Du das Plugin, das Werkzeug und was der Agent ihm übergeben will, und antwortest mit _Einmal erlauben_, _Immer erlauben_ (ab jetzt ohne Nachfrage) oder _Ablehnen_. In einem Modus, der nur lesen darf, werden Werkzeuge, die etwas ändern, ohnehin abgelehnt.
 
-Plugins können auch eine Nachricht an den Agenten vorbereiten. _Nachricht vorschlagen_ in der Git-Seitenleiste und im Commit-Fenster zum Beispiel setzt eine Bitte ins Eingabefeld. Du kannst sie ergänzen und schickst sie ab. Der Agent liest dann die Änderungen und trägt seine Nachricht direkt ins Commit-Formular ein. Dort prüfst Du sie und committest selbst.
+Plugins können auch eine Nachricht an den Agenten vorbereiten. _Nachricht vorschlagen_ in der Git-Seitenleiste und im Commit-Fenster zum Beispiel setzt eine Bitte ins Eingabefeld. Du kannst sie ergänzen und schickst sie ab. Der Agent liest dann die Änderungen und trägt seine Nachricht direkt ins Commit-Formular ein. Dort prüfst Du sie und committest selbst. Schlägt ein Commit fehl, etwa weil ein Hook des Repositorys ihn ablehnt, setzt das Git-Plugin die Fehlermeldung von Git zusammen mit der Bitte um eine Erklärung ins Eingabefeld.
 
 [#ai-limits]
 ===== Grenzen

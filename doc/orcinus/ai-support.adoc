@@ -67,7 +67,7 @@ You decide what it may use: in _Settings → Plugins_, choose the plugin and ope
 
 At first, tools that only read can be used, and everything else asks. When Orcinus asks, you see the plugin, the tool and what the agent wants to pass to it, and you answer with _Allow Once_, _Always Allow_ (from now on without asking) or _Deny_. In a read-only mode, tools that change something are refused anyway.
 
-Plugins can also prepare a message for the agent. _Suggest Message_ in the Git panel and the commit window, for example, puts a request into the input field. You can add to it, and you send it. The agent then reads the changes and puts its message straight into the commit form, where you check it and commit yourself.
+Plugins can also prepare a message for the agent. _Suggest Message_ in the Git panel and the commit window, for example, puts a request into the input field. You can add to it, and you send it. The agent then reads the changes and puts its message straight into the commit form, where you check it and commit yourself. If a commit fails, for example because a hook of the repository refuses it, the Git plugin puts Git's error message into the input field together with a request to explain it.
 
 [#ai-limits]
 ===== Limits
