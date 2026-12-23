@@ -55,6 +55,21 @@ Mit jeder Nachricht bekommt der Agent den Ordner der aktiven Ansicht, die ausgew
 
 Er kann Ordner öffnen, Dateien auswählen, den Ansichtsmodus wechseln, die Ansicht teilen, eine Reihe von Einstellungen und Profilen ändern und die meisten Aktionen aus den Menüs ausführen. Jede dieser Aktionen erscheint als Zeile im Gespräch. Mit dem Feld _Aktionen_ blendest Du sie aus.
 
+[#ai-plugin-tools]
+===== Werkzeuge von Plugins
+
+Plugins können eigene Werkzeuge mitbringen. Mit dem Git-Plugin zum Beispiel kann der Agent den Status, die Änderungen und das Log lesen, committen, Branches wechseln, fetchen, pullen und pushen. Die Menüeinträge der Plugins selbst sind für den Agenten tabu.
+
+Was er davon benutzen darf, bestimmst Du: unter _Einstellungen → Orcinus einrichten … → Plugins_ das Plugin wählen und den Reiter _KI-Werkzeuge_ öffnen. Jedes Werkzeug, jede Art von Werkzeug (liest, ändert etwas auf diesem Rechner, erreicht andere Rechner) oder alle auf einmal lassen sich einstellen auf
+
+* *Darf benutzen*: Der Agent benutzt es, ohne zu fragen,
+* *Fragen*: Du bestätigst jede Benutzung im Gespräch,
+* *Nicht benutzen*: Der Agent erfährt nicht einmal, dass es das Werkzeug gibt.
+
+Anfangs dürfen Werkzeuge, die nur lesen, benutzt werden, alles andere fragt. Fragt Orcinus nach, siehst Du das Plugin, das Werkzeug und was der Agent ihm übergeben will, und antwortest mit _Einmal erlauben_, _Immer erlauben_ (ab jetzt ohne Nachfrage) oder _Ablehnen_. In einem Modus, der nur lesen darf, werden Werkzeuge, die etwas ändern, ohnehin abgelehnt.
+
+Plugins können auch eine Nachricht an den Agenten vorbereiten. _Nachricht vorschlagen_ in der Git-Seitenleiste und im Commit-Fenster zum Beispiel setzt eine Bitte ins Eingabefeld. Du kannst sie ergänzen und schickst sie ab. Der Agent liest dann die Änderungen und trägt seine Nachricht direkt ins Commit-Formular ein. Dort prüfst Du sie und committest selbst.
+
 [#ai-limits]
 ===== Grenzen
 
@@ -89,6 +104,7 @@ Ist es erlaubt (_KI-Unterstützung → Agenten → Administratorrechte → Agent
 === Gespräche und Gedächtnis
 
 * *Gespräche speichern* (_KI-Unterstützung → Gedächtnis → Gespräche_, standardmäßig an, 90 Tage lang): Der Knopf _Gespeicherte Gespräche_ listet sie auf. Ein Agent, der das kann, setzt ein gespeichertes Gespräch genau da fort, wo es aufgehört hat. Im selben Menü kannst Du das angezeigte Gespräch als PDF, Markdown oder Text *exportieren*.
+* *Nach einem Neustart* (_Letztes Gespräch beim Start wieder öffnen_, für neue Benutzer an): Die KI-Seitenleiste zeigt das letzte Gespräch wieder. Das kostet keine Tokens; der Agent startet erst mit Deiner nächsten Nachricht. Wurde Orcinus beendet, während der Agent arbeitete, sagt die Seitenleiste das und bietet _Weiter_ an. Ein Gespräch lässt sich immer nur in einem Fenster fortsetzen; ein anderes Fenster zeigt es nur an.
 * *Sprache:* Die Agenten antworten in der Sprache von Orcinus oder in der, die Du unter _Mit Agenten sprechen in_ einstellst.
 * *Gedächtnis:* kurze Notizen, die der Agent in jedes Gespräch mitbekommt, für alle Ordner oder für einen Ordner und seine Unterordner. Etwa: „Rechnungen kommen in einen Ordner pro Jahr, PDFs behalten ihre Namen.“
 ** _Manuell_ (Voreinstellung): Der Agent schlägt eine Notiz vor, und Du behältst oder verwirfst sie.

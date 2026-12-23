@@ -562,8 +562,15 @@ void WhaleTreeCacheTest::testChangeRightAfterScan()
         const QString file = path(QStringLiteral("sub/round%1.txt").arg(round));
         QVERIFY(scanner.scan(QUrl::fromLocalFile(m_dir->path())));
         // Wait for the worker, but not for its outcome to arrive (generously: while many tests
-        // start in parallel, even this small scan took over 5 seconds).
-        QTRY_COMPARE_WITH_TIMEOUT(WhaleTreeScannerImpl::runningWorkers(), 0, 30000);
+        // start in parallel, even this small scan took over 5 seconds). Not QTRY: it counts its
+        // steps instead of the time, and in CI (Qt 6.12) it gave up "after 30000 ms" in a test
+        // that took 3.85 s in all; qWaitFor() waits for a real deadline.
+        QVERIFY2(QTest::qWaitFor(
+                     []() {
+                         return WhaleTreeScannerImpl::runningWorkers() == 0;
+                     },
+                     30000),
+                 qPrintable(QStringLiteral("round %1: %2 workers still running").arg(round).arg(WhaleTreeScannerImpl::runningWorkers())));
         writeFile(file, 1);
         QTRY_COMPARE(finished.count(), 1);
         QTest::qWait(20);

@@ -1717,7 +1717,7 @@ the first window:
   Defaults.
 - Tests: panel `reopenLastConversation`, `interruptedConversation`, `conversationInTwoWindows`;
   settings page `reopenConversation`; `test_ai_acceptance.py` step F (restart and kill).
-- Not done: an agent that outlives Orcinus (own process, reattach); wait for daily use of AI18.
+- Not done: an agent that outlives Orcinus (own process, reattach); evaluate first, see #42.
 
 ## Open
 
