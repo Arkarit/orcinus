@@ -7,6 +7,7 @@
 #include "whaleaiwindowtools.h"
 
 #include "config-dolphin.h"
+#include "dolphindockwidget.h"
 #include "dolphinmainwindow.h"
 #include "dolphintabpage.h"
 #include "dolphintabwidget.h"
@@ -17,6 +18,7 @@
 #include "whalestyles.h"
 #include "whaleviewer.h"
 #include "whaleviewerlist.h"
+#include "whalewindowplugins.h"
 #if HAVE_MPV
 #include "whalevideoplayer.h"
 #endif
@@ -32,6 +34,7 @@
 #include <QScreen>
 #include <QSplitter>
 
+#include <array>
 #include <cmath>
 
 namespace
@@ -56,25 +59,44 @@ QJsonObject failed(bool *error, const QString &message)
 
 struct Panel {
     QString id;
-    QString dockName;
+    QDockWidget *dock;
 };
 
-const QList<Panel> &panels()
+/**
+ * The panels of @p window: Orcinus' own, then those of window plugins (#35) as
+ * "plugin:<pluginId>/<panelId>", the names profiles use. Missing ones (the terminal where no
+ * terminal may be used, the AI panels without AI support) are left out.
+ */
+QList<Panel> panels(DolphinMainWindow *window)
 {
-    static const QList<Panel> list{
-        {QStringLiteral("places"), QStringLiteral("placesDock")},
-        {QStringLiteral("information"), QStringLiteral("infoDock")},
-        {QStringLiteral("folders"), QStringLiteral("foldersDock")},
-        {QStringLiteral("terminal"), QStringLiteral("terminalDock")},
-        {QStringLiteral("ai"), QStringLiteral("aiDock")},
-    };
-    return list;
+    static const std::array<std::pair<QLatin1String, QLatin1String>, 6> ownPanels{{
+        {QLatin1String("places"), QLatin1String("placesDock")},
+        {QLatin1String("information"), QLatin1String("infoDock")},
+        {QLatin1String("folders"), QLatin1String("foldersDock")},
+        {QLatin1String("terminal"), QLatin1String("terminalDock")},
+        {QLatin1String("ai"), QLatin1String("aiDock")},
+        {QLatin1String("canvas"), QLatin1String("aiCanvasDock")},
+    }};
+    QList<Panel> result;
+    for (const auto &[id, dockName] : ownPanels) {
+        if (auto *dock = window->findChild<QDockWidget *>(dockName)) {
+            result.append({id, dock});
+        }
+    }
+    if (const WhaleWindowPlugins *plugins = window->whaleWindowPlugins()) {
+        const auto pluginPanels = plugins->pluginPanels();
+        for (const WhaleWindowPlugins::PluginPanel &panel : pluginPanels) {
+            result.append({QStringLiteral("plugin:%1/%2").arg(panel.pluginId, panel.panelId), panel.dock});
+        }
+    }
+    return result;
 }
 
-QStringList panelIds()
+QStringList panelIds(DolphinMainWindow *window)
 {
     QStringList ids;
-    for (const Panel &panel : panels()) {
+    const QList<Panel> all = panels(window);
+    for (const Panel &panel : all) {
         ids.append(panel.id);
     }
     return ids;
@@ -233,11 +255,9 @@ QJsonObject getWindowState(DolphinMainWindow *window)
     }
 
     QJsonArray panelArray;
-    for (const Panel &panel : panels()) {
-        const auto *dock = window->findChild<QDockWidget *>(panel.dockName);
-        if (!dock) {
-            continue;
-        }
+    const QList<Panel> allPanels = panels(window);
+    for (const Panel &panel : allPanels) {
+        const QDockWidget *dock = panel.dock;
         QJsonObject entry{{QStringLiteral("id"), panel.id},
                           {QStringLiteral("title"), KLocalizedString::removeAcceleratorMarker(dock->windowTitle())},
                           {QStringLiteral("visible"), dock->isVisible()}};
@@ -358,13 +378,14 @@ QJsonObject setPanelWidth(DolphinMainWindow *window, const QJsonObject &argument
     const QString id = arguments.value(QLatin1String("panel")).toString();
     const QJsonValue widthValue = arguments.value(QLatin1String("width"));
     QDockWidget *dock = nullptr;
-    for (const Panel &panel : panels()) {
+    const QList<Panel> allPanels = panels(window);
+    for (const Panel &panel : allPanels) {
         if (panel.id == id) {
-            dock = window->findChild<QDockWidget *>(panel.dockName);
+            dock = panel.dock;
         }
     }
     if (!dock) {
-        return failed(error, QStringLiteral("\"panel\" must be one of %1.").arg(panelIds().join(QStringLiteral(", "))));
+        return failed(error, QStringLiteral("\"panel\" must be one of %1.").arg(panelIds(window).join(QStringLiteral(", "))));
     }
     if (!widthValue.isDouble()) {
         return failed(error, QStringLiteral("\"width\" must be a number of pixels."));
@@ -626,10 +647,11 @@ QList<WhaleAiWindowTool> WhaleAiWindowTools::create(DolphinMainWindow *window)
          {QStringLiteral("state"), QStringLiteral("width"), QStringLiteral("height")}},
         {QStringLiteral("set_panel_width"),
          QStringLiteral("Set the width of a panel"),
-         QStringLiteral("Sets the width of a visible panel of the Orcinus window (Places, Information, Folders, Terminal, AI). Show a "
+         QStringLiteral("Sets the width of a visible panel of the Orcinus window: places, information, folders, terminal, ai, "
+                        "canvas, or a panel of a plugin (plugin:<pluginId>/<panelId>; get_window_state lists the ids). Show a "
                         "hidden panel first with trigger_action."),
          false,
-         {{QStringLiteral("panel"), property(QStringLiteral("string"), QStringLiteral("Panel id"), panelIds())},
+         {{QStringLiteral("panel"), property(QStringLiteral("string"), QStringLiteral("Panel id from get_window_state"))},
           {QStringLiteral("width"), property(QStringLiteral("integer"), QStringLiteral("Width in pixels"))}},
          {QStringLiteral("panel"), QStringLiteral("width")},
          bind(setPanelWidth)},

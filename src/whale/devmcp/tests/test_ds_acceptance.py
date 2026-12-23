@@ -79,8 +79,6 @@ def run(args, work):
             "styles.lastStyle": "compact",
             "styles.menu": ["whale_style_" + id for id in SHIPPED] + MENU_TAIL,
             "styles.current.split": "false", "styles.current.statusBar": "FullWidth",
-            "styles.current.panels": "places=true,folders=false,information=false,terminal=false"
-                                     + (",ai=false,canvas=false" if args.ai_canvas else ""),
             "styles.menuBarVisible": False,
             "toolbars.global.layout": MAIN_DEFAULT}, focus=False)
         # The location bar is in the row of its toolbar where there is room (offscreen windows start small).
@@ -88,6 +86,11 @@ def run(args, work):
         s.expect("A: File View Toolbar", {"window.width": 1200, "panes.0.toolbar.layout": FILE_VIEW_DEFAULT,
                                           "panes.0.toolbar.locationBar.wrapped": False}, focus=False)
         current = state["styles"]["current"]
+        # Without the panels of plugin modules installed on this computer (orcinus-git): a first
+        # start keeps them enabled, and profiles name their panels as "plugin:<id>/<panel>".
+        own_panels = ",".join(p for p in current["panels"].split(",") if not p.startswith("plugin:"))
+        check(own_panels == "places=true,folders=false,information=false,terminal=false"
+              + (",ai=false,canvas=false" if args.ai_canvas else ""), "A: panels", current["panels"])
         check("ViewMode=2" in current["viewStyle.left"], "A: Compact view", current["viewStyle.left"])
         check(current["filterBar.left"].startswith("visible=false,"), "A: no filter bar", current["filterBar.left"])
         check(styles_file.exists(), "A: the profiles are saved")

@@ -8,6 +8,7 @@
 
 #include "dolphin_directoryviewpropertysettings.h"
 #include "dolphin_generalsettings.h"
+#include "dolphindockwidget.h"
 #include "dolphinmainwindow.h"
 #include "dolphintabpage.h"
 #include "dolphintabwidget.h"
@@ -16,6 +17,7 @@
 #include "settings/viewmodes/viewmodesettings.h"
 #include "views/dolphinview.h"
 #include "views/viewproperties.h"
+#include "whalepluginregistry.h"
 #include "whalesplitlock.h"
 #include "whalestyleelement.h"
 #include "whalestyleelements.h"
@@ -23,6 +25,7 @@
 #include "whaleviewhost.h"
 #include "whaleviewregistry.h"
 #include "whaleviewservices.h"
+#include "whalewindowplugins.h"
 
 #include <KActionCollection>
 #include <KLocalizedString>
@@ -1061,6 +1064,57 @@ constexpr std::array<Panel, 6> panels{{
     {QLatin1String("canvas"), QLatin1String("aiCanvasDock")},
 }};
 
+// Panels of window plugins (#35) are named "plugin:<pluginId>/<panelId>". Not the dock's object
+// name: "plugin_<pluginId>_<panelId>" cannot be split again when an ID contains "_".
+const QLatin1String pluginPanelPrefix("plugin:");
+
+QString pluginPanelName(const WhaleWindowPlugins::PluginPanel &panel)
+{
+    return pluginPanelPrefix + panel.pluginId + u'/' + panel.panelId;
+}
+
+QList<WhaleWindowPlugins::PluginPanel> pluginPanels(const DolphinMainWindow *window)
+{
+    const WhaleWindowPlugins *plugins = window->whaleWindowPlugins();
+    return plugins ? plugins->pluginPanels() : QList<WhaleWindowPlugins::PluginPanel>();
+}
+
+// The title of the plugin panel @p name for the user: as an open window shows it, else the
+// name of its plugin (the plugin is disabled or not installed), else the name itself.
+QString pluginPanelTitle(const QString &name)
+{
+    const QWidgetList widgets = QApplication::topLevelWidgets();
+    for (const QWidget *widget : widgets) {
+        if (const auto *window = qobject_cast<const DolphinMainWindow *>(widget)) {
+            const auto panels = pluginPanels(window);
+            for (const WhaleWindowPlugins::PluginPanel &panel : panels) {
+                if (pluginPanelName(panel) == name) {
+                    // Without the accelerator KAcceleratorManager may have added.
+                    return KLocalizedString::removeAcceleratorMarker(panel.dock->windowTitle());
+                }
+            }
+        }
+    }
+    const QString pluginId = name.mid(pluginPanelPrefix.size()).section(u'/', 0, 0);
+    return pluginId.isEmpty() ? name : WhalePluginRegistry::instance()->pluginName(pluginId);
+}
+
+bool switchedOn(const QList<std::pair<QString, bool>> &switches, const QString &name)
+{
+    const auto it = std::find_if(switches.cbegin(), switches.cend(), [&name](const auto &entry) {
+        return entry.first == name;
+    });
+    return it != switches.cend() && it->second;
+}
+
+void setDockShown(QDockWidget *dock, bool shown)
+{
+    if (dock->isHidden() == shown) {
+        // As the panel's action in the menu does; the window's state keeps it.
+        dock->setVisible(shown);
+    }
+}
+
 class PanelsElement : public WhaleStyleElement
 {
 public:
@@ -1081,6 +1135,10 @@ public:
                 switches.append({panel.name, !dock->isHidden()});
             }
         }
+        const auto plugins = pluginPanels(window);
+        for (const WhaleWindowPlugins::PluginPanel &panel : plugins) {
+            switches.append({pluginPanelName(panel), !panel.dock->isHidden()});
+        }
         return switchesText(switches);
     }
     void apply(DolphinMainWindow *window, const QString &value) const override
@@ -1095,14 +1153,12 @@ public:
                 continue;
             }
             // A panel the value does not name is hidden, as for a profile from before the panel.
-            const auto it = std::find_if(switches.cbegin(), switches.cend(), [&panel](const auto &entry) {
-                return entry.first == panel.name;
-            });
-            const bool shown = it != switches.cend() && it->second;
-            if (dock->isHidden() == shown) {
-                // As the panel's action in the menu does; the window's state keeps it.
-                dock->setVisible(shown);
-            }
+            setDockShown(dock, switchedOn(switches, panel.name));
+        }
+        // The same for the panels of plugins; names of plugins that are missing are skipped.
+        const auto plugins = pluginPanels(window);
+        for (const WhaleWindowPlugins::PluginPanel &panel : plugins) {
+            setDockShown(panel.dock, switchedOn(switches, pluginPanelName(panel)));
         }
     }
     QString describe(const QString &value) const override
@@ -1125,6 +1181,8 @@ public:
                 shown.append(i18nc("@item:intext panel", "AI Assistant"));
             } else if (name == QLatin1String("canvas")) {
                 shown.append(i18nc("@item:intext panel", "AI Canvas"));
+            } else if (name.startsWith(pluginPanelPrefix)) {
+                shown.append(pluginPanelTitle(name));
             }
         }
         return shown.isEmpty() ? i18nc("@item:intext style element value", "None shown")

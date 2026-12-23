@@ -30,9 +30,12 @@
 #include "views/versioncontrol/versioncontrolobserver.h"
 #include "whaleaimcpserver.h"
 #include "whaleaitoolpermissions.h"
+#include "whaleaiwindowtools.h"
 #include "whalepluginmetadata.h"
 #include "whalepluginregistry.h"
 #include "whalepluginssettingspage.h"
+#include "whalestyleelement.h"
+#include "whalestyleelements.h"
 #include "whaleviewregistry.h"
 
 #include <KActionCollection>
@@ -45,6 +48,8 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QLabel>
 #include <QListWidget>
 #include <QMenu>
@@ -114,6 +119,8 @@ private Q_SLOTS:
     void testRevealLeavesTheUsersSelection();
     void testOpenUrlTargets();
     void testClosingTheWindowWithAShownPanel();
+    void testProfilesShowAndHideThePanel();
+    void testTheAgentSeesAndSizesThePanel();
     void testPluginSettings();
     void testPanelSettings();
     void testClosingTheWindowWithOpenSettings();
@@ -641,6 +648,78 @@ void WhaleWindowPluginsTest::testClosingTheWindowWithAShownPanel()
     m_mainWindow.reset();
     QVERIFY(!label);
     QVERIFY(!ext);
+}
+
+void WhaleWindowPluginsTest::testProfilesShowAndHideThePanel()
+{
+    QVERIFY(showMainWindow());
+    const WhaleStyleElement *panels = WhaleStyleElements::self().element(QStringLiteral("panels"));
+    QVERIFY(panels);
+    const QString name = QStringLiteral("plugin:%1/testpanel").arg(testId);
+    dock()->setWindowTitle(QStringLiteral("&Test Panel")); // as KAcceleratorManager does
+
+    // Saved with the panel shown, applied with it hidden: shown again.
+    dock()->show();
+    QTRY_VERIFY(dock()->isVisible());
+    const QString shown = panels->capture(m_mainWindow.data());
+    QVERIFY2(shown.contains(name + QStringLiteral("=true")), qPrintable(shown));
+    QVERIFY2(panels->describe(shown).contains(QStringLiteral("Test Panel")), qPrintable(panels->describe(shown)));
+    QVERIFY(!panels->describe(shown).contains(u'&'));
+    dock()->hide();
+    QVERIFY(panels->capture(m_mainWindow.data()).contains(name + QStringLiteral("=false")));
+    panels->apply(m_mainWindow.data(), shown);
+    QTRY_VERIFY(dock()->isVisible());
+
+    // A profile from before the panel hides it, as it does with Orcinus' own panels.
+    panels->apply(m_mainWindow.data(), QStringLiteral("places=false,folders=false,information=false,terminal=false"));
+    QTRY_VERIFY(!dock()->isVisible());
+
+    // Panels of plugins that are missing are skipped, and named by their plugin.
+    const QString missing = QStringLiteral("plugin:orcinus_missing/panel=true");
+    panels->apply(m_mainWindow.data(), missing);
+    QVERIFY(!dock()->isVisible());
+    QVERIFY2(panels->describe(missing).contains(QStringLiteral("orcinus_missing")), qPrintable(panels->describe(missing)));
+}
+
+void WhaleWindowPluginsTest::testTheAgentSeesAndSizesThePanel()
+{
+    QVERIFY(showMainWindow());
+    const QList<WhaleAiWindowTool> tools = WhaleAiWindowTools::create(m_mainWindow.data());
+    const auto call = [&tools](const QString &name, const QJsonObject &arguments, bool *error) {
+        for (const WhaleAiWindowTool &tool : tools) {
+            if (tool.name == name) {
+                QString notice;
+                return tool.call(arguments, error, &notice);
+            }
+        }
+        *error = true;
+        return QJsonObject();
+    };
+    const QString id = QStringLiteral("plugin:%1/testpanel").arg(testId);
+    const auto entry = [&call, &id]() {
+        bool error = false;
+        const QJsonArray panels = call(QStringLiteral("get_window_state"), {}, &error).value(QLatin1String("panels")).toArray();
+        for (const QJsonValue &panel : panels) {
+            if (panel.toObject().value(QLatin1String("id")).toString() == id) {
+                return panel.toObject();
+            }
+        }
+        return QJsonObject();
+    };
+    QCOMPARE(entry().value(QLatin1String("title")).toString(), QStringLiteral("Test Panel"));
+    QCOMPARE(entry().value(QLatin1String("visible")).toBool(), false);
+
+    dock()->setFloating(true); // a floating dock takes its width as it is
+    dock()->show();
+    QTRY_VERIFY(dock()->isVisible());
+    QVERIFY(entry().value(QLatin1String("visible")).toBool());
+    bool error = false;
+    call(QStringLiteral("set_panel_width"), {{QStringLiteral("panel"), id}, {QStringLiteral("width"), 321}}, &error);
+    QVERIFY(!error);
+    QTRY_COMPARE(dock()->width(), 321);
+
+    call(QStringLiteral("set_panel_width"), {{QStringLiteral("panel"), QStringLiteral("plugin:nothing/here")}, {QStringLiteral("width"), 321}}, &error);
+    QVERIFY(error);
 }
 
 void WhaleWindowPluginsTest::testPluginSettings()

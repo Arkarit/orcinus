@@ -10,6 +10,7 @@
 #include <QList>
 #include <QObject>
 #include <QPointer>
+#include <QString>
 
 class DolphinDockWidget;
 class DolphinMainWindow;
@@ -66,6 +67,18 @@ public:
      *         empty string.
      */
     QString pluginOfPanel(const QString &dockName) const;
+
+    /** A panel of a window plugin. */
+    struct PluginPanel {
+        QString pluginId;
+        QString panelId;
+        DolphinDockWidget *dock;
+    };
+
+    /**
+     * @return The panels of all window plugins, in the order they were created.
+     */
+    QList<PluginPanel> pluginPanels() const;
 
     /**
      * @return The dock widgets with the panels of the plugin @p pluginId.

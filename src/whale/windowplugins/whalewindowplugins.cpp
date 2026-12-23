@@ -240,6 +240,16 @@ QString WhaleWindowPlugins::pluginOfPanel(const QString &dockName) const
     return QString();
 }
 
+QList<WhaleWindowPlugins::PluginPanel> WhaleWindowPlugins::pluginPanels() const
+{
+    QList<PluginPanel> result;
+    result.reserve(m_panels.size());
+    for (const PanelSlot *slot : m_panels) {
+        result.append({slot->pluginId, slot->panelId, slot->dock});
+    }
+    return result;
+}
+
 QList<DolphinDockWidget *> WhaleWindowPlugins::panelsOfPlugin(const QString &pluginId) const
 {
     QList<DolphinDockWidget *> docks;

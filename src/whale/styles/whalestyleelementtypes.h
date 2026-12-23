@@ -22,7 +22,9 @@ class WhaleStyleElements;
  *   (the text last; a hidden filter bar has none)
  * - "zoom": "Icons=48,128;Compact=16,32;Details=22,32" (icon size, preview size)
  * - "statusBar": "Small", "FullWidth" or "Disabled"
- * - "toolBars", "panels": "name=true,name=false"; names not listed are left as they are
+ * - "toolBars": "name=true,name=false"; toolbars not listed are left as they are
+ * - "panels": "name=true,name=false"; panels not listed are hidden. Panels of window plugins are
+ *   named "plugin:<pluginId>/<panelId>"; those of plugins that are missing are skipped
  *
  * Applying works on the current tab of the window. Like a change by the user, it is what new
  * windows, tabs and splits start from (E3): the split view is remembered, the styles go to the
