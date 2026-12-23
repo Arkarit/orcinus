@@ -437,7 +437,8 @@ void WhaleTreeCacheTest::testInvalidation()
     QStringList paths;
     std::function<void(const Orcinus::TreeNode &)> collect = [&](const Orcinus::TreeNode &node) {
         paths.append(node.path().mid(root.size()));
-        for (const Orcinus::TreeNode &entry : node.children()) {
+        const auto children = node.children();
+        for (const Orcinus::TreeNode &entry : children) {
             collect(entry);
         }
     };

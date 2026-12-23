@@ -312,7 +312,8 @@ void WhaleWindowPluginsTest::testTheModuleProvidesItsVersionControlPlugin()
     setEnabled(testId, false);
     QCOMPARE(pluginFor(), QString());
 
-    for (const KPluginMetaData &metaData : VersionControlObserver::availablePlugins()) {
+    const auto available = VersionControlObserver::availablePlugins();
+    for (const KPluginMetaData &metaData : available) {
         QVERIFY(!metaData.pluginId().startsWith(QLatin1String("orcinus_testwindow")));
     }
 }
@@ -388,7 +389,8 @@ void WhaleWindowPluginsTest::testTheMenuComesBeforeSettings()
     // Rebuilding the menu bar does not add the menu twice.
     plugins()->plugMenus();
     int count = 0;
-    for (QAction *action : m_mainWindow->menuBar()->actions()) {
+    const QList<QAction *> menus = m_mainWindow->menuBar()->actions();
+    for (QAction *action : menus) {
         count += (action->menu() && action->menu()->objectName() == QLatin1String("plugin_orcinus_testwindow_menu")) ? 1 : 0;
     }
     QCOMPARE(count, 1);
@@ -729,7 +731,8 @@ void WhaleWindowPluginsTest::testPanelSettings()
         return label->isVisible();
     });
     QVERIFY(link != links.cend());
-    Q_EMIT(*link)->linkActivated(QString());
+    QLabel *label = *link;
+    Q_EMIT label->linkActivated(QString());
     QTRY_VERIFY(settings->findChild<QCheckBox *>(QStringLiteral("orcinusTestPluginSettings_box")));
     QTRY_VERIFY(settings->findChild<QCheckBox *>(QStringLiteral("orcinusTestPluginSettings_box"))->isVisible());
 }

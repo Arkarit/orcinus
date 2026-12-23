@@ -688,7 +688,8 @@ QJsonObject WhaleAiMcpServer::handle(const QJsonObject &message, const std::func
                             windowTool.required,
                             windowTool.propertyOrder));
         }
-        for (const WhaleAiPluginTool &pluginTool : pluginTools()) {
+        const QList<WhaleAiPluginTool> fromPlugins = pluginTools();
+        for (const WhaleAiPluginTool &pluginTool : fromPlugins) {
             all.append(pluginToolEntry(pluginTool));
         }
         return response(id, {{QStringLiteral("tools"), all}});
@@ -744,7 +745,8 @@ bool WhaleAiMcpServer::isPluginToolName(const QString &name)
 QString WhaleAiMcpServer::checkArguments(const Orcinus::AiToolInfo &info, const QJsonObject &arguments)
 {
     const QJsonObject properties = info.properties();
-    for (const QString &name : info.required()) {
+    const QStringList required = info.required();
+    for (const QString &name : required) {
         if (!arguments.contains(name) || arguments.value(name).isNull()) {
             return QStringLiteral("\"%1\" is required.").arg(name);
         }

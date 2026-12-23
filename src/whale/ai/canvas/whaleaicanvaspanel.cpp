@@ -227,7 +227,7 @@ WhaleAiCanvasPanel::WhaleAiCanvasPanel(QWidget *parent)
     layout->setContentsMargins(8, 4, 8, 4);
     layout->addWidget(m_tabs);
     setFocusProxy(m_canvas);
-    readSettings();
+    WhaleAiCanvasPanel::readSettings();
 }
 
 WhaleAiCanvasPanel::~WhaleAiCanvasPanel()

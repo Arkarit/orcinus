@@ -69,7 +69,8 @@ WhalePluginsSettingsPage::WhalePluginsSettingsPage(QWidget *parent, DolphinMainW
     QList<WhalePluginMetaData::Rejected> rejected;
     const QList<KPluginMetaData> modules = WhalePluginMetaData::findCompatible(WhalePluginMetaData::moduleNamespace(), &rejected);
     const QList<KPluginMetaData> views = WhalePluginMetaData::findCompatible(WhaleViewRegistry::pluginNamespace(), &rejected);
-    for (const KPluginMetaData &metaData : modules + views) {
+    const QList<KPluginMetaData> plugins = modules + views;
+    for (const KPluginMetaData &metaData : plugins) {
         addPlugin(metaData);
     }
     for (const WhalePluginMetaData::Rejected &plugin : std::as_const(rejected)) {
