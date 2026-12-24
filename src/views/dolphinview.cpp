@@ -2079,7 +2079,12 @@ void DolphinView::slotJobResult(KJob *job)
         updateSelectionState();
         if (!m_selectedUrls.isEmpty()) {
             // not all urls were found, the model may not be up to date
-            connect(m_model, &KFileItemModel::directoryLoadingCompleted, this, &DolphinView::onDirectoryLoadingCompletedAfterJob, Qt::SingleShotConnection);
+            // Whale: the model the items are looked up in; in the columns view that of the active column.
+            connect(activeModel(),
+                    &KFileItemModel::directoryLoadingCompleted,
+                    this,
+                    &DolphinView::onDirectoryLoadingCompletedAfterJob,
+                    Qt::SingleShotConnection);
         } else {
             m_selectJobCreatedItems = false;
             m_selectedUrls.clear();
