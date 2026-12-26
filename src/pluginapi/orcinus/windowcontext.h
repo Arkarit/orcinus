@@ -82,7 +82,8 @@ public:
      * Selects @p urls in the active view like selectItems(), also if they are in subfolders: the
      * view stays in its folder and expands the subfolders. The items are selected once they are
      * listed, unless the user has selected something else by then. Items that are not shown,
-     * e.g. hidden files, are left out.
+     * e.g. hidden files, are left out. Right after openUrl(), it waits until the new folder is
+     * listed, so a plugin can go to a folder above and reveal the items there.
      *
      * If the first item is not below the shown folder, or the view cannot expand folders (e.g.
      * Icons), the view goes to the folder of the first item and selects those of @p urls that

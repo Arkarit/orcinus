@@ -1227,6 +1227,11 @@ QSet<QUrl> KFileItemModel::expandedDirectories() const
     return result;
 }
 
+bool KFileItemModel::isLoading() const
+{
+    return m_dirLister && !m_dirLister->isFinished();
+}
+
 void KFileItemModel::restoreExpandedDirectories(const QSet<QUrl> &urls)
 {
     m_urlsToExpand = urls;

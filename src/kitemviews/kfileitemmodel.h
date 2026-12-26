@@ -203,6 +203,9 @@ public:
 
     QSet<QUrl> expandedDirectories() const;
 
+    /// Whale: whether the lister is still at work, e.g. on the folder after a change of the URL.
+    bool isLoading() const;
+
     /**
      * Marks the URLs in \a urls as sub-directories which were expanded previously.
      * After calling loadDirectory() or refreshDirectory() the marked sub-directories

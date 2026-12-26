@@ -35,7 +35,8 @@ public:
     /**
      * Selects @p urls; the first one becomes the current item. Items that are not there, e.g.
      * hidden files, are left out; without any, the selection stays as it is. If the user selects
-     * something else or goes to another folder in the meantime, nothing is selected.
+     * something else or goes to another folder in the meantime, nothing is selected. While the
+     * view is still listing, e.g. just after a change of its folder, it waits for the listing.
      * @param collapse Collapse the folders expanded by earlier calls, unless they lead to @p urls
      *                 or the user has expanded a folder in them.
      */
@@ -59,6 +60,7 @@ private:
     QList<QUrl> m_selectedBefore;
     bool m_collapse = false;
     bool m_advancing = false;
+    bool m_listing = false; ///< reveal() has waited for the listing of the view's folder
     QSet<QUrl> m_expanded; ///< by the revealer, and still expanded
 };
 

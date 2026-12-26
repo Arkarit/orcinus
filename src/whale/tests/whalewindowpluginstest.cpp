@@ -116,6 +116,7 @@ private Q_SLOTS:
     void testRevealExpands();
     void testRevealCollapsesOnlyItsOwnFolders();
     void testRevealGoesToTheFolder();
+    void testRevealAfterOpenUrl();
     void testRevealLeavesTheUsersSelection();
     void testOpenUrlTargets();
     void testClosingTheWindowWithAShownPanel();
@@ -597,6 +598,30 @@ void WhaleWindowPluginsTest::testRevealGoesToTheFolder()
     QTRY_COMPARE(view->selectedItems().count(), 2);
     QCOMPARE(view->currentItemUrl(), a);
     QCOMPARE(context->url().adjusted(QUrl::StripTrailingSlash), m_dir->url().adjusted(QUrl::StripTrailingSlash));
+}
+
+// A plugin goes up to a folder above and reveals there at once, before the folder is listed.
+void WhaleWindowPluginsTest::testRevealAfterOpenUrl()
+{
+    m_dir->createFile(QStringLiteral("sub/deep/x.txt"));
+    m_dir->createFile(QStringLiteral("sub/other/y.txt"));
+    QVERIFY(showMainWindow());
+    Orcinus::WindowContext *context = plugins()->context();
+    DolphinView *view = m_mainWindow->activeViewContainer()->view();
+    view->setViewMode(DolphinView::DetailsView);
+    const QUrl y = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub/other/y.txt"));
+    const QUrl x = QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub/deep/x.txt"));
+
+    context->openUrl(QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub/other")));
+    QTRY_COMPARE(view->url().adjusted(QUrl::StripTrailingSlash), QUrl::fromLocalFile(m_dir->path() + QStringLiteral("/sub/other")));
+    QTRY_VERIFY(view->showsItem(y));
+    context->openUrl(m_dir->url());
+    context->revealItems({x});
+    QTRY_COMPARE(view->selectedItems().urlList(), QList<QUrl>({x}));
+    QCOMPARE(context->url().adjusted(QUrl::StripTrailingSlash), m_dir->url().adjusted(QUrl::StripTrailingSlash));
+    // The view does not select the folder it came from afterwards.
+    QTest::qWait(200);
+    QCOMPARE(view->selectedItems().urlList(), QList<QUrl>({x}));
 }
 
 void WhaleWindowPluginsTest::testRevealLeavesTheUsersSelection()

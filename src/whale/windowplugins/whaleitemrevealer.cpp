@@ -36,6 +36,7 @@ WhaleItemRevealer::WhaleItemRevealer(DolphinView *view)
     connect(m_model, &KFileItemModel::directoryLoadingCompleted, this, &WhaleItemRevealer::advance);
     connect(m_model, &KFileItemModel::itemsRemoved, this, &WhaleItemRevealer::forgetCollapsed);
     connect(view, &DolphinView::urlChanged, this, [this]() {
+        m_listing = false;
         m_targets.clear();
         m_expanded.clear();
     });
@@ -57,8 +58,14 @@ void WhaleItemRevealer::reveal(const QList<QUrl> &urls, bool collapse)
 {
     m_targets = urls;
     m_collapse = collapse;
+    m_listing = false;
     m_selectedBefore = m_view->selectedItems().urlList();
     if (m_targets.isEmpty()) {
+        return;
+    }
+    if (m_model->isLoading()) {
+        // E.g. the view has just gone to another folder: advance() goes on once it is listed.
+        m_listing = true;
         return;
     }
     if (!expandNext()) {
@@ -123,7 +130,9 @@ void WhaleItemRevealer::finish()
 {
     const QList<QUrl> targets = std::exchange(m_targets, {});
     const QList<QUrl> selected = m_view->selectedItems().urlList();
-    if (QSet<QUrl>(selected.cbegin(), selected.cend()) != QSet<QUrl>(m_selectedBefore.cbegin(), m_selectedBefore.cend())) {
+    // After a change of the folder, the view selects the folder it came from by itself, later on;
+    // that is not the user's choice.
+    if (!std::exchange(m_listing, false) && QSet<QUrl>(selected.cbegin(), selected.cend()) != QSet<QUrl>(m_selectedBefore.cbegin(), m_selectedBefore.cend())) {
         return; // the user was faster
     }
 
