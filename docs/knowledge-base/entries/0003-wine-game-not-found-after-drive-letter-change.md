@@ -113,9 +113,18 @@ Start Battle.net: the games show *Play* or a small *Update* instead of *Install*
 
 ### Permanent
 
+SATA device names (`sda`/`sdb`) can change on **every boot**, not only when a disk is added, so
+re-pointing `e::` to the new device name only holds until the next swap. Robust setup:
+
+- Make the letter **static**: keep `e: -> /mnt/<game mount>` but **no** `e::` device link, so
+  Wine's mount manager has no device to unbind it from.
+- Run a pre-launch script before every start (Lutris: *System options → Pre-launch script*,
+  with "wait for pre-launch script" enabled) that, only when no process of the prefix runs:
+  1. removes `e::` and restores `e:` if needed,
+  2. removes other letters (and their `x::` links) that Wine auto-assigned to the same mount,
+  3. checks whether the agent `product.db` still contains the game path and, if not, backs it
+     up and merges the entries from the game folder's `.product.db` (script above).
 - Keep a copy of the working agent `product.db` outside the prefix.
-- The `x::` device links still use kernel names; after the next disk change, check
-  `dosdevices/` again before starting Battle.net.
 
 ## Risks and revert
 
@@ -142,3 +151,5 @@ Kubuntu, Lutris + umu + GE-Proton, WoW (4 game versions) on an NTFS disk. A new 
 `sdb1` → `sda1`; Wine remapped the game disk from `E:` to `F:`, the agent dropped all four games.
 Re-creating `E:` alone was not enough (`/register` error 2800). After merging the entries from the
 game folder's `.product.db`, Battle.net found all versions and only applied a small patch.
+Two weeks later a reboot swapped the device names back and the problem returned, which led to the
+static-letter + pre-launch-script setup above (re-check pending after the next reboot).
