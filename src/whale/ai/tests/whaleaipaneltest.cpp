@@ -117,6 +117,9 @@ private Q_SLOTS:
     void agentSwitchesMode();
     void stopWhileWaitingForMode();
     void permissionBar();
+    void modelList();
+    void modelKept();
+    void modelRefused();
     void requestDetails();
     void requestFocus();
     void requestShowsHiddenPanel();
@@ -1191,8 +1194,9 @@ void WhaleAiPanelTest::promptTurn()
     QCOMPARE(toolCall->findChild<QLabel *>(QStringLiteral("title"))->text(), QStringLiteral("Write note.txt"));
     QCOMPARE(toolCall->findChild<QLabel *>(QStringLiteral("status"))->property("status").toInt(), int(WhaleAcpToolCall::Status::Completed));
 
-    QVERIFY2(info->text().contains(QLatin1String("Model: Small")), qPrintable(info->text()));
-    // The mode is in the bar, not in the info line.
+    // The model and the mode are in their lists, not in the info line.
+    QCOMPARE(panel.findChild<QComboBox *>(QStringLiteral("models"))->currentText(), QStringLiteral("Small"));
+    QVERIFY(!info->text().contains(QLatin1String("Model:")));
     QVERIFY(!info->text().contains(QLatin1String("Mode:")));
     QCOMPARE(panel.findChild<QComboBox *>(QStringLiteral("modes"))->currentData().toString(), QStringLiteral("plan"));
     QVERIFY(info->text().contains(QLatin1String("Context: 4 %")));
@@ -2024,6 +2028,135 @@ void WhaleAiPanelTest::permissionBar()
     auto *otherModes = other->findChild<QComboBox *>(QStringLiteral("modes"));
     QCOMPARE(otherModes->count(), 3);
     QCOMPARE(otherModes->currentData().toString(), QStringLiteral("plan"));
+}
+
+void WhaleAiPanelTest::modelList()
+{
+    const QString id = QStringLiteral("basic");
+    std::unique_ptr<WhaleAiPanel> panel(panelWith(id, QString(), m_work.path()));
+    auto *models = panel->findChild<QComboBox *>(QStringLiteral("models"));
+    QVERIFY(models);
+    auto pick = [&models](const QString &value) {
+        const int index = models->findData(value);
+        QVERIFY(index >= 0);
+        models->setCurrentIndex(index);
+        Q_EMIT models->activated(index);
+    };
+    // Nothing known about the agent yet: no list.
+    QVERIFY(models->isHidden());
+
+    QVERIFY(panel->sendPrompt(QStringLiteral("nopermission")));
+    QVERIFY(waitForReady(*panel));
+    QVERIFY(!models->isHidden());
+    QCOMPARE(models->count(), 2);
+    QCOMPARE(models->currentData().toString(), QStringLiteral("small"));
+    // The group and the id for the agent's own command.
+    QCOMPARE(models->itemData(models->findData(QStringLiteral("big")), Qt::ToolTipRole).toString(), QStringLiteral("Cloud\nbig"));
+    // The agent's default is no choice of the user.
+    QVERIFY(WhaleAiAgents::model(id).isEmpty());
+    QVERIFY(!texts(*panel).contains(QLatin1String("the model")));
+
+    pick(QStringLiteral("big"));
+    QTRY_COMPARE(panel->session()->configOption(QStringLiteral("model"))->currentValue, QStringLiteral("big"));
+    QTRY_VERIFY(texts(*panel).contains(QStringLiteral("You switched the agent to the model “Big”.")));
+    QCOMPARE(models->currentData().toString(), QStringLiteral("big"));
+    QCOMPARE(WhaleAiAgents::model(id), QStringLiteral("big"));
+
+    // Changed by the agent (a command, a limit): shown and noted, but not the user's choice for later.
+    panel->session()->setConfigOption(QStringLiteral("model"), QStringLiteral("small"));
+    QTRY_VERIFY(texts(*panel).contains(QStringLiteral("The agent switched to the model “Small”.")));
+    QCOMPARE(models->currentData().toString(), QStringLiteral("small"));
+    QCOMPARE(WhaleAiAgents::model(id), QStringLiteral("big"));
+
+    // The next conversation: known before it runs, starts with the choice. The model is set before
+    // the start mode, which the fake agent moves with the model.
+    panel->newConversation();
+    QCOMPARE(models->count(), 2);
+    QCOMPARE(models->currentData().toString(), QStringLiteral("big"));
+    QVERIFY(panel->sendPrompt(QStringLiteral("nopermission")));
+    QVERIFY(waitForReady(*panel));
+    QCOMPARE(panel->session()->configOption(QStringLiteral("model"))->currentValue, QStringLiteral("big"));
+    QCOMPARE(panel->session()->configOption(QStringLiteral("mode"))->currentValue, QStringLiteral("plan"));
+    const QString all = texts(*panel);
+    const qsizetype used = all.indexOf(QStringLiteral("The agent uses the model “Big”."));
+    QVERIFY(used >= 0);
+    QVERIFY(used < all.lastIndexOf(QLatin1String("text=nopermission")));
+
+    // Picked while the agent starts.
+    panel->newConversation();
+    QVERIFY(panel->sendPrompt(QStringLiteral("nopermission")));
+    pick(QStringLiteral("small"));
+    QVERIFY(waitForReady(*panel));
+    QCOMPARE(panel->session()->configOption(QStringLiteral("model"))->currentValue, QStringLiteral("small"));
+    QCOMPARE(WhaleAiAgents::model(id), QStringLiteral("small"));
+
+    // A stored model the agent no longer offers: said, and its default used.
+    panel->newConversation();
+    WhaleAiAgents::setModel(id, QStringLiteral("big-old"));
+    QVERIFY(panel->sendPrompt(QStringLiteral("nopermission")));
+    QVERIFY(waitForReady(*panel));
+    QVERIFY(texts(*panel).contains(QStringLiteral("Fake basic does not offer the model “big-old” any more. It uses “Small”.")));
+    QCOMPARE(models->currentData().toString(), QStringLiteral("small"));
+
+    // The agent of a local model has the one Orcinus loads.
+    WhaleAiAgent local = WhaleAiAgents::agent(id);
+    local.localProvider = QStringLiteral("lmstudio");
+    local.localModel = QStringLiteral("qwen");
+    WhaleAiAgents::setAgents({local});
+    const WhaleAiPanel other;
+    QVERIFY(other.findChild<QComboBox *>(QStringLiteral("models"))->isHidden());
+}
+
+void WhaleAiPanelTest::modelKept()
+{
+    // A continued conversation goes on with its model, unless the user picks another one before.
+    const QString id = QStringLiteral("basic");
+    const WhaleAiConversationStore store;
+    std::unique_ptr<WhaleAiPanel> panel(panelWith(id, QString(), m_work.path()));
+    auto *models = panel->findChild<QComboBox *>(QStringLiteral("models"));
+    auto usedModel = [&panel] {
+        return panel->session()->configOption(QStringLiteral("model"))->currentValue;
+    };
+    QVERIFY(panel->sendPrompt(QStringLiteral("nopermission")));
+    QVERIFY(waitForReady(*panel));
+    panel->chooseModel(QStringLiteral("big"));
+    QTRY_COMPARE(usedModel(), QStringLiteral("big"));
+    const QString conversation = panel->conversationId();
+    panel->newConversation();
+    QCOMPARE(store.load(conversation)->model, QStringLiteral("big"));
+
+    // Meanwhile new conversations use another one.
+    panel->chooseModel(QStringLiteral("small"));
+    QCOMPARE(models->currentData().toString(), QStringLiteral("small"));
+    QVERIFY(panel->openConversation(conversation));
+    QCOMPARE(models->currentData().toString(), QStringLiteral("big"));
+    QVERIFY(panel->sendPrompt(QStringLiteral("nopermission")));
+    QVERIFY(waitForReady(*panel));
+    QVERIFY(panel->session()->isResumed());
+    QCOMPARE(usedModel(), QStringLiteral("big"));
+    QCOMPARE(WhaleAiAgents::model(id), QStringLiteral("small"));
+
+    panel->newConversation();
+    QVERIFY(panel->openConversation(conversation));
+    panel->chooseModel(QStringLiteral("small"));
+    QCOMPARE(models->currentData().toString(), QStringLiteral("small"));
+    QVERIFY(panel->sendPrompt(QStringLiteral("nopermission")));
+    QVERIFY(waitForReady(*panel));
+    QVERIFY(panel->session()->isResumed());
+    QCOMPARE(usedModel(), QStringLiteral("small"));
+}
+
+void WhaleAiPanelTest::modelRefused()
+{
+    // Said, and the message goes out all the same: only the mode is about what the agent may do.
+    std::unique_ptr<WhaleAiPanel> panel(panelWith(QStringLiteral("refusemodel"), QString(), m_work.path()));
+    WhaleAiAgents::setModel(QStringLiteral("refusemodel"), QStringLiteral("big"));
+    QVERIFY(panel->sendPrompt(QStringLiteral("nopermission")));
+    QVERIFY(waitForReady(*panel));
+    const QString all = texts(*panel);
+    QVERIFY2(all.contains(QStringLiteral("The agent did not switch to the model “Big”: model is locked")), qPrintable(all));
+    QVERIFY(all.contains(QLatin1String("text=nopermission")));
+    QCOMPARE(panel->findChild<QComboBox *>(QStringLiteral("models"))->currentData().toString(), QStringLiteral("small"));
 }
 
 QWidget *WhaleAiPanelTest::waitForPermission(WhaleAiPanel &panel)

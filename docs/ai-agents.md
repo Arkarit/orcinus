@@ -67,6 +67,9 @@ The agent starts in its most restrictive mode: *Plan* for Claude, *Read-only* fo
 look around but asks before it changes anything. The *Mode* box loosens it; the mode you choose
 there is also the one the agent starts in next time.
 
+If the agent offers several models, the *Model* box below it chooses one, for this conversation and
+for new ones.
+
 To see your limits, send `/usage` to Claude or `/status` to Codex; the tooltip of the line under
 the agent's name shows the tokens of the conversation.
 

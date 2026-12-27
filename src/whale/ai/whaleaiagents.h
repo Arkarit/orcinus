@@ -135,6 +135,15 @@ WhaleAcpConfigOption knownModes(const QString &id);
 /** Remembers the choices of @p modes for the agent @p id; nothing if it is gone. */
 void setKnownModes(const QString &id, const WhaleAcpConfigOption &modes);
 
+/** @return The model the user chose for the agent @p id last; empty: the agent's own default. */
+QString model(const QString &id);
+/** Stores @p model as the one new conversations of the agent @p id start with; nothing if it is gone. */
+void setModel(const QString &id, const QString &model);
+/** @return The models the agent @p id offered in its last conversation, like knownModes(). */
+WhaleAcpConfigOption knownModels(const QString &id);
+/** Remembers the choices of @p models for the agent @p id; nothing if it is gone. */
+void setKnownModels(const QString &id, const WhaleAcpConfigOption &models);
+
 /**
  * @return The known agents (Claude, Codex, OpenCode), each with the command found in
  *         @p searchPaths (empty: PATH).

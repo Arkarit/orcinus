@@ -15,6 +15,7 @@
  *   noreadonly   like basic, but no mode Orcinus knows as read-only (only ask and auto)
  *   nomode       like basic, but no mode option at all
  *   refusemode   like basic, but refuses to change the mode
+ *   refusemodel  like basic, but refuses to change the model
  *   crash        writes to stderr and exits with code 3 when it gets a prompt
  *   garbage      writes a line that is no JSON before answering initialize
  *   oldprotocol  answers initialize with protocol version 99
@@ -533,6 +534,10 @@ void handleSetConfigOption(const QJsonObject &message)
     const QJsonObject params = message.value(QLatin1String("params")).toObject();
     const QString configId = params.value(QLatin1String("configId")).toString();
     const QString value = params.value(QLatin1String("value")).toString();
+    if (configId == QLatin1String("model") && scenario == QLatin1String("refusemodel")) {
+        respondError(message.value(QLatin1String("id")), -32602, QStringLiteral("model is locked"));
+        return;
+    }
     if (configId == QLatin1String("model")) {
         modelValue = value;
         // Like a real agent: the model change also moves the mode.

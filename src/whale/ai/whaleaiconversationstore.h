@@ -46,6 +46,7 @@ struct WhaleAiConversation {
     QString folder; ///< the agent's working folder
     QString sessionId; ///< the agent's ACP session; empty if it never got one
     QString mode;
+    QString model; ///< the agent's model; empty if it offers none (or saved before it was kept)
     QJsonArray entries; ///< WhaleAiTranscript::record()
 
     /** @return A new conversation with a fresh id, created now. */

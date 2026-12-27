@@ -96,6 +96,7 @@ QJsonObject WhaleAiConversation::toJson() const
         {QStringLiteral("folder"), folder},
         {QStringLiteral("sessionId"), sessionId},
         {QStringLiteral("mode"), mode},
+        {QStringLiteral("model"), model},
         {QStringLiteral("entries"), entries},
     };
 }
@@ -132,6 +133,7 @@ std::optional<WhaleAiConversation> WhaleAiConversation::fromJson(const QJsonObje
     conversation.folder = object.value(QLatin1String("folder")).toString();
     conversation.sessionId = object.value(QLatin1String("sessionId")).toString();
     conversation.mode = object.value(QLatin1String("mode")).toString();
+    conversation.model = object.value(QLatin1String("model")).toString();
     return conversation;
 }
 

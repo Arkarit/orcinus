@@ -45,6 +45,10 @@ Ein frisch eingerichteter Agent startet in seinem *vorsichtigsten Modus*, etwa _
 
 Will der Agent etwas tun, das sein Modus nicht erlaubt, *fragt er im Gespräch*, und Du antwortest dort. Wartet eine Frage, öffnet sich die Seitenleiste von selbst, damit der Agent nicht ewig Däumchen dreht.
 
+==== Das Modell
+
+Bietet der Agent mehrere Sprachmodelle an, wählst Du im Feld _Modell_ unter dem Modus eines davon, auch mitten im Gespräch. Neue Gespräche mit diesem Agenten beginnen mit dem zuletzt gewählten Modell; setzt Du ein gespeichertes Gespräch fort, behält es seines. Agenten mit einem lokalen Modell haben dieses Feld nicht, denn sie arbeiten mit dem Modell, das Orcinus für sie lädt.
+
 [#ai-context]
 ==== Was der Agent sieht
 
@@ -73,7 +77,7 @@ Eine Nachricht, die mit `+/+` beginnt, ist ein Befehl und geht direkt an den Age
 [#ai-usage]
 ==== Verbrauch
 
-Die Zeile unter dem Namen des Agenten zeigt das Modell und wie voll der Kontext ist. Ihr Tooltip listet die Tokens des Gesprächs und, wenn der Agent sie meldet, die Kosten. Bei einem Abo sind das die Kosten, die dieselbe Nutzung über die API verursachen würde. Gut zu wissen, aber kein Grund zur Panik.
+Die Zeile unter dem Namen des Agenten zeigt, wie voll der Kontext ist. Ihr Tooltip listet die Tokens des Gesprächs und, wenn der Agent sie meldet, die Kosten. Bei einem Abo sind das die Kosten, die dieselbe Nutzung über die API verursachen würde. Gut zu wissen, aber kein Grund zur Panik.
 
 [#ai-suggestions]
 ==== Vorschläge

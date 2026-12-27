@@ -55,9 +55,15 @@ const char ConversationLanguageKey[] = "ConversationLanguage";
 // Of the sandbox of AI5d/AI5e, removed again: no longer read, deleted when the agents are stored.
 const char AccessKey[] = "Access";
 const char SandboxPathsKey[] = "SandboxPaths";
-const char ModeIdsKey[] = "ModeIds";
-const char ModeNamesKey[] = "ModeNames";
-const char ModeDescriptionsKey[] = "ModeDescriptions";
+/** Where the choices of an option of the last conversation are kept, in the group of the agent. */
+struct ChoiceKeys {
+    const char *ids;
+    const char *names;
+    const char *descriptions;
+};
+const ChoiceKeys KnownModeKeys{"ModeIds", "ModeNames", "ModeDescriptions"};
+const ChoiceKeys KnownModelKeys{"ModelIds", "ModelNames", "ModelDescriptions"};
+const char ModelKey[] = "Model";
 const char SystemPromptKey[] = "SystemPrompt";
 const char CustomSystemPromptKey[] = "CustomSystemPrompt";
 
@@ -69,6 +75,49 @@ KConfigGroup aiGroup()
 QString findExecutable(const QString &name, const QStringList &searchPaths)
 {
     return QStandardPaths::findExecutable(name, searchPaths);
+}
+
+WhaleAcpConfigOption knownChoices(const QString &id, const QString &category, const ChoiceKeys &keys)
+{
+    WhaleAcpConfigOption option;
+    option.category = category;
+    const KConfigGroup group = aiGroup();
+    if (id.isEmpty() || !group.readEntry(AgentsKey, QStringList()).contains(id)) {
+        return option;
+    }
+    const KConfigGroup agentGroup = group.group(id);
+    const QStringList ids = agentGroup.readEntry(keys.ids, QStringList());
+    const QStringList names = agentGroup.readEntry(keys.names, QStringList());
+    const QStringList descriptions = agentGroup.readEntry(keys.descriptions, QStringList());
+    for (int i = 0; i < ids.size(); ++i) {
+        option.choices.append({ids.at(i), names.value(i), descriptions.value(i), QString()});
+    }
+    return option;
+}
+
+void setKnownChoices(const QString &id, const WhaleAcpConfigOption &option, const ChoiceKeys &keys)
+{
+    KConfigGroup group = aiGroup();
+    if (id.isEmpty() || !group.readEntry(AgentsKey, QStringList()).contains(id)) {
+        return;
+    }
+    QStringList ids;
+    QStringList names;
+    QStringList descriptions;
+    for (const WhaleAcpConfigOption::Choice &choice : option.choices) {
+        ids.append(choice.value);
+        names.append(choice.name);
+        descriptions.append(choice.description);
+    }
+    KConfigGroup agentGroup = group.group(id);
+    if (agentGroup.readEntry(keys.ids, QStringList()) == ids && agentGroup.readEntry(keys.names, QStringList()) == names
+        && agentGroup.readEntry(keys.descriptions, QStringList()) == descriptions) {
+        return;
+    }
+    agentGroup.writeEntry(keys.ids, ids);
+    agentGroup.writeEntry(keys.names, names);
+    agentGroup.writeEntry(keys.descriptions, descriptions);
+    Dolphin::syncConfig(group);
 }
 
 /** @return @p word without the version of an npm package: "@scope/name@latest" is "@scope/name". */
@@ -311,45 +360,42 @@ QString restrictiveMode(const WhaleAcpConfigOption &modes)
 
 WhaleAcpConfigOption knownModes(const QString &id)
 {
-    WhaleAcpConfigOption modes;
-    modes.category = QStringLiteral("mode");
-    const KConfigGroup group = aiGroup();
-    if (id.isEmpty() || !group.readEntry(AgentsKey, QStringList()).contains(id)) {
-        return modes;
-    }
-    const KConfigGroup agentGroup = group.group(id);
-    const QStringList ids = agentGroup.readEntry(ModeIdsKey, QStringList());
-    const QStringList names = agentGroup.readEntry(ModeNamesKey, QStringList());
-    const QStringList descriptions = agentGroup.readEntry(ModeDescriptionsKey, QStringList());
-    for (int i = 0; i < ids.size(); ++i) {
-        modes.choices.append({ids.at(i), names.value(i), descriptions.value(i), QString()});
-    }
-    return modes;
+    return knownChoices(id, QStringLiteral("mode"), KnownModeKeys);
 }
 
 void setKnownModes(const QString &id, const WhaleAcpConfigOption &modes)
+{
+    setKnownChoices(id, modes, KnownModeKeys);
+}
+
+QString model(const QString &id)
+{
+    return id.isEmpty() ? QString() : aiGroup().group(id).readEntry(ModelKey, QString());
+}
+
+void setModel(const QString &id, const QString &model)
 {
     KConfigGroup group = aiGroup();
     if (id.isEmpty() || !group.readEntry(AgentsKey, QStringList()).contains(id)) {
         return;
     }
-    QStringList ids;
-    QStringList names;
-    QStringList descriptions;
-    for (const WhaleAcpConfigOption::Choice &choice : modes.choices) {
-        ids.append(choice.value);
-        names.append(choice.name);
-        descriptions.append(choice.description);
-    }
     KConfigGroup agentGroup = group.group(id);
-    if (agentGroup.readEntry(ModeIdsKey, QStringList()) == ids && agentGroup.readEntry(ModeNamesKey, QStringList()) == names
-        && agentGroup.readEntry(ModeDescriptionsKey, QStringList()) == descriptions) {
-        return;
+    if (model.isEmpty()) {
+        agentGroup.deleteEntry(ModelKey);
+    } else {
+        agentGroup.writeEntry(ModelKey, model);
     }
-    agentGroup.writeEntry(ModeIdsKey, ids);
-    agentGroup.writeEntry(ModeNamesKey, names);
-    agentGroup.writeEntry(ModeDescriptionsKey, descriptions);
     Dolphin::syncConfig(group);
+}
+
+WhaleAcpConfigOption knownModels(const QString &id)
+{
+    return knownChoices(id, QStringLiteral("model"), KnownModelKeys);
+}
+
+void setKnownModels(const QString &id, const WhaleAcpConfigOption &models)
+{
+    setKnownChoices(id, models, KnownModelKeys);
 }
 
 QList<WhaleAiAgentPreset> presets(const QStringList &searchPaths)

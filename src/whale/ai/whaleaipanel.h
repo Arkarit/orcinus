@@ -93,6 +93,11 @@ public:
      * conversation, only the start mode is stored.
      */
     void chooseMode(const QString &value);
+    /**
+     * Switches the agent to the model @p value (the Model list, #45), or lets the next conversation
+     * start with it while none runs. New conversations of this agent then start with it too.
+     */
+    void chooseModel(const QString &value);
     /** @return True while a message waits until the user picks a mode. */
     bool isWaitingForMode() const;
 
@@ -231,6 +236,16 @@ private:
     void blockForMode(const QString &message);
     void noteModeChange();
     QString modeName(const QString &value) const;
+    /** @return The model the next conversation starts with; empty: the one of the agent. */
+    QString nextModel() const;
+    /** Sets the model of the starting conversation, then the start mode: modes may depend on it. */
+    void applyStartModel();
+    void requestModel(const QString &value, bool byUser);
+    void modelSet(const QString &id, const QString &value, const QString &error);
+    void noteModelChange();
+    QString modelName(const QString &value) const;
+    /** What the user picked before the start belongs to this agent and opened conversation. */
+    QString modelPickContext() const;
     void updateState();
     /** Shows the busy spinner while the model loads or the agent starts or works (AI13f). */
     void updateBusy();
@@ -240,6 +255,7 @@ private:
     void updateSessionInfo();
     void openLink(const QString &link);
     void updateModes();
+    void updateModels();
     /** AI14: a new saved conversation from the next entry on, of the session that starts. */
     void beginConversation(const WhaleAiAgent &agent, const QString &folder);
     /** Saves the conversation now (if it has a message of the user and saving is on). */
@@ -258,6 +274,8 @@ private:
     QMenu *m_conversationsMenu = nullptr;
     QLabel *m_sessionInfo = nullptr;
     QComboBox *m_modes = nullptr;
+    QLabel *m_modelsLabel = nullptr;
+    QComboBox *m_models = nullptr; ///< only shown if the agent offers more than one model
     WhaleAiTranscript *m_transcript = nullptr;
     QPlainTextEdit *m_input = nullptr;
     QToolButton *m_stop = nullptr;
@@ -300,6 +318,13 @@ private:
     QString m_modeRequest;
     bool m_modeRequestByUser = false;
     QString m_shownMode; ///< the mode the transcript last named
+
+    QString m_modelPick; ///< the model the user picked while no conversation ran
+    QString m_modelPickContext; ///< modelPickContext() of that moment
+    QString m_startModel; ///< the model the starting conversation is to use; empty: the agent's
+    QString m_modelRequest; ///< waiting for the agent to take it
+    bool m_modelRequestByUser = false;
+    QString m_shownModel; ///< the model the user last saw
 
     std::optional<WhaleAiConversation> m_conversation; ///< what is saved of the conversation (AI14)
     int m_conversationStart = 0; ///< its first entry in the transcript

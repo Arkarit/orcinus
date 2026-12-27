@@ -44,6 +44,10 @@ A freshly set-up agent starts in its *most cautious mode*, such as _Plan_ or _Re
 
 If the agent wants to do something its mode doesn't allow, *it asks in the conversation*, and you answer there. If a question is waiting, the panel opens by itself so the agent isn't left twiddling its thumbs forever.
 
+==== The model
+
+If the agent offers several language models, you choose one in the _Model_ field below the mode, even in the middle of a conversation. New conversations with this agent start with the model you chose last; if you continue a saved conversation, it keeps its own. Agents with a local model don't have this field, since they work with the model Orcinus loads for them.
+
 [#ai-context]
 ==== What the agent sees
 
@@ -72,7 +76,7 @@ A message starting with `+/+` is a command and goes straight to the agent, for e
 [#ai-usage]
 ==== Usage
 
-The line below the agent's name shows the model and how full the context is. Its tooltip lists the conversation's tokens and, if the agent reports them, the costs. With a subscription, these are the costs the same usage would cause through the API. Good to know, but no reason to panic.
+The line below the agent's name shows how full the context is. Its tooltip lists the conversation's tokens and, if the agent reports them, the costs. With a subscription, these are the costs the same usage would cause through the API. Good to know, but no reason to panic.
 
 [#ai-suggestions]
 ==== Suggestions

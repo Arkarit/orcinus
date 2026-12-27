@@ -231,6 +231,16 @@ WhaleAiPanel::WhaleAiPanel(QWidget *parent)
     m_showTimestamps->setChecked(WhaleAiAgents::showTimestamps());
     modesRow->addWidget(m_showTimestamps, 0, 3);
 
+    // The models (#45), if the agent offers a choice; in a row of its own, their names are long.
+    m_modelsLabel = new QLabel(i18nc("@label:listbox the language model an AI agent uses", "Model:"), chat);
+    m_models = new QComboBox(chat);
+    m_models->setObjectName(QStringLiteral("models"));
+    m_models->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_models->setMinimumContentsLength(8);
+    m_modelsLabel->setBuddy(m_models);
+    modesRow->addWidget(m_modelsLabel, 1, 0);
+    modesRow->addWidget(m_models, 1, 1, 1, 3);
+
     m_transcript = new WhaleAiTranscript(chat);
     m_transcript->setObjectName(QStringLiteral("transcript"));
     // Busy (AI13f): a spinner over the middle of the transcript while the local model loads, the
@@ -418,6 +428,9 @@ WhaleAiPanel::WhaleAiPanel(QWidget *parent)
     connect(m_agents, &QComboBox::activated, this, &WhaleAiPanel::agentChosen);
     connect(m_modes, &QComboBox::activated, this, [this](int index) {
         chooseMode(m_modes->itemData(index).toString());
+    });
+    connect(m_models, &QComboBox::activated, this, [this](int index) {
+        chooseModel(m_models->itemData(index).toString());
     });
     connect(m_newConversation, &QToolButton::clicked, this, &WhaleAiPanel::newConversation);
     connect(m_undoChanges, &QToolButton::clicked, this, &WhaleAiPanel::undoAgentChanges);
@@ -1332,6 +1345,10 @@ bool WhaleAiPanel::startSession()
         }
     }
 
+    m_startModel = nextModel();
+    m_modelPick.clear();
+    m_modelRequest.clear();
+    m_shownModel.clear();
     m_sessionAgentId = agent.id;
     // A resumed agent had it in its first message.
     m_systemPromptSent = resumed.has_value();
@@ -1426,7 +1443,7 @@ bool WhaleAiPanel::startSession()
         }
         if (state == WhaleAcpSession::State::Ready) {
             if (m_modeState == ModeState::Unknown) {
-                applyStartMode();
+                applyStartModel();
             } else {
                 sendPending();
             }
@@ -1471,10 +1488,15 @@ bool WhaleAiPanel::startSession()
             // For the bar of the next conversation.
             WhaleAiAgents::setKnownModes(m_sessionAgentId, *mode);
         }
+        if (const WhaleAcpConfigOption *model = session->configOption(QStringLiteral("model"))) {
+            WhaleAiAgents::setKnownModels(m_sessionAgentId, *model);
+        }
+        noteModelChange();
         noteModeChange();
         updateSessionInfo();
     });
     connect(session, &WhaleAcpSession::configOptionSet, this, &WhaleAiPanel::modeSet);
+    connect(session, &WhaleAcpSession::configOptionSet, this, &WhaleAiPanel::modelSet);
     connect(session, &WhaleAcpSession::usageChanged, this, [this](qint64 used, qint64 size) {
         m_sessionInfo->setProperty("usage", size > 0 ? int(used * 100 / size) : -1);
         updateSessionInfo();
@@ -1707,6 +1729,130 @@ void WhaleAiPanel::chooseMode(const QString &value)
     requestMode(value, true);
 }
 
+QString WhaleAiPanel::modelPickContext() const
+{
+    return agentId() + QLatin1Char('|') + openedConversationId();
+}
+
+QString WhaleAiPanel::nextModel() const
+{
+    if (!m_modelPick.isEmpty() && m_modelPickContext == modelPickContext()) {
+        return m_modelPick;
+    }
+    // A continued conversation keeps its model.
+    return m_opened && canResumeOpened() ? m_opened->model : WhaleAiAgents::model(agentId());
+}
+
+void WhaleAiPanel::applyStartModel()
+{
+    const WhaleAcpConfigOption *model = m_session->configOption(QStringLiteral("model"));
+    const WhaleAiAgent agent = WhaleAiAgents::agent(m_sessionAgentId);
+    if (model) {
+        m_shownModel = model->currentValue;
+    }
+    // The agent of a local model works with the one Orcinus loaded for it.
+    if (!model || m_startModel.isEmpty() || m_startModel == model->currentValue || agent.usesLocalModel()) {
+        applyStartMode();
+        return;
+    }
+    if (!model->choice(m_startModel)) {
+        m_transcript->addNotice(i18nc("@info %1 is the name of an AI agent, %2 the id of a language model, %3 the name of another one",
+                                      "%1 does not offer the model “%2” any more. It uses “%3”.",
+                                      agent.name,
+                                      m_startModel,
+                                      modelName(model->currentValue)));
+        applyStartMode();
+        return;
+    }
+    requestModel(m_startModel, false);
+}
+
+void WhaleAiPanel::requestModel(const QString &value, bool byUser)
+{
+    const WhaleAcpConfigOption *model = m_session ? m_session->configOption(QStringLiteral("model")) : nullptr;
+    if (!model) {
+        return;
+    }
+    m_modelRequest = value;
+    m_modelRequestByUser = byUser;
+    m_session->setConfigOption(model->id, value);
+    updateSessionInfo();
+}
+
+void WhaleAiPanel::modelSet(const QString &id, const QString &value, const QString &error)
+{
+    const WhaleAcpConfigOption *model = m_session ? m_session->configOption(QStringLiteral("model")) : nullptr;
+    if (!model || model->id != id || value != m_modelRequest) {
+        return;
+    }
+    m_modelRequest.clear();
+    // The agent may name it otherwise (e.g. an alias).
+    m_shownModel = model->currentValue;
+    if (!error.isEmpty()) {
+        // It keeps working with the model it has.
+        m_transcript->addNotice(
+            i18nc("@info %1 is the name of a language model, %2 the agent's reason", "The agent did not switch to the model “%1”: %2", modelName(value), error),
+            WhaleAiTranscript::Kind::Error);
+    } else {
+        if (m_modelRequestByUser) {
+            WhaleAiAgents::setModel(m_sessionAgentId, value);
+        }
+        m_transcript->addNotice(m_modelRequestByUser
+                                    ? i18nc("@info %1 is the name of a language model", "You switched the agent to the model “%1”.", modelName(value))
+                                    : i18nc("@info %1 is the name of a language model", "The agent uses the model “%1”.", modelName(value)));
+    }
+    if (m_modeState == ModeState::Unknown) {
+        applyStartMode();
+    }
+    updateSessionInfo();
+}
+
+void WhaleAiPanel::noteModelChange()
+{
+    // With a command (/model), or on its own (e.g. when the limit of a model is reached).
+    const WhaleAcpConfigOption *model = m_session ? m_session->configOption(QStringLiteral("model")) : nullptr;
+    if (!model || m_modeState == ModeState::Unknown || !m_modelRequest.isEmpty() || model->currentValue == m_shownModel) {
+        return;
+    }
+    const bool known = !m_shownModel.isEmpty();
+    m_shownModel = model->currentValue;
+    if (known) {
+        m_transcript->addNotice(i18nc("@info %1 is the name of a language model", "The agent switched to the model “%1”.", modelName(m_shownModel)));
+    }
+}
+
+QString WhaleAiPanel::modelName(const QString &value) const
+{
+    const WhaleAcpConfigOption *model = m_session ? m_session->configOption(QStringLiteral("model")) : nullptr;
+    const WhaleAcpConfigOption::Choice *choice = model ? model->choice(value) : nullptr;
+    return choice && !choice->name.isEmpty() ? choice->name : value;
+}
+
+void WhaleAiPanel::chooseModel(const QString &value)
+{
+    if (value.isEmpty()) {
+        return;
+    }
+    const bool running = m_session && (m_session->state() == WhaleAcpSession::State::Ready || m_session->state() == WhaleAcpSession::State::Prompting);
+    if (!running) {
+        // The next conversation (or this one, once started) begins with it.
+        WhaleAiAgents::setModel(m_session ? m_sessionAgentId : agentId(), value);
+        if (m_session) {
+            m_startModel = value;
+        } else {
+            m_modelPick = value;
+            m_modelPickContext = modelPickContext();
+        }
+        updateSessionInfo();
+        return;
+    }
+    const WhaleAcpConfigOption *model = m_session->configOption(QStringLiteral("model"));
+    if (!model || !model->choice(value) || value == (m_modelRequest.isEmpty() ? model->currentValue : m_modelRequest)) {
+        return;
+    }
+    requestModel(value, true);
+}
+
 bool WhaleAiPanel::isWaitingForMode() const
 {
     return m_session && !m_pendingPrompt.isEmpty() && m_modeState == ModeState::Blocked;
@@ -1748,6 +1894,7 @@ void WhaleAiPanel::endSession(bool freeLocalModelNow)
     m_pendingContext = {};
     m_modeState = ModeState::Unknown;
     m_modeRequest.clear();
+    m_modelRequest.clear();
     if (m_mcp) {
         // It goes with the session; nothing it does after the end belongs here.
         m_mcp->disconnect(this);
@@ -1809,6 +1956,9 @@ void WhaleAiPanel::saveConversation()
     if (m_session) {
         if (const WhaleAcpConfigOption *mode = m_session->configOption(QStringLiteral("mode"))) {
             conversation.mode = mode->currentValue;
+        }
+        if (const WhaleAcpConfigOption *model = m_session->configOption(QStringLiteral("model"))) {
+            conversation.model = model->currentValue;
         }
     }
     conversation.entries = entries;
@@ -2161,6 +2311,7 @@ void WhaleAiPanel::updateState()
 void WhaleAiPanel::updateSessionInfo()
 {
     updateModes();
+    updateModels();
     updateBusy();
     m_sessionInfo->setToolTip(QString());
     if (!m_session) {
@@ -2180,7 +2331,8 @@ void WhaleAiPanel::updateSessionInfo()
         const WhaleAcpConfigOption::Choice *choice = option->choice(option->currentValue);
         return choice && !choice->name.isEmpty() ? choice->name : option->currentValue;
     };
-    if (const WhaleAcpConfigOption *model = m_session->configOption(QStringLiteral("model"))) {
+    // Only where the list does not show it.
+    if (const WhaleAcpConfigOption *model = m_models->isHidden() ? m_session->configOption(QStringLiteral("model")) : nullptr) {
         parts.append(i18nc("@info %1 is the name of a language model", "Model: %1", valueName(model)));
     }
     const int usage = m_sessionInfo->property("usage").toInt();
@@ -2271,6 +2423,68 @@ void WhaleAiPanel::updateModes()
                      "What the agent may do without asking. Each agent starts in its most restrictive mode until you choose another one. "
                      "The agent decides when it asks: Orcinus can only answer what it is asked.");
     m_modes->setToolTip(tooltip);
+}
+
+void WhaleAiPanel::updateModels()
+{
+    const QString id = m_session ? m_sessionAgentId : agentId();
+    const bool live = m_session && (m_session->state() == WhaleAcpSession::State::Ready || m_session->state() == WhaleAcpSession::State::Prompting);
+    const WhaleAcpConfigOption *liveModels = live ? m_session->configOption(QStringLiteral("model")) : nullptr;
+    WhaleAcpConfigOption models;
+    // The agent of a local model has the one Orcinus loads for it.
+    if (!WhaleAiAgents::agent(id).usesLocalModel()) {
+        models = liveModels ? *liveModels : live ? WhaleAcpConfigOption() : WhaleAiAgents::knownModels(id);
+    }
+    const bool offered = models.choices.size() > 1;
+    m_modelsLabel->setVisible(offered);
+    m_models->setVisible(offered);
+
+    auto textOf = [](const WhaleAcpConfigOption::Choice &choice) {
+        return choice.name.isEmpty() ? choice.value : choice.name;
+    };
+    auto toolTipOf = [](const WhaleAcpConfigOption::Choice &choice) {
+        // The id is what the agent's own command (/model) takes.
+        QStringList lines{choice.description, choice.group, choice.value};
+        lines.removeAll(QString());
+        lines.removeDuplicates();
+        return lines.join(QLatin1Char('\n'));
+    };
+    // Filled again only if they changed: the usage comes while the user may have the list open.
+    bool same = m_models->count() == models.choices.size();
+    for (int i = 0; same && i < m_models->count(); ++i) {
+        const WhaleAcpConfigOption::Choice &choice = models.choices.at(i);
+        same = m_models->itemData(i).toString() == choice.value && m_models->itemText(i) == textOf(choice)
+            && m_models->itemData(i, Qt::ToolTipRole).toString() == toolTipOf(choice);
+    }
+    const QSignalBlocker blocker(m_models);
+    if (!same) {
+        m_models->clear();
+        for (const WhaleAcpConfigOption::Choice &choice : std::as_const(models.choices)) {
+            m_models->addItem(textOf(choice), choice.value);
+            m_models->setItemData(m_models->count() - 1, toolTipOf(choice), Qt::ToolTipRole);
+        }
+    }
+
+    QString current;
+    if (!m_modelRequest.isEmpty()) {
+        current = m_modelRequest;
+    } else if (liveModels) {
+        current = liveModels->currentValue;
+    } else {
+        current = m_session ? m_startModel : nextModel();
+    }
+    const int index = current.isEmpty() ? -1 : m_models->findData(current);
+    m_models->setPlaceholderText(current.isEmpty() ? i18nc("@item:inlistbox the language model the AI agent chooses itself", "Default of the agent") : current);
+    if (m_models->currentIndex() != index) {
+        m_models->setCurrentIndex(index);
+    }
+
+    QString tooltip = index >= 0 ? m_models->itemData(index, Qt::ToolTipRole).toString() : QString();
+    if (!tooltip.isEmpty()) {
+        tooltip += QStringLiteral("\n\n");
+    }
+    tooltip += i18nc("@info:tooltip", "The language model the agent uses. New conversations with this agent start with the model you choose here.");
+    m_models->setToolTip(tooltip);
 }
 
 void WhaleAiPanel::openLink(const QString &link)
