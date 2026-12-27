@@ -84,6 +84,26 @@ A new conversation offers you a few suggestions to get started: rename files, ch
 
 If it's allowed (_AI Support → Agents → Administrator rights → Let agents ask for administrator rights_, on by default), the agent may run individual commands as administrator via `+pkexec+`. The system then asks for your password *every single time*. Read carefully beforehand what is about to be run.
 
+[#ai-example]
+=== Example: solving a problem with the agent
+
+The agent can look into your system, not just into your files. A real case shows how that goes, and that you're the one who decides.
+
+*The problem.* A new Claude model is out. In the panel, `+/model claude-opus-5-6+` answers "Model 'claude-opus-5-6' is not available. Not supported in this version of Claude Code". Yet in a terminal, `+claude --version+` shows the latest version.
+
+. *Ask in your own words.* "Why can't I choose the new model?" is enough, with the message pasted. You don't need to know where to look.
+. *The agent looks.* It checks the installed `+claude+` and its version, the processes the panel really runs (`+ps+`), the versions in the npx cache and on npm, and the agent's command line in Orcinus. Every command shows up in the panel, and the stricter modes ask before it runs one.
+. *The cause.* The panel doesn't run the installed `+claude+`. It runs the adapter from the npx cache, which brings its own, older Claude Code, and `+npx+` without a version never looks for a newer one. The agent also says what it can't know: whether even the newest version supports the model.
+. *You decide.* The agent proposes the fix (`+@latest+` in the agent's command, see _When something doesn't work_ in _Setting up AI Agents_) and says why it doesn't just do it: it can't change agents, and the conversation itself is running from the old cache. You change the command and start a new conversation.
+. *Beyond your computer.* Everyone who uses the preset runs into this. So the agent then wrote a bug report for Orcinus, and, when asked, this section.
+
+*What helps*
+
+* Describe what you see, and paste the exact message.
+* Ask "why?" when a step is unclear.
+* Keep the agent in a careful mode while it looks around. Loosen it only for the fix.
+* Let it remember what it found (it proposes a note), so the next conversation knows it too.
+
 [#ai-memory]
 === Conversations and memory
 

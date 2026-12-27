@@ -75,4 +75,5 @@ _Hinzufügen … → Anderer Agent …_ nimmt jedes Programm, das das Agent Clie
 * *Das lokale Modell startet nicht:* Die Seitenleiste zeigt den Grund (Server nicht gefunden, Modell fehlt, zu wenig Speicher). Die Einzelheiten stecken hinter der Meldung. LM Studio braucht sein Werkzeug `+lms+` im Pfad.
 * *Der Agent fragt vor jedem Schritt:* Das ist sein Modus. Lockere ihn im Feld _Modus_.
 * *Der Agent antwortet in einer anderen Sprache:* _KI-Unterstützung → Agenten → Sprache → Mit Agenten sprechen in_.
+* *Ein neues Modell ist „not available“ oder „not supported in this version“:* Ein Agent, den `+npx+` startet, bleibt auf der Version seines ersten Starts. Hänge `+@latest+` an seinen Befehl, z. B. `+npx -y @agentclientprotocol/claude-agent-acp@latest+`, und beginne ein neues Gespräch. Wie der Agent das herausgefunden hat, steht in _KI-Unterstützung_.
 * *Mehr Einzelheiten:* Starte Orcinus aus einem Terminal mit `+QT_LOGGING_RULES="io.github.arkarit.orcinus.ai.debug=true" orcinus+`. Dann siehst Du, wie der Agent gestartet wird und was er in seine Fehlerausgabe schreibt.
