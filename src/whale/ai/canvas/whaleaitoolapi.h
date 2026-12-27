@@ -14,6 +14,7 @@
 
 #include <QHash>
 #include <QJSValue>
+#include <QJsonValue>
 #include <QObject>
 #include <QPointer>
 #include <QUrl>
@@ -142,6 +143,8 @@ protected:
     void disconnectNotify(const QMetaMethod &signal) override;
 
 private:
+    /** @p value for QML: lists and objects as true arrays and objects of JavaScript. */
+    QVariant scriptValue(const QJsonValue &value) const;
     /** Watches the current folder while folderContentsChanged() has listeners. */
     void updateWatch();
     void addChange(const KFileItem &item, int kind);

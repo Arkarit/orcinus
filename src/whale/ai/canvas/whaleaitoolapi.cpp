@@ -27,6 +27,7 @@
 #include <QFileDialog>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QJsonValue>
 #include <QMetaMethod>
 #include <QMimeDatabase>
@@ -639,6 +640,18 @@ void WhaleAiToolApi::notify(const QString &text)
 
 // ---- settings ----
 
+QVariant WhaleAiToolApi::scriptValue(const QJsonValue &value) const
+{
+    if (!m_engine || (!value.isArray() && !value.isObject())) {
+        return value.toVariant();
+    }
+    // A QVariantList only looks like an array in QML: Array.isArray() is false for it.
+    const QByteArray json =
+        value.isArray() ? QJsonDocument(value.toArray()).toJson(QJsonDocument::Compact) : QJsonDocument(value.toObject()).toJson(QJsonDocument::Compact);
+    const QJSValue parse = m_engine->globalObject().property(QStringLiteral("JSON")).property(QStringLiteral("parse"));
+    return QVariant::fromValue(parse.call({QJSValue(QString::fromUtf8(json))}));
+}
+
 QVariant WhaleAiToolApi::setting(const QString &key, const QVariant &fallback) const
 {
     const KConfigGroup group = m_store.settingsGroup(m_tool.id);
@@ -646,11 +659,11 @@ QVariant WhaleAiToolApi::setting(const QString &key, const QVariant &fallback) c
         // Kept as JSON, so numbers, lists and objects come back as they were.
         const QJsonDocument document = QJsonDocument::fromJson("[" + group.readEntry(key, QByteArray()) + "]");
         if (document.isArray() && !document.array().isEmpty()) {
-            return document.array().first().toVariant();
+            return scriptValue(document.array().first());
         }
     }
     if (m_tool.settings.contains(key)) {
-        return m_tool.settings.value(key).toVariant();
+        return scriptValue(m_tool.settings.value(key));
     }
     return fallback;
 }
