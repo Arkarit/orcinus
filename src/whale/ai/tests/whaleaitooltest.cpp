@@ -32,6 +32,7 @@
 #include <QQuickItem>
 #include <QScopeGuard>
 #include <QStandardPaths>
+#include <QStyle>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QTemporaryDir>
@@ -684,6 +685,22 @@ void WhaleAiToolTest::testKeepHint()
     QCOMPARE(tab->quickWidget()->rootObject(), root);
     QVERIFY(bar->tabButton(1, QTabBar::LeftSide));
     QCOMPARE(bar->tabButton(1, QTabBar::LeftSide)->objectName(), QStringLiteral("keptPin"));
+
+    // The pin is at the start of the tab on each side, not on the title.
+    auto *tabs = panel->findChild<QTabWidget *>();
+    const QTabWidget::TabPosition side = tabs->tabPosition();
+    for (const auto position : {QTabWidget::West, QTabWidget::East, QTabWidget::North, QTabWidget::West}) {
+        tabs->setTabPosition(position);
+        QCoreApplication::processEvents();
+        const QRect tabRect = bar->tabRect(1);
+        const QRect pinRect = bar->tabButton(1, QTabBar::LeftSide)->geometry();
+        QVERIFY(tabRect.contains(pinRect));
+        const int distance = position == QTabWidget::West ? tabRect.bottom() - pinRect.bottom()
+            : position == QTabWidget::East                ? pinRect.top() - tabRect.top()
+                                                          : pinRect.left() - tabRect.left();
+        QVERIFY2(distance <= bar->style()->pixelMetric(QStyle::PM_TabBarTabHSpace, nullptr, bar) / 2, qPrintable(QString::number(distance)));
+    }
+    tabs->setTabPosition(side);
 
     // No longer kept: the hint is back, the pin gone.
     panel->unkeepTool(QStringLiteral("hinted"));

@@ -23,6 +23,7 @@
 #include <QDir>
 #include <QIcon>
 #include <QMenu>
+#include <QPainter>
 #include <QQmlContext>
 #include <QQmlEngine>
 #include <QQuickImageProvider>
@@ -69,6 +70,64 @@ void registerTypes()
     qmlRegisterUncreatableType<WhaleAiCanvasPlayer>("org.kde.orcinus.canvas", 1, 0, "Player", QStringLiteral("Given by the canvas"));
 }
 }
+
+/**
+ * The pin of a kept tool, at the start of its tab. Breeze centers a tab's left button along a
+ * vertical tab, on top of the title, although the tab bar keeps room for it at the start.
+ */
+class KeptPin : public QToolButton
+{
+public:
+    explicit KeptPin(QTabBar *bar)
+        : QToolButton(bar)
+        , m_bar(bar)
+    {
+        setAutoRaise(true);
+    }
+
+protected:
+    void moveEvent(QMoveEvent *event) override
+    {
+        QToolButton::moveEvent(event);
+        // Each layout of the tab bar moves the pin to the place the style wants.
+        moveToStart();
+    }
+
+    void paintEvent(QPaintEvent *event) override
+    {
+        if (underMouse() || isDown() || hasFocus()) {
+            QToolButton::paintEvent(event);
+            return;
+        }
+        // Breeze fills tool buttons in a tab bar with the window color, a box on inactive tabs.
+        QPainter painter(this);
+        QRect iconRect(QPoint(), iconSize());
+        iconRect.moveCenter(rect().center());
+        icon().paint(&painter, iconRect);
+    }
+
+private:
+    void moveToStart()
+    {
+        const QTabBar::Shape shape = m_bar->shape();
+        const bool west = shape == QTabBar::RoundedWest || shape == QTabBar::TriangularWest;
+        const bool east = shape == QTabBar::RoundedEast || shape == QTabBar::TriangularEast;
+        if (!west && !east) {
+            return;
+        }
+        for (int i = 0; i < m_bar->count(); ++i) {
+            if (m_bar->tabButton(i, QTabBar::LeftSide) == this) {
+                const QRect tab = m_bar->tabRect(i);
+                const int margin = style()->pixelMetric(QStyle::PM_TabBarTabHSpace, nullptr, m_bar) / 2;
+                // The titles read upwards on the left side, downwards on the right one.
+                move(x(), west ? tab.bottom() + 1 - margin - height() : tab.top() + margin);
+                return;
+            }
+        }
+    }
+
+    QTabBar *const m_bar;
+};
 
 /**
  * The tabs of the canvas. QTabWidget has corner widgets only next to horizontal tabs; here the
@@ -398,9 +457,8 @@ void WhaleAiCanvasPanel::updateToolTab(WhaleAiToolTab *tab)
     QTabBar *bar = m_tabs->tabBar();
     QWidget *pin = bar->tabButton(index, QTabBar::LeftSide);
     if (kept && !pin) {
-        auto button = new QToolButton(bar);
+        auto button = new KeptPin(bar);
         button->setObjectName(QStringLiteral("keptPin"));
-        button->setAutoRaise(true);
         const int size = style()->pixelMetric(QStyle::PM_SmallIconSize, nullptr, this) * 3 / 4;
         button->setIconSize(QSize(size, size));
         button->setIcon(QIcon::fromTheme(QStringLiteral("window-pin")));
