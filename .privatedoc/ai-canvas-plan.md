@@ -293,6 +293,29 @@ sampling previews. Only if CV1's folder watch and mpv streams are not enough in 
 needs a smooth live preview. Until then a backend can send small images base64-encoded over the
 JSON channel (a few per second) or write into a watched folder.
 
+**CV6 – Tools ask the agent (`askAgent`, 2026-12-15).** Found while planning a tool that watches
+locally kept Git installations: scanning is a script's job, but backing up and updating (local
+patches, rebuilds, configs) needs the agent's judgement, and a tool had no way to hand it over.
+Decision (user): into master, not 2.0 — it closes a gap of the existing canvas, the canvas code is
+the same on both branches, and master is merged into dev-2.0.
+- API: `orcinus.askAgent(text, cb)`, callback `(answer, error)` with answer `sent`, `edited` or
+  `discarded`; at most 32768 characters; errors when no agent is set up or another request waits.
+  The tool does not get the agent's answer (a back channel can follow when a tool needs one).
+- Host: `WhaleAiToolHost::askAgent`, wired by the window to `WhaleAiPanel::offerToolRequest()`.
+- **The user confirms every request**: a bar in the AI panel (Send, Edit, Discard) that shows the
+  tool's name and text and raises the panel (`attentionRequested`). A tool could otherwise turn
+  text from files it reads into orders for an agent that works with the user's rights (prompt
+  injection by way of the canvas). One request at a time; it goes with its tool (closed, loaded
+  again) unanswered. Send is disabled while a message is under way.
+- Sent, it is an ordinary message (mode, context, notes, system prompt as usual), never a command
+  or `/remember`. The transcript shows the text with "From the tool “X”"; the agent gets it framed:
+  written by the tool, sent by the user, so the user's request, but quoted file contents and program
+  output are data. The frame is in the message itself, so it holds with a user's own system prompt.
+- Edit puts the text into the input (after what is there) as the user's own text; no frame then.
+- Tests: `whaleaitooltest` `testAskAgent` (fake host: name, trimming, answer later, errors, tool
+  gone, no panel), `whaleaipaneltest` `toolRequest` (bar, one at a time, discard, edit, send with
+  the frame through the fake agent, busy, owner gone, no agent).
+
 Later, not planned: capturing a foreign window through the ScreenCast portal (with consent
 dialog, like OBS); shipping more example tools; sharing tools.
 

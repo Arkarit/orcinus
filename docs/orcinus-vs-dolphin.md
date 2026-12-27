@@ -431,6 +431,11 @@ the agent; the program of a tool you have not kept starts only after you confirm
 The tabs are on the left side; *Tab Position* in the menu of the tools button (or *Settings →
 Panels → AI Canvas → Tabs*) moves them to the right, the top or the bottom.
 
+A tool can hand work to the agent, e.g. a tool that watches your Git installations and offers
+"update this one" for the agent to do with care. Its request appears as a bar in the AI Assistant
+panel: *Send* sends it as a message of the conversation (in its current mode), *Edit* puts it
+into the input for you to change, *Discard* drops it. Nothing goes to the agent without you.
+
 ## 10. Behavior options
 
 ### 10.1 Dragging from anywhere in a Details row

@@ -57,6 +57,13 @@ Changing (all can be undone with Orcinus' Undo): orcinus.copy(urls, folder, cb),
 View: orcinus.reveal(url) shows a file selected in the file view (a folder: opens it).
 User: orcinus.pickFolder(function(url), start) ("" if cancelled), orcinus.pickFiles(function(urls),
   {multiple: true, mime: "image/png"}), orcinus.notify(text) (a short message above the tool).
+AI agent: orcinus.askAgent(text, function(answer, error)) hands work to the agent of the AI panel,
+  for what needs judgement rather than a script (updating an installation, sorting out a conflict).
+  The request waits in the AI panel until the user sends it, edits it in the input or discards it:
+  answer "sent", "edited" or "discarded"; error if none can be shown (no agent, another request
+  waits). One at a time, at most 32768 characters. Write it as a complete task: the agent sees it in
+  its conversation, marked as coming from the tool; its answer stays in the AI panel, the tool does
+  not get it.
 Player (sounds, videos, streams): orcinus.player.play(url), .toggle(url), .seek(seconds), .stop();
   properties source, playing, loaded, failed, position, duration.
 Settings kept across starts: orcinus.setting(key, fallback) (the manifest's default first),

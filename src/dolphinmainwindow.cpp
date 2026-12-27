@@ -3035,6 +3035,10 @@ void DolphinMainWindow::setupDockWidgets()
             return QUrl();
         },
         showLocalUrl,
+        // orcinus.askAgent(): the request waits in the AI panel until the user answers it.
+        [aiPanel](const QString &toolName, const QString &text, QObject *owner, const std::function<void(const QString &)> &done) {
+            return aiPanel->offerToolRequest(toolName, text, owner, done);
+        },
     });
     connect(this, &DolphinMainWindow::urlChanged, aiCanvas, &WhaleAiCanvasPanel::contextChanged);
     connect(this, &DolphinMainWindow::selectionChanged, aiCanvas, &WhaleAiCanvasPanel::contextChanged);

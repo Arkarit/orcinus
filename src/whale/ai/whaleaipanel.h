@@ -25,6 +25,7 @@
 class KBusyIndicatorWidget;
 class KMessageWidget;
 class QLockFile;
+class QAction;
 class QCheckBox;
 class QComboBox;
 class QImage;
@@ -142,6 +143,20 @@ public:
     WhaleAiContextChips *contextChips() const;
 
     /**
+     * A canvas tool asks the agent (orcinus.askAgent()): the request waits in a bar until the
+     * user sends it, edits it in the input or discards it; nothing goes to the agent without
+     * the user. Sent, it is an ordinary message of the conversation (its mode, its context),
+     * marked for the agent as written by the tool and confirmed by the user. @p done gets
+     * "sent", "edited" or "discarded"; it is not called when @p owner (the tool) goes first,
+     * which takes the request back. @return An error, empty when the request is shown.
+     */
+    QString offerToolRequest(const QString &toolName, const QString &text, QObject *owner, const std::function<void(const QString &answer)> &done);
+    /** @return The text of the tool request waiting in the bar; empty without one. */
+    QString toolRequest() const;
+    /** @return The message the agent gets for the request @p text of the tool @p toolName. */
+    static QString toolRequestPrompt(const QString &toolName, const QString &text);
+
+    /**
      * Sets where the context of a message comes from (the window). Without one, the context is
      * the panel's folder.
      */
@@ -227,6 +242,13 @@ private:
     bool holdsConversation(const QString &id) const;
     /** Asks the agent to go on with what the end of Orcinus interrupted (AI18). */
     void continueInterrupted();
+    /**
+     * Sends @p text; with @p toolName as the request of that canvas tool (never a command or
+     * /remember), shown as the user's message with its origin.
+     */
+    bool send(const QString &text, const QString &toolName);
+    /** Ends the tool request and tells the tool @p answer; nothing is told without one. */
+    void endToolRequest(const QString &answer);
     void showProposal(const WhaleAiAgent &agent);
     /** Add… of the proposal bar: the agent dialog, filled in, for the user to edit and confirm. */
     void reviewProposal();
@@ -307,6 +329,16 @@ private:
     KMessageWidget *m_interruptedBar = nullptr; ///< AI18
     QAction *m_continueInterrupted = nullptr;
     std::optional<WhaleAiAgent> m_proposal;
+    KMessageWidget *m_toolRequestBar = nullptr; ///< a canvas tool's request for the agent, until the user answers
+    QAction *m_toolRequestSend = nullptr;
+    /** What the tool request bar stands for. */
+    struct ToolRequest {
+        QString toolName;
+        QString text;
+        std::function<void(const QString &answer)> done;
+        QMetaObject::Connection ownerGone;
+    };
+    std::optional<ToolRequest> m_toolRequest;
     QToolButton *m_newConversation = nullptr;
     QToolButton *m_undoChanges = nullptr; ///< "Undo the agent's changes" (AI9e)
     QToolButton *m_conversationsButton = nullptr; ///< the saved conversations (AI14b)
