@@ -58,4 +58,5 @@ If LM Studio is open already, Orcinus only starts and stops its server. A Strata
 - **The local model doesn't start:** the panel shows why (server not found, model missing, not enough memory). The details are behind the message. LM Studio needs its `lms` tool on the path.
 - **The agent asks before every step:** that's its mode. Loosen it with the *Mode* box.
 - **The agent answers in another language:** *AI Support → Agents → Language → Talk with agents in*.
+- **A new model "is not available" or "not supported in this version":** an agent started through `npx` stays on the version of its first start. Add `@latest` to its command, e.g. `npx -y @agentclientprotocol/claude-agent-acp@latest`, then start a new conversation. How the agent found this is told in *AI Support*.
 - **More details:** start Orcinus from a terminal with `QT_LOGGING_RULES="io.github.arkarit.orcinus.ai.debug=true" orcinus`. Then you see how the agent is started and what it writes to its error output.

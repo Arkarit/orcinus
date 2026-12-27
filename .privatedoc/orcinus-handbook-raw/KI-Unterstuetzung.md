@@ -65,6 +65,25 @@ Ein neues Gespräch bietet Dir ein paar Vorschläge zum Einstieg an: Dateien umb
 
 Ist es erlaubt (*KI-Unterstützung → Agenten → Administratorrechte → Agenten dürfen nach Administratorrechten fragen*, standardmäßig an), darf der Agent einzelne Befehle über `pkexec` als Administrator ausführen. Das System fragt dann **jedes Mal** nach Deinem Passwort. Lies vorher genau, was da ausgeführt werden soll.
 
+## Beispiel: ein Problem mit dem Agenten lösen
+
+Der Agent kann in Dein System schauen, nicht nur in Deine Dateien. Ein echter Fall zeigt, wie das abläuft, und dass Du entscheidest.
+
+**Das Problem.** Ein neues Claude-Modell ist da. In der Seitenleiste antwortet `/model claude-opus-5-6` mit „Model 'claude-opus-5-6' is not available. Not supported in this version of Claude Code“. Dabei zeigt `claude --version` im Terminal die neueste Version.
+
+1. **Frag in Deinen Worten.** „Warum kann ich das neue Modell nicht wählen?“ reicht, mit der eingefügten Meldung. Wo man nachsehen muss, brauchst Du nicht zu wissen.
+2. **Der Agent schaut nach.** Er prüft das installierte `claude` und seine Version, die Prozesse, die die Seitenleiste wirklich startet (`ps`), die Versionen im npx-Cache und auf npm und die Befehlszeile des Agenten in Orcinus. Jeder Befehl erscheint in der Seitenleiste, und in den vorsichtigeren Modi fragt er vorher.
+3. **Die Ursache.** Die Seitenleiste startet nicht das installierte `claude`, sondern den Adapter aus dem npx-Cache. Der bringt sein eigenes, älteres Claude Code mit, und `npx` ohne Versionsangabe sucht nie nach einer neueren. Der Agent sagt auch, was er nicht wissen kann: ob selbst die neueste Version das Modell schon kennt.
+4. **Du entscheidest.** Der Agent schlägt die Lösung vor (`@latest` im Befehl des Agenten, siehe *Wenn's nicht klappt* in *KI-Agenten einrichten*) und sagt, warum er es nicht einfach selbst macht: Agenten kann er nicht ändern, und das Gespräch selbst läuft aus dem alten Cache. Du änderst den Befehl und beginnst ein neues Gespräch.
+5. **Über Deinen Rechner hinaus.** Jeder, der die Voreinstellung nutzt, stolpert darüber. Also hat der Agent danach einen Fehlerbericht für Orcinus geschrieben, und auf Wunsch diesen Abschnitt.
+
+**Was hilft**
+
+- Beschreib, was Du siehst, und füg die genaue Meldung ein.
+- Frag „warum?“, wenn Dir ein Schritt unklar ist.
+- Lass den Agenten in einem vorsichtigen Modus, solange er sich umsieht. Lockere ihn erst für die Lösung.
+- Lass ihn merken, was er gefunden hat (er schlägt eine Notiz vor), damit das nächste Gespräch es auch weiß.
+
 ## Gespräche und Gedächtnis
 
 - **Gespräche speichern** (*KI-Unterstützung → Gedächtnis → Gespräche*, standardmäßig an, 90 Tage lang): Der Knopf *Gespeicherte Gespräche* listet sie auf. Ein Agent, der das kann, setzt ein gespeichertes Gespräch genau da fort, wo es aufgehört hat. Im selben Menü kannst Du das angezeigte Gespräch als PDF, Markdown oder Text **exportieren**.
