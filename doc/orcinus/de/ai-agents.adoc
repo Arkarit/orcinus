@@ -34,7 +34,7 @@ Und ja, das <<ai-serious-word,ernste Wort>> aus dem Kapitel „KI-Unterstützung
 
 +
 Der Agent in Orcinus benutzt diese Anmeldung. Dein Passwort sieht Orcinus nie.
-. *Agenten hinzufügen:* _Einstellungen → Orcinus einrichten … → KI-Unterstützung → Agenten → Hinzufügen … → Claude_ (bzw. _Codex_). Der Eintrag zeigt den Befehl, den Orcinus startet. _Als Standard verwenden_ macht ihn zum Agenten neuer Gespräche, _Nach oben_ und _Nach unten_ legen die Reihenfolge im Agentenmenü der Seitenleiste fest.
+. *Agenten hinzufügen:* _Einstellungen → Orcinus einrichten … → KI-Unterstützung → Agenten → Hinzufügen … → Claude_ (bzw. _Codex_). Der Eintrag zeigt den Befehl, den Orcinus startet. _Als Standard verwenden_ macht ihn zum Agenten neuer Gespräche, _Nach oben_ und _Nach unten_ legen die Reihenfolge im Agentenmenü der Seitenleiste fest. Ein Ordner behält seinen Agenten: Öffnest Du einen Ordner oder einen Ordner darin, wählt die Seitenleiste den Agenten, mit dem Du dort zuletzt gesprochen hast; der Standardagent gilt für die übrigen Ordner (_Zuletzt im geöffneten Ordner benutzten Agenten wählen_).
 . *Testen:* _Testen_ startet den Agenten einmal und meldet seinen Namen und seine Version. Braucht er eine Anmeldung, steht im Ergebnis, wie das geht, und _Im Terminal anmelden …_ öffnet ein Terminal mit dem richtigen Befehl.
 . *Losschreiben:* Öffne die Seitenleiste mit *F8* (_Ansicht → Seitenleisten → KI-Assistent_) und schreib eine Nachricht, zum Beispiel „Was liegt in diesem Ordner?“. Die erste Nachricht startet den Agenten in dem Ordner, den Du gerade offen hast.
 

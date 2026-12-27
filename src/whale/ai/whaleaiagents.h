@@ -261,6 +261,23 @@ int memoryBudget();
 /** @return Whether agents may ask for administrator rights with pkexec, each command confirmed by the user (on by default). */
 bool allowAdmin();
 void setAllowAdmin(bool allow);
+
+// ---- the agent of a folder: the panel starts with the agent last used there ----
+
+/** @return Whether the panel chooses the agent last used in the folder of the view (on by default). */
+bool followFolderAgents();
+void setFollowFolderAgents(bool on);
+/**
+ * @return The id of the agent last used in @p folder, or else in the nearest folder above it
+ *         that has one; agents that are no longer set up are skipped. Empty if there is none.
+ */
+QString folderAgentId(const QString &folder);
+/**
+ * Remembers that the agent @p id was used in @p folder. Nothing is stored if folderAgentId()
+ * already gives @p id; at most MaxFolderAgents folders are kept, the ones used last.
+ */
+void setFolderAgentId(const QString &folder, const QString &id);
+constexpr int MaxFolderAgents = 500;
 /**
  * @return What an agent is told about administrator rights (for the first message; English): it
  * has no terminal for passwords, so pkexec for each command (the user confirms it in KDE's

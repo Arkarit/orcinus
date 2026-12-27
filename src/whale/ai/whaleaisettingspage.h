@@ -112,6 +112,7 @@ private:
     QPushButton *m_resetPrompt = nullptr;
     QHash<QString, QSpinBox *> m_freeDelays; ///< per provider (AI13)
     QCheckBox *m_allowAdmin = nullptr; ///< agents may use pkexec
+    QCheckBox *m_followFolderAgents = nullptr; ///< the panel chooses the agent last used in a folder
     QComboBox *m_conversationLanguage = nullptr; ///< empty data: same as Orcinus
     QCheckBox *m_saveConversations = nullptr; ///< AI14
     QCheckBox *m_reopenConversation = nullptr; ///< AI18

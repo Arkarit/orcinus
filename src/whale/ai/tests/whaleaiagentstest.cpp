@@ -35,6 +35,7 @@ private Q_SLOTS:
     void commandErrors();
     void storesAgents();
     void defaultAgent();
+    void folderAgents();
     void presetsFound();
     void presetsThroughNpx();
     void uniqueId();
@@ -387,6 +388,51 @@ void WhaleAiAgentsTest::defaultAgent()
     QCOMPARE(WhaleAiAgents::defaultAgentId(), QStringLiteral("a"));
     WhaleAiAgents::setAgents({});
     QVERIFY(WhaleAiAgents::defaultAgentId().isEmpty());
+}
+
+void WhaleAiAgentsTest::folderAgents()
+{
+    WhaleAiAgent a{QStringLiteral("a"), QStringLiteral("A"), QStringLiteral("sh"), {}, {}};
+    WhaleAiAgent b{QStringLiteral("b"), QStringLiteral("B"), QStringLiteral("sh"), {}, {}};
+    WhaleAiAgents::setAgents({a, b});
+    QVERIFY(WhaleAiAgents::followFolderAgents());
+    QVERIFY(WhaleAiAgents::folderAgentId(QStringLiteral("/p")).isEmpty());
+
+    // The nearest folder with an agent counts, not one that only starts with the same name.
+    WhaleAiAgents::setFolderAgentId(QStringLiteral("/p"), QStringLiteral("a"));
+    WhaleAiAgents::setFolderAgentId(QStringLiteral("/p/q/"), QStringLiteral("b"));
+    QCOMPARE(WhaleAiAgents::folderAgentId(QStringLiteral("/p")), QStringLiteral("a"));
+    QCOMPARE(WhaleAiAgents::folderAgentId(QStringLiteral("/p/x/y")), QStringLiteral("a"));
+    QCOMPARE(WhaleAiAgents::folderAgentId(QStringLiteral("/p/q")), QStringLiteral("b"));
+    QCOMPARE(WhaleAiAgents::folderAgentId(QStringLiteral("/p/q/r")), QStringLiteral("b"));
+    QCOMPARE(WhaleAiAgents::folderAgentId(QStringLiteral("/p/qq")), QStringLiteral("a"));
+    QVERIFY(WhaleAiAgents::folderAgentId(QStringLiteral("/pp")).isEmpty());
+
+    // What the folder above already gives is not stored again; another agent is.
+    const auto stored = [] {
+        return KSharedConfig::openConfig()->group(QStringLiteral("AI")).readEntry("FolderAgents", QString());
+    };
+    const QString before = stored();
+    WhaleAiAgents::setFolderAgentId(QStringLiteral("/p/x"), QStringLiteral("a"));
+    QCOMPARE(stored(), before);
+    WhaleAiAgents::setFolderAgentId(QStringLiteral("/p/q"), QStringLiteral("a"));
+    QCOMPARE(WhaleAiAgents::folderAgentId(QStringLiteral("/p/q/r")), QStringLiteral("a"));
+
+    // A removed agent no longer counts: the folder above it does.
+    WhaleAiAgents::setFolderAgentId(QStringLiteral("/p/q"), QStringLiteral("b"));
+    WhaleAiAgents::setAgents({a});
+    QCOMPARE(WhaleAiAgents::folderAgentId(QStringLiteral("/p/q")), QStringLiteral("a"));
+    WhaleAiAgents::setAgents({a, b});
+
+    // Only the folders used last are kept.
+    for (int i = 0; i < WhaleAiAgents::MaxFolderAgents; ++i) {
+        WhaleAiAgents::setFolderAgentId(QStringLiteral("/many/%1").arg(i), QStringLiteral("b"));
+    }
+    QVERIFY(WhaleAiAgents::folderAgentId(QStringLiteral("/p")).isEmpty());
+    QCOMPARE(WhaleAiAgents::folderAgentId(QStringLiteral("/many/%1").arg(WhaleAiAgents::MaxFolderAgents - 1)), QStringLiteral("b"));
+
+    WhaleAiAgents::setFollowFolderAgents(false);
+    QVERIFY(!WhaleAiAgents::followFolderAgents());
 }
 
 void WhaleAiAgentsTest::presetsFound()

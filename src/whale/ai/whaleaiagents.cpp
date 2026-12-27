@@ -48,6 +48,8 @@ const char ExportTimesKey[] = "ExportTimes";
 const char MemoryKey[] = "Memory";
 const char MemoryBudgetKey[] = "MemoryBudget";
 const char AllowAdminKey[] = "AllowAdmin";
+const char FollowFolderAgentsKey[] = "FollowFolderAgents";
+const char FolderAgentsKey[] = "FolderAgents";
 const char ConversationLanguageKey[] = "ConversationLanguage";
 // Of the sandbox of AI5d/AI5e, removed again: no longer read, deleted when the agents are stored.
 const char AccessKey[] = "Access";
@@ -856,6 +858,82 @@ void setAllowAdmin(bool allow)
 {
     KConfigGroup group = aiGroup();
     group.writeEntry(AllowAdminKey, allow);
+    Dolphin::syncConfig(group);
+}
+
+bool followFolderAgents()
+{
+    return aiGroup().readEntry(FollowFolderAgentsKey, true);
+}
+
+void setFollowFolderAgents(bool on)
+{
+    KConfigGroup group = aiGroup();
+    group.writeEntry(FollowFolderAgentsKey, on);
+    Dolphin::syncConfig(group);
+}
+
+namespace
+{
+/** The folders with their agents, the one used last first: [{"folder": …, "agent": …}, …]. */
+QJsonArray folderAgents()
+{
+    return QJsonDocument::fromJson(aiGroup().readEntry(FolderAgentsKey, QString()).toUtf8()).array();
+}
+
+/** @return Whether @p folder is @p ancestor or lies below it (both clean, absolute paths). */
+bool isInFolder(const QString &folder, const QString &ancestor)
+{
+    if (folder == ancestor) {
+        return true;
+    }
+    const QString prefix = ancestor.endsWith(QLatin1Char('/')) ? ancestor : ancestor + QLatin1Char('/');
+    return folder.startsWith(prefix);
+}
+}
+
+QString folderAgentId(const QString &folder)
+{
+    if (folder.isEmpty()) {
+        return {};
+    }
+    const QString path = QDir::cleanPath(folder);
+    const QStringList ids = aiGroup().readEntry(AgentsKey, QStringList());
+    QString found;
+    qsizetype foundLength = -1;
+    const QJsonArray entries = folderAgents();
+    for (const QJsonValue &value : entries) {
+        const QString entryFolder = value[QLatin1String("folder")].toString();
+        const QString id = value[QLatin1String("agent")].toString();
+        if (entryFolder.size() > foundLength && ids.contains(id) && isInFolder(path, entryFolder)) {
+            found = id;
+            foundLength = entryFolder.size();
+        }
+    }
+    return found;
+}
+
+void setFolderAgentId(const QString &folder, const QString &id)
+{
+    if (folder.isEmpty() || id.isEmpty()) {
+        return;
+    }
+    const QString path = QDir::cleanPath(folder);
+    if (folderAgentId(path) == id) {
+        return;
+    }
+    QJsonArray list{QJsonObject{{QStringLiteral("folder"), path}, {QStringLiteral("agent"), id}}};
+    const QJsonArray entries = folderAgents();
+    for (const QJsonValue &value : entries) {
+        if (list.size() >= MaxFolderAgents) {
+            break;
+        }
+        if (value[QLatin1String("folder")].toString() != path) {
+            list.append(value);
+        }
+    }
+    KConfigGroup group = aiGroup();
+    group.writeEntry(FolderAgentsKey, QString::fromUtf8(QJsonDocument(list).toJson(QJsonDocument::Compact)));
     Dolphin::syncConfig(group);
 }
 

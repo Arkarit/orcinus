@@ -228,6 +228,14 @@ private:
     /** The disclaimer until it is accepted (AI5f), then the setup without agents, else the chat. */
     void updatePage();
     void agentChosen();
+    /** @return The local folder of the view, empty if it shows none. */
+    QString viewFolder() const;
+    /**
+     * Chooses the agent last used in the folder of the view (or above it), if the folder has
+     * another one than the folder before and no conversation is shown; a choice of the user stays
+     * as long as the folders have the same agent.
+     */
+    void followFolderAgent();
     bool startSession();
     /**
      * Ends the conversation. Its local model goes after the grace period (a new conversation or
@@ -306,6 +314,7 @@ private:
 
     QPointer<WhaleAcpSession> m_session;
     QString m_sessionAgentId;
+    QString m_folderAgentId; ///< the agent remembered for the folder of the view, as last followed
     bool m_systemPromptSent = false; ///< the system prompt is sent once, with the first message (AI)
     QPointer<WhaleAiMcpServer> m_mcp; ///< the back channel of the conversation (AI6)
     QPointer<WhaleAiLocalLease> m_lease; ///< the local model of the conversation (AI12)
