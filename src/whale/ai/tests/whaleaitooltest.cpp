@@ -62,6 +62,7 @@ private Q_SLOTS:
     void testApiChanging();
     void testApiSettingsAndContext();
     void testFolderContentsChanged();
+    void testListAfterReload();
     void testSoundTriage();
     void testKeepAndTrust();
     void testToolsMenu();
@@ -459,22 +460,71 @@ void WhaleAiToolTest::testApiSettingsAndContext()
     m_api->setSetting(QStringLiteral("count"), 3);
     m_api->setSetting(QStringLiteral("list"), QVariantList{1, QStringLiteral("two")});
     // Lists and objects from QML come as a QJSValue.
-    QQmlEngine engine;
-    QJSEngine::setObjectOwnership(m_api, QJSEngine::CppOwnership);
-    engine.globalObject().setProperty(QStringLiteral("api"), engine.newQObject(m_api));
     const QJSValue result =
-        engine.evaluate(QStringLiteral("api.setSetting('roots', [{path: '/a', children: true}, {path: '/b', children: false}]);"
-                                       "api.setSetting('object', {inner: [1, 2]});"
-                                       "JSON.stringify([api.setting('roots', []), api.setting('object', {})])"));
+        m_engine->evaluate(QStringLiteral("orcinus.setSetting('roots', [{path: '/a', children: true}, {path: '/b', children: false}]);"
+                                          "orcinus.setSetting('object', {inner: [1, 2]});"
+                                          "JSON.stringify([orcinus.setting('roots', []), orcinus.setting('object', {})])"));
     QVERIFY2(!result.isError(), qPrintable(result.toString()));
     QCOMPARE(QJsonDocument::fromJson(result.toString().toUtf8()),
              QJsonDocument::fromJson(R"([[{"path": "/a", "children": true}, {"path": "/b", "children": false}], {"inner": [1, 2]}])"));
     QCOMPARE(m_api->setting(QStringLiteral("target")).toString(), QStringLiteral("file:///tmp/x"));
     QCOMPARE(m_api->setting(QStringLiteral("count")).toInt(), 3);
-    QCOMPARE(m_api->setting(QStringLiteral("list")).toList().size(), 2);
+    QCOMPARE(m_api->setting(QStringLiteral("list")).value<QJSValue>().toVariant().toList().size(), 2);
+    // Read again they are true arrays, also inside: tools check with Array.isArray().
+    const QJSValue arrays =
+        m_engine->evaluate(QStringLiteral("[Array.isArray(orcinus.setting('roots', [])), Array.isArray(orcinus.setting('object', {}).inner),"
+                                          " Array.isArray(orcinus.setting('none', []))].join()"));
+    QCOMPARE(arrays.toString(), QStringLiteral("true,true,true"));
     // Kept per tool, apart from the others.
     QVERIFY(m_store.settingsGroup(QStringLiteral("other")).keyList().isEmpty());
     m_store.settingsGroup(QStringLiteral("sound-triage")).deleteGroup();
+}
+
+void WhaleAiToolTest::testListAfterReload()
+{
+    // As the tool Git Installations does it: a list kept by one load is there with the next one.
+    writeTool(QStringLiteral("lists"), R"(import QtQuick
+Item {
+    property var roots: []
+    Component.onCompleted: {
+        const stored = orcinus.setting("roots", []);
+        roots = Array.isArray(stored) ? stored : [];
+    }
+    function addRoot(path) {
+        const list = roots.slice();
+        list.push({path: path, children: true});
+        roots = list;
+        orcinus.setSetting("roots", roots);
+    }
+    function paths() {
+        return roots.map(root => root.path + root.children).join();
+    }
+})");
+    QMainWindow window;
+    auto panel = new WhaleAiCanvasPanel;
+    panel->setToolStore(m_store);
+    panel->setToolHost(m_host);
+    window.setCentralWidget(panel);
+    window.show();
+    const auto paths = [panel] {
+        QVariant result;
+        QMetaObject::invokeMethod(panel->toolTab(QStringLiteral("lists"))->quickWidget()->rootObject(), "paths", Q_RETURN_ARG(QVariant, result));
+        return result.toString();
+    };
+    for (const auto &[path, expected] :
+         {std::pair(QStringLiteral("/a"), QStringLiteral("/atrue")), std::pair(QStringLiteral("/b"), QStringLiteral("/atrue,/btrue"))}) {
+        QCOMPARE(panel->openTool(QStringLiteral("lists")), QString());
+        QTRY_VERIFY(panel->toolTab(QStringLiteral("lists"))->isLoaded());
+        QVERIFY(QMetaObject::invokeMethod(panel->toolTab(QStringLiteral("lists"))->quickWidget()->rootObject(), "addRoot", Q_ARG(QVariant, path)));
+        QCOMPARE(paths(), expected);
+        panel->closeTool(QStringLiteral("lists"));
+    }
+    QCOMPARE(panel->openTool(QStringLiteral("lists")), QString());
+    QTRY_VERIFY(panel->toolTab(QStringLiteral("lists"))->isLoaded());
+    QCOMPARE(paths(), QStringLiteral("/atrue,/btrue"));
+    panel->closeTool(QStringLiteral("lists"));
+    m_store.settingsGroup(QStringLiteral("lists")).deleteGroup();
+    QDir(m_tools + QStringLiteral("/lists")).removeRecursively();
 }
 
 void WhaleAiToolTest::testSoundTriage()
