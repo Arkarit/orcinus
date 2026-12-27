@@ -19,6 +19,8 @@
 #include <KLocalizedString>
 #include <KMessageBox>
 
+#include <QActionGroup>
+#include <QApplication>
 #include <QDesktopServices>
 #include <QDir>
 #include <QIcon>
@@ -331,6 +333,9 @@ void WhaleAiCanvasPanel::readSettings()
     case WhaleAiCanvasSettings::EnumTabPosition::Right:
         m_tabs->setSide(QTabWidget::East);
         break;
+    case WhaleAiCanvasSettings::EnumTabPosition::Bottom:
+        m_tabs->setSide(QTabWidget::South);
+        break;
     default:
         m_tabs->setSide(QTabWidget::West);
     }
@@ -605,6 +610,8 @@ void WhaleAiCanvasPanel::fillToolsMenu()
 {
     QMenu *menu = m_toolsButton->menu();
     menu->clear();
+    // clear() leaves the submenus of the last time.
+    qDeleteAll(menu->findChildren<QMenu *>(Qt::FindDirectChildrenOnly));
     // What is open first, in the order of the tabs, checked; a click shows it.
     for (int i = 0; i < m_tabs->count(); ++i) {
         QAction *action = menu->addAction(m_tabs->tabIcon(i), m_tabs->tabText(i));
@@ -677,6 +684,43 @@ void WhaleAiCanvasPanel::fillToolsMenu()
         QDir().mkpath(m_store.root());
         Q_EMIT localUrlActivated(QUrl::fromLocalFile(m_store.root()));
     });
+    menu->addSeparator();
+    addTabPositionMenu(menu);
+}
+
+void WhaleAiCanvasPanel::addTabPositionMenu(QMenu *menu)
+{
+    using Side = WhaleAiCanvasSettings::EnumTabPosition;
+    QMenu *sidesMenu = menu->addMenu(QIcon::fromTheme(QStringLiteral("view-split-left-right")), i18nc("@title:menu side of the tabs", "Tab Position"));
+    sidesMenu->setObjectName(QStringLiteral("tabPosition"));
+    auto group = new QActionGroup(sidesMenu);
+    const auto addSide = [this, sidesMenu, group](int side, const QString &text) {
+        QAction *action = sidesMenu->addAction(text);
+        action->setData(side);
+        action->setCheckable(true);
+        action->setChecked(WhaleAiCanvasSettings::tabPosition() == side);
+        action->setEnabled(!WhaleAiCanvasSettings::self()->isTabPositionImmutable());
+        group->addAction(action);
+        connect(action, &QAction::triggered, this, [this, side] {
+            WhaleAiCanvasSettings::setTabPosition(side);
+            WhaleAiCanvasSettings::self()->save();
+            readSettings();
+            // The setting is for all windows.
+            const QWidgetList windows = QApplication::topLevelWidgets();
+            for (const QWidget *window : windows) {
+                const auto panels = window->findChildren<WhaleAiCanvasPanel *>();
+                for (WhaleAiCanvasPanel *panel : panels) {
+                    if (panel != this) {
+                        panel->readSettings();
+                    }
+                }
+            }
+        });
+    };
+    addSide(Side::Left, i18nc("@item:inmenu side of the tabs", "Left"));
+    addSide(Side::Right, i18nc("@item:inmenu side of the tabs", "Right"));
+    addSide(Side::Top, i18nc("@item:inmenu side of the tabs", "Top"));
+    addSide(Side::Bottom, i18nc("@item:inmenu side of the tabs", "Bottom"));
 }
 
 void WhaleAiCanvasPanel::showTabMenu(const QPoint &position)

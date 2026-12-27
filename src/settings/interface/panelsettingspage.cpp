@@ -240,6 +240,7 @@ void PanelSettingsPage::addCanvasOptions(QFormLayout *layout)
     m_canvasTabs->addItem(i18nc("@item:inlistbox side of the tabs", "Left"), int(Side::Left));
     m_canvasTabs->addItem(i18nc("@item:inlistbox side of the tabs", "Top"), int(Side::Top));
     m_canvasTabs->addItem(i18nc("@item:inlistbox side of the tabs", "Right"), int(Side::Right));
+    m_canvasTabs->addItem(i18nc("@item:inlistbox side of the tabs", "Bottom"), int(Side::Bottom));
     layout->addRow(i18nc("@label:listbox side of the tabs", "Tabs:"), m_canvasTabs);
 #else
     Q_UNUSED(layout)

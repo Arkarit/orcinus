@@ -689,7 +689,7 @@ void WhaleAiToolTest::testKeepHint()
     // The pin is at the start of the tab on each side, not on the title.
     auto *tabs = panel->findChild<QTabWidget *>();
     const QTabWidget::TabPosition side = tabs->tabPosition();
-    for (const auto position : {QTabWidget::West, QTabWidget::East, QTabWidget::North, QTabWidget::West}) {
+    for (const auto position : {QTabWidget::West, QTabWidget::East, QTabWidget::North, QTabWidget::South, QTabWidget::West}) {
         tabs->setTabPosition(position);
         QCoreApplication::processEvents();
         const QRect tabRect = bar->tabRect(1);

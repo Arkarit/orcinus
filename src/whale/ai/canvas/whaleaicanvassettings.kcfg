@@ -12,6 +12,7 @@
                 <choice name="Left" />
                 <choice name="Top" />
                 <choice name="Right" />
+                <choice name="Bottom" />
             </choices>
             <default>Left</default>
         </entry>

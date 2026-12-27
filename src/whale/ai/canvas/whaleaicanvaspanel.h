@@ -11,6 +11,7 @@
 #include "whaleaitoolapi.h"
 #include "whaleaitoolstore.h"
 
+class QMenu;
 class QToolButton;
 class WhaleAiToolTab;
 class WhaleAiCanvasModel;
@@ -98,6 +99,8 @@ private:
     WhaleAiToolTab *addToolTab(const WhaleAiTool &tool);
     void updateToolTab(WhaleAiToolTab *tab);
     void fillToolsMenu();
+    /** The submenu that puts the tabs on another side, as the settings page does. */
+    void addTabPositionMenu(QMenu *menu);
     void showTabMenu(const QPoint &position);
     /** Remembers the open tool tabs and the one shown, for restoreTools(). */
     void saveTabs();

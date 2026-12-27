@@ -19,6 +19,7 @@
 #include <QImage>
 #include <QJsonArray>
 #include <QMainWindow>
+#include <QMenu>
 #include <QQuickItem>
 #include <QSignalSpy>
 #include <QStandardPaths>
@@ -412,14 +413,33 @@ void WhaleAiCanvasPanelTest::testTabPosition()
     };
     const QString screenshots = qEnvironmentVariable("WHALE_TEST_SCREENSHOT");
     // Back and forth: each side from each other one.
-    for (const int side : {Side::Left, Side::Top, Side::Right, Side::Left, Side::Right, Side::Top, Side::Left}) {
-        WhaleAiCanvasSettings::setTabPosition(side);
-        m_panel->readSettings();
+    for (const int side :
+         {Side::Left, Side::Top, Side::Right, Side::Left, Side::Right, Side::Top, Side::Bottom, Side::Left, Side::Bottom, Side::Right, Side::Left}) {
+        // Chosen in the menu of the Tools button, where the present side is checked.
+        Q_EMIT button->menu()->aboutToShow();
+        const auto sideMenus = button->menu()->findChildren<QMenu *>(QStringLiteral("tabPosition"));
+        QCOMPARE(sideMenus.count(), 1);
+        const QList<QAction *> sides = sideMenus.first()->actions();
+        QCOMPARE(sides.count(), 4);
+        QAction *chosen = nullptr;
+        for (QAction *action : sides) {
+            QCOMPARE(action->isChecked(), action->data().toInt() == WhaleAiCanvasSettings::tabPosition());
+            if (action->data().toInt() == side) {
+                chosen = action;
+            }
+        }
+        QVERIFY(chosen);
+        chosen->trigger();
+        QCOMPARE(WhaleAiCanvasSettings::tabPosition(), side);
         QCoreApplication::processEvents();
-        QCOMPARE(tabs->tabPosition(), side == Side::Left ? QTabWidget::West : side == Side::Right ? QTabWidget::East : QTabWidget::North);
+        QCOMPARE(tabs->tabPosition(),
+                 side == Side::Left        ? QTabWidget::West
+                     : side == Side::Right ? QTabWidget::East
+                     : side == Side::Top   ? QTabWidget::North
+                                           : QTabWidget::South);
         QTRY_VERIFY(button->isVisible());
         QTRY_VERIFY(tabs->rect().contains(inWidget(button)));
-        if (side != Side::Top) { // QTabWidget's own layout overlaps by one pixel there
+        if (side != Side::Top && side != Side::Bottom) { // QTabWidget's own layout overlaps by one pixel there
             QVERIFY(!inWidget(button).intersects(inWidget(tabs->tabBar())));
         }
         QVERIFY(!inWidget(button).intersects(inWidget(tabs->currentWidget())));
@@ -436,6 +456,7 @@ void WhaleAiCanvasPanelTest::testTabPosition()
     QTRY_VERIFY(!inWidget(button).intersects(inWidget(tabs->tabBar())));
     QVERIFY(tabs->tabBar()->height() < tabs->tabBar()->sizeHint().height());
     WhaleAiCanvasSettings::self()->setDefaults();
+    WhaleAiCanvasSettings::self()->save();
 }
 
 QTEST_MAIN(WhaleAiCanvasPanelTest)
