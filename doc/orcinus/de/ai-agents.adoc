@@ -23,7 +23,7 @@ Und ja, das <<ai-serious-word,ernste Wort>> aus dem Kapitel „KI-Unterstützung
 ==== Was Du brauchst
 
 * *Ein Konto:* ein Claude-Abo oder einen API-Schlüssel von Anthropic für Claude Code, ein ChatGPT-Abo oder einen API-Schlüssel von OpenAI für Codex. Was der Agent tut, rechnen die ab, nicht Orcinus.
-* **Node.js mit `+npx+`.** Orcinus startet den Agenten über seinen ACP-Adapter (`+@agentclientprotocol/claude-agent-acp+` bzw. `+@agentclientprotocol/codex-acp+`). Ist der Adapter nicht installiert, holt `+npx+` ihn beim ersten Start. Wer ihn lieber fest installiert: `+npm install -g @agentclientprotocol/claude-agent-acp+` (bzw. `+…/codex-acp+`).
+* **Node.js mit `+npx+`.** Orcinus startet den Agenten über seinen ACP-Adapter (`+@agentclientprotocol/claude-agent-acp+` bzw. `+@agentclientprotocol/codex-acp+`). Ist der Adapter nicht installiert, holt `+npx+` ihn beim ersten Start und sucht bei jedem weiteren nach einer neueren Version. Wer ihn lieber fest installiert: `+npm install -g @agentclientprotocol/claude-agent-acp+` (bzw. `+…/codex-acp+`).
 
 [#agents-cloud-steps]
 ==== Schritt für Schritt
@@ -75,4 +75,5 @@ _Hinzufügen … → Anderer Agent …_ nimmt jedes Programm, das das Agent Clie
 * *Das lokale Modell startet nicht:* Die Seitenleiste zeigt den Grund (Server nicht gefunden, Modell fehlt, zu wenig Speicher). Die Einzelheiten stecken hinter der Meldung. LM Studio braucht sein Werkzeug `+lms+` im Pfad.
 * *Der Agent fragt vor jedem Schritt:* Das ist sein Modus. Lockere ihn im Feld _Modus_.
 * *Der Agent antwortet in einer anderen Sprache:* _KI-Unterstützung → Agenten → Sprache → Mit Agenten sprechen in_.
+* *Ein neues Modell ist „not available“ oder „not supported in this version“:* Der Agent ist veraltet. Startet ihn `+npx+`, braucht sein Befehl `+@latest+`, z. B. `+npx -y @agentclientprotocol/claude-agent-acp@latest+`. Orcinus richtet das selbst so ein, außer bei Befehlen, die Du geändert hast. Einen installierten aktualisierst Du mit `+npm install -g @agentclientprotocol/claude-agent-acp@latest+`. Beginne danach ein neues Gespräch. Wie der Agent das herausgefunden hat, steht in _KI-Unterstützung_.
 * *Mehr Einzelheiten:* Starte Orcinus aus einem Terminal mit `+QT_LOGGING_RULES="io.github.arkarit.orcinus.ai.debug=true" orcinus+`. Dann siehst Du, wie der Agent gestartet wird und was er in seine Fehlerausgabe schreibt.

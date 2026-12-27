@@ -48,6 +48,7 @@ struct WhaleAiConversation {
     QString mode;
     /** The agent had not finished its answer when this was saved: Orcinus was closed or crashed. */
     bool interrupted = false;
+    QString model; ///< the agent's model; empty if it offers none (or saved before it was kept)
     QJsonArray entries; ///< WhaleAiTranscript::record()
 
     /** @return A new conversation with a fresh id, created now. */

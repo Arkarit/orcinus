@@ -382,7 +382,7 @@ void WhaleAiLocalModelsTest::discover()
     writeExecutable(bin + QStringLiteral("/npx"));
     setup = WhaleAiLocalModels::discover(options);
     WhaleAiLocalClient client = setup.clients.at(0);
-    QCOMPARE(client.commandLine, QStringLiteral("npx -y opencode-ai acp"));
+    QCOMPARE(client.commandLine, QStringLiteral("npx -y opencode-ai@latest acp"));
     QVERIFY(!client.stable);
     QVERIFY(client.note.contains(QLatin1String("e2094862b59aac7b")));
     QVERIFY(client.note.contains(QLatin1String("cleaned up")));

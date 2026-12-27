@@ -96,6 +96,7 @@ QJsonObject WhaleAiConversation::toJson() const
         {QStringLiteral("folder"), folder},
         {QStringLiteral("sessionId"), sessionId},
         {QStringLiteral("mode"), mode},
+        {QStringLiteral("model"), model},
         {QStringLiteral("entries"), entries},
     };
     if (interrupted) {
@@ -137,6 +138,7 @@ std::optional<WhaleAiConversation> WhaleAiConversation::fromJson(const QJsonObje
     conversation.sessionId = object.value(QLatin1String("sessionId")).toString();
     conversation.mode = object.value(QLatin1String("mode")).toString();
     conversation.interrupted = object.value(QLatin1String("interrupted")).toBool();
+    conversation.model = object.value(QLatin1String("model")).toString();
     return conversation;
 }
 

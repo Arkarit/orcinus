@@ -41,6 +41,7 @@ WhaleAiConversation sample(const QString &title, const QDateTime &updated)
     conversation.folder = QStringLiteral("/home/someone/Pictures");
     conversation.sessionId = QStringLiteral("s-1");
     conversation.mode = QStringLiteral("default");
+    conversation.model = QStringLiteral("opus");
     conversation.entries = QJsonArray{QJsonObject{{QStringLiteral("kind"), QStringLiteral("UserMessage")}, {QStringLiteral("text"), title}}};
     return conversation;
 }

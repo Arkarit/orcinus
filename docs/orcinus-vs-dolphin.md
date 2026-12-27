@@ -353,6 +353,9 @@ open a saved one and reach the settings (*Settings → Configure Orcinus… → 
   mode chosen there next time. When the agent wants to do something its mode does not
   allow, it asks in the conversation, and you answer there. The panel opens on its own when a
   question waits.
+- **Model.** If the agent offers several models, the *Model* box below the mode switches between
+  them, also in a running conversation. New conversations with this agent start with the model
+  chosen there; a continued one keeps its own. Agents for a local model (9.3) have no such box.
 - **What the agent sees.** With each message the agent gets the folder of the active view, the
   selected items and the folder of the other split view; the line under your message says what
   was sent. Files dropped on the input, copied files and pasted images go along as chips.
@@ -372,7 +375,8 @@ open a saved one and reach the settings (*Settings → Configure Orcinus… → 
 - **Commands.** A message starting with `/` is a command of the agent and goes to it alone (e.g.
   Claude's `/usage` with its 5-hour and weekly limits, or Codex' `/status`). Typing `/` lists
   Orcinus' and the agent's commands.
-- **Usage.** The line under the agent's name shows the model and how full the context is; its
+- **Usage.** The line under the agent's name shows how full the context is (and the
+  model, if there is no *Model* box); its
   tooltip lists the tokens of the conversation and, if the agent reports it, the cost (with a
   subscription only what the same use of the API would cost).
 - **Suggestions.** A new conversation offers some requests to start with (rename files, check

@@ -190,7 +190,7 @@ WhaleAiLocalClient discoverOpenCode(const WhaleAiLocalModels::Options &options, 
         }
     }
     if (npx) {
-        client.commandLine = QStringLiteral("npx -y opencode-ai acp");
+        client.commandLine = QStringLiteral("npx -y opencode-ai@latest acp");
         client.note = QStringLiteral("Not installed: npx downloads it on the first start (and when it is updated), which takes a while.");
     } else {
         client.note = QStringLiteral("Not installed. The user can install it with “npm i -g opencode-ai” or OpenCode's own install script (opencode.ai).");

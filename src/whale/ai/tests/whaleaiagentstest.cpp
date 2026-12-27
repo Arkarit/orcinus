@@ -38,6 +38,8 @@ private Q_SLOTS:
     void folderAgents();
     void presetsFound();
     void presetsThroughNpx();
+    void npxCommandsUpdated();
+    void npxRetriesShortly();
     void uniqueId();
     void localAgent();
     void proposeLocalModel();
@@ -456,10 +458,53 @@ void WhaleAiAgentsTest::presetsFound()
 void WhaleAiAgentsTest::presetsThroughNpx()
 {
     const QList<WhaleAiAgentPreset> presets = WhaleAiAgents::presets({fakeBin({QStringLiteral("npx")})});
-    QCOMPARE(presets.at(0).commandLine, QStringLiteral("npx -y @agentclientprotocol/claude-agent-acp"));
+    QCOMPARE(presets.at(0).commandLine, QStringLiteral("npx -y @agentclientprotocol/claude-agent-acp@latest"));
     QVERIFY(presets.at(0).viaNpx);
-    QCOMPARE(presets.at(1).commandLine, QStringLiteral("npx -y @agentclientprotocol/codex-acp"));
-    QCOMPARE(presets.at(2).commandLine, QStringLiteral("npx -y opencode-ai acp"));
+    QCOMPARE(presets.at(1).commandLine, QStringLiteral("npx -y @agentclientprotocol/codex-acp@latest"));
+    QCOMPARE(presets.at(2).commandLine, QStringLiteral("npx -y opencode-ai@latest acp"));
+    // Known with the version too: the login hint depends on it.
+    const QList<WhaleAiAgentKind> kinds{WhaleAiAgentKind::Claude, WhaleAiAgentKind::Codex, WhaleAiAgentKind::OpenCode};
+    for (int i = 0; i < kinds.size(); ++i) {
+        QCOMPARE(WhaleAiAgents::kind({QStringLiteral("a"), QStringLiteral("A"), presets.at(i).commandLine, {}, {}}), kinds.at(i));
+    }
+}
+
+void WhaleAiAgentsTest::npxCommandsUpdated()
+{
+    const QString oldClaude = QStringLiteral("npx -y @agentclientprotocol/claude-agent-acp");
+    const QString newClaude = oldClaude + QStringLiteral("@latest");
+    const QString pinned = QStringLiteral("npx -y @agentclientprotocol/codex-acp@2.6.0");
+    WhaleAiAgents::setAgents({{QStringLiteral("c"), QStringLiteral("C"), oldClaude, {}, QStringLiteral("plan")},
+                              {QStringLiteral("p"), QStringLiteral("P"), pinned, {}, {}},
+                              {QStringLiteral("o"), QStringLiteral("O"), QStringLiteral("npx -y opencode-ai acp"), {}, {}}});
+    // Stored by this version: the user's own choice, it stays.
+    WhaleAiAgents::updateNpxCommands();
+    QCOMPARE(WhaleAiAgents::agent(QStringLiteral("c")).commandLine, oldClaude);
+
+    // As an older version left it: once, and only what Orcinus set up.
+    KConfigGroup(KSharedConfig::openConfig(), QStringLiteral("AI")).deleteEntry("NpxLatest");
+    WhaleAiAgents::updateNpxCommands();
+    QCOMPARE(WhaleAiAgents::agent(QStringLiteral("c")).commandLine, newClaude);
+    QCOMPARE(WhaleAiAgents::agent(QStringLiteral("c")).startMode, QStringLiteral("plan"));
+    QCOMPARE(WhaleAiAgents::agent(QStringLiteral("p")).commandLine, pinned);
+    QCOMPARE(WhaleAiAgents::agent(QStringLiteral("o")).commandLine, QStringLiteral("npx -y opencode-ai@latest acp"));
+
+    // Saved conversations go on after the update; another program does not know them.
+    QVERIFY(WhaleAiAgents::isSameProgram(oldClaude, newClaude));
+    QVERIFY(!WhaleAiAgents::isSameProgram(oldClaude, pinned));
+    QVERIFY(!WhaleAiAgents::isSameProgram(oldClaude, newClaude + QStringLiteral(" --flag")));
+    QVERIFY(!WhaleAiAgents::isSameProgram(QStringLiteral("agent user@one"), QStringLiteral("agent user@two")));
+}
+
+void WhaleAiAgentsTest::npxRetriesShortly()
+{
+    const QString npx = fakeBin({QStringLiteral("npx")}) + QStringLiteral("/npx");
+    WhaleAiAgent agent{QStringLiteral("a"), QStringLiteral("A"), npx + QStringLiteral(" -y x@latest"), {}, {}};
+    const QString name = QStringLiteral("npm_config_fetch_retry_mintimeout");
+    QCOMPARE(agent.command().environment.value(name), QStringLiteral("500"));
+    QVERIFY(agent.command().environment.contains(QStringLiteral("PATH")));
+    agent.environment = {name + QStringLiteral("=7")};
+    QCOMPARE(agent.command().environment.value(name), QStringLiteral("7"));
 }
 
 void WhaleAiAgentsTest::forTheAgent()

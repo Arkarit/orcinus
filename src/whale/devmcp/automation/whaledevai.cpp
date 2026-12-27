@@ -220,6 +220,15 @@ QJsonObject WhaleDevAi::state() const
         }
     }
 
+    QJsonValue model = QJsonValue::Null;
+    QJsonArray models;
+    if (const WhaleAcpConfigOption *option = session ? session->configOption(QStringLiteral("model")) : nullptr) {
+        model = option->currentValue;
+        for (const WhaleAcpConfigOption::Choice &choice : option->choices) {
+            models.append(choice.value);
+        }
+    }
+
     // Open requests: recorded, not answered by the panel itself (own tools) and with buttons shown.
     QJsonArray pending;
     for (const QJsonValue &value : std::as_const(m_permissions)) {
@@ -256,6 +265,8 @@ QJsonObject WhaleDevAi::state() const
         {QStringLiteral("waitingForMode"), aiPanel->isWaitingForMode()},
         {QStringLiteral("mode"), mode},
         {QStringLiteral("modes"), modes},
+        {QStringLiteral("model"), model},
+        {QStringLiteral("models"), models},
         {QStringLiteral("conversation"), m_conversation},
         {QStringLiteral("conversationId"), aiPanel->conversationId()},
         {QStringLiteral("openedConversationId"), aiPanel->openedConversationId()},

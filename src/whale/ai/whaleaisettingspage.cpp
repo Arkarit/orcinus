@@ -337,6 +337,7 @@ WhaleAiSettingsPage::WhaleAiSettingsPage(QWidget *parent)
     connect(m_test, &QPushButton::clicked, this, &WhaleAiSettingsPage::testCurrent);
     connect(m_logIn, &QPushButton::clicked, this, &WhaleAiSettingsPage::logInInTerminal);
 
+    WhaleAiAgents::updateNpxCommands();
     m_agents = WhaleAiAgents::agents();
     m_defaultId = WhaleAiAgents::defaultAgentId();
     fillList(m_defaultId);

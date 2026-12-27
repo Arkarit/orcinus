@@ -97,6 +97,18 @@ QList<WhaleAiAgent> agents();
 /** Stores @p agents in this order; groups of agents that are gone are removed. */
 void setAgents(const QList<WhaleAiAgent> &agents);
 
+/**
+ * Lets the agents that Orcinus set up to run through npx look for a new version at each start
+ * ("@latest"): without it npx stays on the version of the first start. Done once, and only for
+ * command lines the user did not change.
+ */
+void updateNpxCommands();
+/**
+ * @return Whether both command lines run the same program with the same arguments. The version
+ *         of an npm package that npx runs does not count: it knows the sessions of the others.
+ */
+bool isSameProgram(const QString &commandLine, const QString &other);
+
 /** @return The id of the agent the panel starts with; the first agent if none is set. */
 QString defaultAgentId();
 void setDefaultAgentId(const QString &id);
@@ -122,6 +134,15 @@ QString restrictiveMode(const WhaleAcpConfigOption &modes);
 WhaleAcpConfigOption knownModes(const QString &id);
 /** Remembers the choices of @p modes for the agent @p id; nothing if it is gone. */
 void setKnownModes(const QString &id, const WhaleAcpConfigOption &modes);
+
+/** @return The model the user chose for the agent @p id last; empty: the agent's own default. */
+QString model(const QString &id);
+/** Stores @p model as the one new conversations of the agent @p id start with; nothing if it is gone. */
+void setModel(const QString &id, const QString &model);
+/** @return The models the agent @p id offered in its last conversation, like knownModes(). */
+WhaleAcpConfigOption knownModels(const QString &id);
+/** Remembers the choices of @p models for the agent @p id; nothing if it is gone. */
+void setKnownModels(const QString &id, const WhaleAcpConfigOption &models);
 
 /**
  * @return The known agents (Claude, Codex, OpenCode), each with the command found in
