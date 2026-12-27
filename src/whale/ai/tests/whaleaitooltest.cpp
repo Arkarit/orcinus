@@ -24,6 +24,7 @@
 #include <QFile>
 #include <QImage>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QMainWindow>
 #include <QMenu>
 #include <QPointer>
@@ -457,6 +458,17 @@ void WhaleAiToolTest::testApiSettingsAndContext()
     m_api->setSetting(QStringLiteral("target"), QStringLiteral("file:///tmp/x"));
     m_api->setSetting(QStringLiteral("count"), 3);
     m_api->setSetting(QStringLiteral("list"), QVariantList{1, QStringLiteral("two")});
+    // Lists and objects from QML come as a QJSValue.
+    QQmlEngine engine;
+    QJSEngine::setObjectOwnership(m_api, QJSEngine::CppOwnership);
+    engine.globalObject().setProperty(QStringLiteral("api"), engine.newQObject(m_api));
+    const QJSValue result =
+        engine.evaluate(QStringLiteral("api.setSetting('roots', [{path: '/a', children: true}, {path: '/b', children: false}]);"
+                                       "api.setSetting('object', {inner: [1, 2]});"
+                                       "JSON.stringify([api.setting('roots', []), api.setting('object', {})])"));
+    QVERIFY2(!result.isError(), qPrintable(result.toString()));
+    QCOMPARE(QJsonDocument::fromJson(result.toString().toUtf8()),
+             QJsonDocument::fromJson(R"([[{"path": "/a", "children": true}, {"path": "/b", "children": false}], {"inner": [1, 2]}])"));
     QCOMPARE(m_api->setting(QStringLiteral("target")).toString(), QStringLiteral("file:///tmp/x"));
     QCOMPARE(m_api->setting(QStringLiteral("count")).toInt(), 3);
     QCOMPARE(m_api->setting(QStringLiteral("list")).toList().size(), 2);

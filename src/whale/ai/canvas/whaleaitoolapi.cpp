@@ -658,7 +658,9 @@ QVariant WhaleAiToolApi::setting(const QString &key, const QVariant &fallback) c
 void WhaleAiToolApi::setSetting(const QString &key, const QVariant &value)
 {
     KConfigGroup group = m_store.settingsGroup(m_tool.id);
-    const QJsonValue json = QJsonValue::fromVariant(value);
+    // Lists and objects of QML come as a QJSValue, which QJsonValue::fromVariant() makes null.
+    const bool isScriptValue = value.metaType() == QMetaType::fromType<QJSValue>();
+    const QJsonValue json = QJsonValue::fromVariant(isScriptValue ? value.value<QJSValue>().toVariant() : value);
     const QByteArray text = QJsonDocument(QJsonArray{json}).toJson(QJsonDocument::Compact);
     // "[...]" around it: the value alone.
     group.writeEntry(key, text.mid(1, text.size() - 2));
