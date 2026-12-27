@@ -1183,6 +1183,33 @@ WhaleAiContext WhaleAiPanel::currentContext() const
     return context;
 }
 
+QString WhaleAiPanel::viewFolder() const
+{
+    if (url().isLocalFile() && QFileInfo(url().toLocalFile()).isDir()) {
+        return QDir::cleanPath(url().toLocalFile());
+    }
+    return {};
+}
+
+void WhaleAiPanel::followFolderAgent()
+{
+    // A conversation keeps its agent; the folder's one is chosen after it (user, 2026-12-27:
+    // a folder worked on with Claude was continued with the default agent by mistake).
+    if (!WhaleAiAgents::followFolderAgents() || m_session || m_opened || !m_pendingPrompt.isEmpty()) {
+        return;
+    }
+    const QString id = WhaleAiAgents::folderAgentId(viewFolder());
+    if (id == m_folderAgentId) {
+        return;
+    }
+    m_folderAgentId = id;
+    if (id.isEmpty() || id == agentId() || m_agents->findData(id) < 0) {
+        return;
+    }
+    setAgentId(id);
+    m_transcript->addNotice(i18nc("@info %1 is the name of an AI agent", "%1 was used last in this folder and is chosen again.", m_agents->currentText()));
+}
+
 void WhaleAiPanel::agentChosen()
 {
     if (m_opened && !m_session && m_opened->agentId != agentId()) {
@@ -1279,9 +1306,12 @@ bool WhaleAiPanel::startSession()
         return false;
     }
 
-    QString directory = QDir::homePath();
-    if (url().isLocalFile() && QFileInfo(url().toLocalFile()).isDir()) {
-        directory = QDir::cleanPath(url().toLocalFile());
+    const QString folder = viewFolder();
+    QString directory = folder.isEmpty() ? QDir::homePath() : folder;
+    if (WhaleAiAgents::followFolderAgents() && !folder.isEmpty()) {
+        // The folder the user works in; a resumed conversation counts for it as well.
+        WhaleAiAgents::setFolderAgentId(folder, agent.id);
+        m_folderAgentId = agent.id;
     }
     // AI14c: the opened conversation goes on where its agent worked.
     const std::optional<WhaleAiConversation> resumed = canResumeOpened() ? m_opened : std::nullopt;
@@ -1986,6 +2016,9 @@ void WhaleAiPanel::newConversation()
     WhaleAiChangeLog::of(window())->clear();
     m_transcript->clear();
     greet();
+    // The view may have gone to another folder during the conversation.
+    m_folderAgentId.clear();
+    followFolderAgent();
     m_input->setFocus();
     Q_EMIT conversationCleared();
 }
@@ -2261,6 +2294,7 @@ bool WhaleAiPanel::urlChanged()
     // The folder of the next conversation; a running one stays where it started. The next
     // message names the new folder.
     refreshContext();
+    followFolderAgent();
     return true;
 }
 

@@ -33,7 +33,7 @@ And yes, the <<ai-serious-word,serious word>> from the chapter "AI Support" appl
 
 +
 The agent in Orcinus uses this login. Orcinus never sees your password.
-. *Add the agent:* _Settings → Configure Orcinus… → AI Support → Agents → Add… → Claude_ (or _Codex_). The entry shows the command Orcinus starts. _Use by Default_ makes it the agent for new conversations, and _Move Up_ and _Move Down_ set the order of the agent menu in the panel.
+. *Add the agent:* _Settings → Configure Orcinus… → AI Support → Agents → Add… → Claude_ (or _Codex_). The entry shows the command Orcinus starts. _Use by Default_ makes it the agent for new conversations, and _Move Up_ and _Move Down_ set the order of the agent menu in the panel. A folder keeps its agent: when you open a folder, or a folder inside it, the panel chooses the agent you last talked to there, and the default agent is for the other folders (_Choose the agent last used in the folder you open_).
 . *Test it:* _Test_ starts the agent once and reports its name and version. If it needs a login, the result tells you how, and _Log In in a Terminal…_ opens a terminal with the right command.
 . *Write to it:* open the panel with *F8* (_View → Panels → AI Assistant_) and write a message, for example "What's in this folder?". The first message starts the agent in the folder you have open.
 

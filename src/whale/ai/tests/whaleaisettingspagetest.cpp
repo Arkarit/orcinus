@@ -67,6 +67,7 @@ private Q_SLOTS:
     void defaultsKeepAgents();
     void systemPrompt();
     void allowAdmin();
+    void followFolderAgents();
     void conversationLanguage();
     void pageInDialog();
     void memoryGroup();
@@ -749,6 +750,28 @@ void WhaleAiSettingsPageTest::allowAdmin()
     page.restoreDefaults();
     page.applySettings();
     QVERIFY(WhaleAiAgents::allowAdmin());
+}
+
+void WhaleAiSettingsPageTest::followFolderAgents()
+{
+    // On by default: the default agent is for folders without one.
+    QVERIFY(WhaleAiAgents::followFolderAgents());
+    {
+        WhaleAiSettingsPage page;
+        auto *follow = child<QCheckBox>(page, QStringLiteral("followFolderAgents"));
+        QVERIFY(follow);
+        QVERIFY(follow->isChecked());
+        QSignalSpy changed(&page, &WhaleAiSettingsPage::changed);
+        follow->setChecked(false);
+        QCOMPARE(changed.count(), 1);
+        page.applySettings();
+    }
+    QVERIFY(!WhaleAiAgents::followFolderAgents());
+    WhaleAiSettingsPage page;
+    QVERIFY(!child<QCheckBox>(page, QStringLiteral("followFolderAgents"))->isChecked());
+    page.restoreDefaults();
+    page.applySettings();
+    QVERIFY(WhaleAiAgents::followFolderAgents());
 }
 
 void WhaleAiSettingsPageTest::conversationLanguage()

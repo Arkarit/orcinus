@@ -119,6 +119,15 @@ WhaleAiSettingsPage::WhaleAiSettingsPage(QWidget *parent)
     m_logIn->setObjectName(QStringLiteral("logIn"));
     m_logIn->hide();
 
+    // The default agent is for folders without one (user, 2026-12-27).
+    m_followFolderAgents = new QCheckBox(i18nc("@option:check", "Choose the agent last used in the folder you open"), this);
+    m_followFolderAgents->setObjectName(QStringLiteral("followFolderAgents"));
+    m_followFolderAgents->setToolTip(i18nc("@info:tooltip",
+                                           "The AI panel remembers which agent you talked to in a folder and chooses it again when you open "
+                                           "that folder or one inside it. The default agent is for the other folders."));
+    m_followFolderAgents->setChecked(WhaleAiAgents::followFolderAgents());
+    connect(m_followFolderAgents, &QCheckBox::toggled, this, &WhaleAiSettingsPage::changed);
+
     // The system prompt sent once to every agent (AI): a built-in briefing by default, which the
     // user may take over with a warning.
     auto *promptGroup = new QGroupBox(i18nc("@title:group", "System prompt"), this);
@@ -260,6 +269,7 @@ WhaleAiSettingsPage::WhaleAiSettingsPage(QWidget *parent)
     agentsLayout->addLayout(listRow, 1);
     agentsLayout->addWidget(m_result);
     agentsLayout->addWidget(m_logIn, 0, Qt::AlignLeft);
+    agentsLayout->addWidget(m_followFolderAgents);
     agentsLayout->addWidget(languageGroup);
     agentsLayout->addWidget(adminGroup);
     agentsLayout->addWidget(localGroup);
@@ -355,6 +365,7 @@ void WhaleAiSettingsPage::applySettings()
         WhaleAiAgents::setFreeDelaySeconds(it.key(), it.value()->value() * freeDelayUnit(it.key()));
     }
     WhaleAiAgents::setAllowAdmin(m_allowAdmin->isChecked());
+    WhaleAiAgents::setFollowFolderAgents(m_followFolderAgents->isChecked());
     WhaleAiAgents::setConversationLanguage(m_conversationLanguage->currentData().toString());
     WhaleAiAgents::setSaveConversations(m_saveConversations->isChecked());
     WhaleAiAgents::setKeepConversationsDays(m_keepConversations->value());
@@ -368,6 +379,7 @@ void WhaleAiSettingsPage::restoreDefaults()
         it.value()->setValue(qRound(WhaleAiAgents::defaultFreeDelaySeconds(it.key()) / freeDelayUnit(it.key())));
     }
     m_allowAdmin->setChecked(true);
+    m_followFolderAgents->setChecked(true);
     m_conversationLanguage->setCurrentIndex(0);
     m_saveConversations->setChecked(true);
     m_keepConversations->setValue(90);

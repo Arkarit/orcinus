@@ -89,6 +89,7 @@ private Q_SLOTS:
     void stopWithEscape();
     void agentFails();
     void otherAgentEndsConversation();
+    void folderAgent();
     void newConversation();
     void savedConversation();
     void openSavedConversation();
@@ -1313,6 +1314,64 @@ void WhaleAiPanelTest::otherAgentEndsConversation()
     QVERIFY(!panel.session());
     QCOMPARE(session->state(), WhaleAcpSession::State::Closed);
     QVERIFY(texts(panel).endsWith(QLatin1String("Now talking to Fake crash. The next message starts a new conversation.")));
+}
+
+void WhaleAiPanelTest::folderAgent()
+{
+    WhaleAiAgents::setAgents({fakeAgent(QStringLiteral("basic"), QStringLiteral("basic")), fakeAgent(QStringLiteral("other"), QStringLiteral("basic"))});
+    WhaleAiAgents::setDefaultAgentId(QStringLiteral("basic"));
+    const QDir work(m_work.path());
+    const QString a = work.filePath(QStringLiteral("folderAgentA"));
+    const QString sub = a + QStringLiteral("/sub");
+    const QString b = work.filePath(QStringLiteral("folderAgentB"));
+    QVERIFY(QDir().mkpath(sub));
+    QVERIFY(QDir().mkpath(b));
+    const QString chosenAgain = QStringLiteral("Fake other was used last in this folder and is chosen again.");
+
+    WhaleAiPanel panel;
+    panel.setUrl(QUrl::fromLocalFile(a));
+    QCOMPARE(panel.agentId(), QStringLiteral("basic"));
+    panel.setAgentId(QStringLiteral("other"));
+    QVERIFY(panel.sendPrompt(QStringLiteral("nopermission")));
+    QVERIFY(waitForReady(panel));
+    QCOMPARE(WhaleAiAgents::folderAgentId(a), QStringLiteral("other"));
+
+    // A conversation keeps its agent; a new one starts with the folder's.
+    panel.setAgentId(QStringLiteral("basic"));
+    QVERIFY(!panel.session());
+    panel.setUrl(QUrl::fromLocalFile(b));
+    panel.setUrl(QUrl::fromLocalFile(a));
+    QCOMPARE(panel.agentId(), QStringLiteral("other"));
+    QVERIFY(texts(panel).endsWith(chosenAgain));
+
+    // A folder without an agent keeps the user's choice, and so does a folder below with the same agent.
+    panel.findChild<QToolButton *>(QStringLiteral("newConversation"))->click();
+    panel.setUrl(QUrl::fromLocalFile(b));
+    QCOMPARE(panel.agentId(), QStringLiteral("other"));
+    panel.setAgentId(QStringLiteral("basic"));
+    panel.setUrl(QUrl::fromLocalFile(b + QStringLiteral("/..")));
+    QCOMPARE(panel.agentId(), QStringLiteral("basic"));
+    panel.setUrl(QUrl::fromLocalFile(sub));
+    QCOMPARE(panel.agentId(), QStringLiteral("other"));
+    panel.setAgentId(QStringLiteral("basic"));
+    panel.setUrl(QUrl::fromLocalFile(a));
+    QCOMPARE(panel.agentId(), QStringLiteral("basic"));
+
+    // A new panel starts with the default agent, then takes the folder's.
+    WhaleAiPanel fresh;
+    QCOMPARE(fresh.agentId(), QStringLiteral("basic"));
+    fresh.setUrl(QUrl::fromLocalFile(sub));
+    QCOMPARE(fresh.agentId(), QStringLiteral("other"));
+
+    // Turned off: the default agent everywhere, and nothing is remembered.
+    WhaleAiAgents::setFollowFolderAgents(false);
+    WhaleAiPanel off;
+    off.setUrl(QUrl::fromLocalFile(sub));
+    QCOMPARE(off.agentId(), QStringLiteral("basic"));
+    off.setUrl(QUrl::fromLocalFile(b));
+    QVERIFY(off.sendPrompt(QStringLiteral("nopermission")));
+    QVERIFY(waitForReady(off));
+    QVERIFY(WhaleAiAgents::folderAgentId(b).isEmpty());
 }
 
 void WhaleAiPanelTest::suggestionsInConversationLanguage()
