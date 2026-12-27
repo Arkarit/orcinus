@@ -22,7 +22,7 @@ And yes, the <<ai-serious-word,serious word>> from the chapter "AI Support" appl
 ==== What you need
 
 * *An account:* a Claude subscription or an Anthropic API key for Claude Code; a ChatGPT plan or an OpenAI API key for Codex. Whatever the agent does is billed by them, not by Orcinus.
-* **Node.js with `+npx+`.** Orcinus starts the agent through its ACP adapter (`+@agentclientprotocol/claude-agent-acp+` or `+@agentclientprotocol/codex-acp+`). If the adapter isn't installed, `+npx+` fetches it on the first start. To install it for good instead: `+npm install -g @agentclientprotocol/claude-agent-acp+` (or `+…/codex-acp+`).
+* **Node.js with `+npx+`.** Orcinus starts the agent through its ACP adapter (`+@agentclientprotocol/claude-agent-acp+` or `+@agentclientprotocol/codex-acp+`). If the adapter isn't installed, `+npx+` fetches it on the first start and looks for a newer version at each later one. To install it for good instead: `+npm install -g @agentclientprotocol/claude-agent-acp+` (or `+…/codex-acp+`).
 
 [#agents-cloud-steps]
 ==== Step by step
@@ -74,5 +74,5 @@ _Add… → Other Agent…_ takes any program that speaks the Agent Client Proto
 * *The local model doesn't start:* the panel shows why (server not found, model missing, not enough memory). The details are behind the message. LM Studio needs its `+lms+` tool on the path.
 * *The agent asks before every step:* that's its mode. Loosen it with the _Mode_ box.
 * *The agent answers in another language:* _AI Support → Agents → Language → Talk with agents in_.
-* *A new model "is not available" or "not supported in this version":* an agent started through `+npx+` stays on the version of its first start. Add `+@latest+` to its command, e.g. `+npx -y @agentclientprotocol/claude-agent-acp@latest+`, then start a new conversation. How the agent found this is told in _AI Support_.
+* *A new model "is not available" or "not supported in this version":* the agent is outdated. One that runs through `+npx+` needs `+@latest+` in its command, e.g. `+npx -y @agentclientprotocol/claude-agent-acp@latest+`. Orcinus sets this up itself, except in commands you changed. Update an installed one with `+npm install -g @agentclientprotocol/claude-agent-acp@latest+`. Then start a new conversation. How the agent found this is told in _AI Support_.
 * *More details:* start Orcinus from a terminal with `+QT_LOGGING_RULES="io.github.arkarit.orcinus.ai.debug=true" orcinus+`. Then you see how the agent is started and what it writes to its error output.

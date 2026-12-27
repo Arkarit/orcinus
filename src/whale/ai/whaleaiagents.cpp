@@ -15,6 +15,7 @@
 
 #include <QDir>
 #include <QFileInfo>
+#include <QHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QLocale>
@@ -49,6 +50,7 @@ const char MemoryBudgetKey[] = "MemoryBudget";
 const char AllowAdminKey[] = "AllowAdmin";
 const char FollowFolderAgentsKey[] = "FollowFolderAgents";
 const char FolderAgentsKey[] = "FolderAgents";
+const char NpxLatestKey[] = "NpxLatest";
 const char ConversationLanguageKey[] = "ConversationLanguage";
 // Of the sandbox of AI5d/AI5e, removed again: no longer read, deleted when the agents are stored.
 const char AccessKey[] = "Access";
@@ -67,6 +69,19 @@ KConfigGroup aiGroup()
 QString findExecutable(const QString &name, const QStringList &searchPaths)
 {
     return QStandardPaths::findExecutable(name, searchPaths);
+}
+
+/** @return @p word without the version of an npm package: "@scope/name@latest" is "@scope/name". */
+QString withoutVersion(const QString &word)
+{
+    static const QRegularExpression package(QStringLiteral("^((?:@[^/@]+/)?[^/@]+)@[^/@]+$"));
+    const QRegularExpressionMatch match = package.match(word);
+    return match.hasMatch() ? match.captured(1) : word;
+}
+
+bool isNpx(const QString &program)
+{
+    return QFileInfo(program).fileName() == QLatin1String("npx");
 }
 }
 
@@ -104,6 +119,22 @@ WhaleAcpSession::AgentCommand WhaleAiAgent::command(QString *error) const
                 return fail(i18nc("@info", "The environment entry “%1” is not of the form NAME=value.", entry));
             }
             command.environment.insert(entry.left(equals).trimmed(), entry.mid(equals + 1));
+        }
+    }
+    if (isNpx(command.program)) {
+        // "@latest" asks the registry at each start. Without a network npm takes the package from its
+        // cache, but only after retries with pauses of more than a minute: short ones instead.
+        if (command.environment.isEmpty()) {
+            command.environment = QProcessEnvironment::systemEnvironment();
+        }
+        const QList<std::pair<QString, QString>> pauses{
+            {QStringLiteral("npm_config_fetch_retry_mintimeout"), QStringLiteral("500")},
+            {QStringLiteral("npm_config_fetch_retry_maxtimeout"), QStringLiteral("1000")},
+        };
+        for (const auto &[name, milliseconds] : pauses) {
+            if (!command.environment.contains(name)) {
+                command.environment.insert(name, milliseconds);
+            }
         }
     }
     if (error) {
@@ -176,10 +207,44 @@ void setAgents(const QList<WhaleAiAgent> &agents)
         }
     }
     group.writeEntry(AgentsKey, ids);
+    // Agents stored from now on have the command the user wants (updateNpxCommands()).
+    group.writeEntry(NpxLatestKey, true);
     if (!ids.contains(group.readEntry(DefaultAgentKey, QString()))) {
         group.deleteEntry(DefaultAgentKey);
     }
     Dolphin::syncConfig(group);
+}
+
+void updateNpxCommands()
+{
+    const KConfigGroup group = aiGroup();
+    if (group.readEntry(NpxLatestKey, false) || group.readEntry(AgentsKey, QStringList()).isEmpty()) {
+        return;
+    }
+    // Exactly what presets() and the local models gave before; anything else is the user's own.
+    static const QHash<QString, QString> commands{
+        {QStringLiteral("npx -y @agentclientprotocol/claude-agent-acp"), QStringLiteral("npx -y @agentclientprotocol/claude-agent-acp@latest")},
+        {QStringLiteral("npx -y @agentclientprotocol/codex-acp"), QStringLiteral("npx -y @agentclientprotocol/codex-acp@latest")},
+        {QStringLiteral("npx -y opencode-ai acp"), QStringLiteral("npx -y opencode-ai@latest acp")},
+    };
+    QList<WhaleAiAgent> list = agents();
+    for (WhaleAiAgent &agent : list) {
+        agent.commandLine = commands.value(agent.commandLine.trimmed(), agent.commandLine);
+    }
+    // Notes that it is done, also when nothing changed.
+    setAgents(list);
+}
+
+bool isSameProgram(const QString &commandLine, const QString &other)
+{
+    auto words = [](const QString &line) {
+        QStringList list = KShell::splitArgs(line);
+        if (!list.isEmpty() && isNpx(list.constFirst())) {
+            std::transform(list.begin(), list.end(), list.begin(), withoutVersion);
+        }
+        return list;
+    };
+    return commandLine == other || (!words(commandLine).isEmpty() && words(commandLine) == words(other));
 }
 
 QString defaultAgentId()
@@ -332,7 +397,9 @@ QList<WhaleAiAgentPreset> presets(const QStringList &searchPaths)
         if (!findExecutable(agent.executable, searchPaths).isEmpty()) {
             preset.commandLine = KShell::joinArgs(QStringList{agent.executable} + agent.arguments);
         } else if (!npx.isEmpty()) {
-            preset.commandLine = KShell::joinArgs(QStringList{QStringLiteral("npx"), QStringLiteral("-y"), agent.npmPackage} + agent.npxArguments);
+            // Without "@latest" npx stays on the version of the first start for good.
+            preset.commandLine =
+                KShell::joinArgs(QStringList{QStringLiteral("npx"), QStringLiteral("-y"), agent.npmPackage + QStringLiteral("@latest")} + agent.npxArguments);
             preset.viaNpx = true;
         } else {
             preset.installHint = i18nc("@info %1 is an npm package", "Install it with: npm install -g %1", agent.npmPackage);
@@ -346,7 +413,8 @@ WhaleAiAgentKind kind(const WhaleAiAgent &agent)
 {
     const QStringList words = KShell::splitArgs(agent.commandLine);
     auto uses = [&words](const QString &name) {
-        for (const QString &word : words) {
+        for (const QString &versioned : words) {
+            const QString word = withoutVersion(versioned);
             if (QFileInfo(word).fileName() == name || word.endsWith(QLatin1Char('/') + name)) {
                 return true;
             }

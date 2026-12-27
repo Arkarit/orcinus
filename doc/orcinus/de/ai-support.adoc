@@ -96,7 +96,7 @@ Der Agent kann in Dein System schauen, nicht nur in Deine Dateien. Ein echter Fa
 . *Der Agent schaut nach.* Er prüft das installierte `+claude+` und seine Version, die Prozesse, die die Seitenleiste wirklich startet (`+ps+`), die Versionen im npx-Cache und auf npm und die Befehlszeile des Agenten in Orcinus. Jeder Befehl erscheint in der Seitenleiste, und in den vorsichtigeren Modi fragt er vorher.
 . *Die Ursache.* Die Seitenleiste startet nicht das installierte `+claude+`, sondern den Adapter aus dem npx-Cache. Der bringt sein eigenes, älteres Claude Code mit, und `+npx+` ohne Versionsangabe sucht nie nach einer neueren. Der Agent sagt auch, was er nicht wissen kann: ob selbst die neueste Version das Modell schon kennt.
 . *Du entscheidest.* Der Agent schlägt die Lösung vor (`+@latest+` im Befehl des Agenten, siehe _Wenn's nicht klappt_ in _KI-Agenten einrichten_) und sagt, warum er es nicht einfach selbst macht: Agenten kann er nicht ändern, und das Gespräch selbst läuft aus dem alten Cache. Du änderst den Befehl und beginnst ein neues Gespräch.
-. *Über Deinen Rechner hinaus.* Jeder, der die Voreinstellung nutzt, stolpert darüber. Also hat der Agent danach einen Fehlerbericht für Orcinus geschrieben, und auf Wunsch diesen Abschnitt.
+. *Über Deinen Rechner hinaus.* Jeder, der die Voreinstellung nutzt, stolpert darüber. Also hat der Agent danach einen Fehlerbericht für Orcinus geschrieben, und auf Wunsch diesen Abschnitt. Inzwischen setzt Orcinus `+@latest+` selbst.
 
 *Was hilft*
 

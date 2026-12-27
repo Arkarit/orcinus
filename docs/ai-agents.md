@@ -36,7 +36,8 @@ confirmed it.
   an OpenAI API key for Codex. What the agent does is billed by them, not by Orcinus.
 - Node.js with `npx`. Orcinus starts the agent through its ACP adapter
   (`@agentclientprotocol/claude-agent-acp` or `@agentclientprotocol/codex-acp`); if the adapter
-  is not installed, `npx` fetches it on the first start. To install it for good instead:
+  is not installed, `npx` fetches it on the first start and looks for a newer version at each
+  later one (without a network it uses the one it has). To install it for good instead:
   `npm install -g @agentclientprotocol/claude-agent-acp` (or `…/codex-acp`).
 
 **Steps**
@@ -114,10 +115,11 @@ is up to the agent.
   enough memory); the details are behind the message. LM Studio needs its `lms` tool on the path.
 - **The agent asks before every step**: that is its mode; loosen it with the *Mode* box.
 - **The agent answers in another language**: *AI Support → Agents → Language*.
-- **A new model "is not available" or "not supported in this version"**: an agent started
-  through `npx` stays on the version of its first start. Add `@latest` to its command, e.g.
-  `npx -y @agentclientprotocol/claude-agent-acp@latest`, then start a new conversation (see
-  [#46](https://github.com/Arkarit/orcinus/issues/46)).
+- **A new model "is not available" or "not supported in this version"**: the agent
+  is outdated. One that runs through `npx` needs `@latest` in its command, e.g.
+  `npx -y @agentclientprotocol/claude-agent-acp@latest`; Orcinus sets this up itself, except in
+  commands you changed. Update an installed one with
+  `npm install -g @agentclientprotocol/claude-agent-acp@latest`. Then start a new conversation.
 - **More details**: start Orcinus from a terminal with
   `QT_LOGGING_RULES="io.github.arkarit.orcinus.ai.debug=true" orcinus` to see how the agent is
   started and what it writes to its error output.

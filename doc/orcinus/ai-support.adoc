@@ -95,7 +95,7 @@ The agent can look into your system, not just into your files. A real case shows
 . *The agent looks.* It checks the installed `+claude+` and its version, the processes the panel really runs (`+ps+`), the versions in the npx cache and on npm, and the agent's command line in Orcinus. Every command shows up in the panel, and the stricter modes ask before it runs one.
 . *The cause.* The panel doesn't run the installed `+claude+`. It runs the adapter from the npx cache, which brings its own, older Claude Code, and `+npx+` without a version never looks for a newer one. The agent also says what it can't know: whether even the newest version supports the model.
 . *You decide.* The agent proposes the fix (`+@latest+` in the agent's command, see _When something doesn't work_ in _Setting up AI Agents_) and says why it doesn't just do it: it can't change agents, and the conversation itself is running from the old cache. You change the command and start a new conversation.
-. *Beyond your computer.* Everyone who uses the preset runs into this. So the agent then wrote a bug report for Orcinus, and, when asked, this section.
+. *Beyond your computer.* Everyone who uses the preset runs into this. So the agent then wrote a bug report for Orcinus, and, when asked, this section. By now Orcinus adds `+@latest+` itself.
 
 *What helps*
 

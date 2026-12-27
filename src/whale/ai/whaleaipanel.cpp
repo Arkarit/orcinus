@@ -128,6 +128,7 @@ WhaleAiPanel::WhaleAiPanel(QWidget *parent)
         pruned = true;
         WhaleAiConversationStore().prune(WhaleAiAgents::keepConversationsDays());
     }
+    WhaleAiAgents::updateNpxCommands();
     m_saveTimer = new QTimer(this);
     m_saveTimer->setSingleShot(true);
     m_saveTimer->setInterval(1000);
@@ -1896,7 +1897,7 @@ bool WhaleAiPanel::canResumeOpened() const
     }
     // The same program: another one would not know the session.
     const WhaleAiAgent agent = WhaleAiAgents::agent(m_opened->agentId);
-    return agent.commandLine == m_opened->commandLine;
+    return WhaleAiAgents::isSameProgram(agent.commandLine, m_opened->commandLine);
 }
 
 void WhaleAiPanel::fillConversationsMenu()

@@ -97,6 +97,18 @@ QList<WhaleAiAgent> agents();
 /** Stores @p agents in this order; groups of agents that are gone are removed. */
 void setAgents(const QList<WhaleAiAgent> &agents);
 
+/**
+ * Lets the agents that Orcinus set up to run through npx look for a new version at each start
+ * ("@latest"): without it npx stays on the version of the first start. Done once, and only for
+ * command lines the user did not change.
+ */
+void updateNpxCommands();
+/**
+ * @return Whether both command lines run the same program with the same arguments. The version
+ *         of an npm package that npx runs does not count: it knows the sessions of the others.
+ */
+bool isSameProgram(const QString &commandLine, const QString &other);
+
 /** @return The id of the agent the panel starts with; the first agent if none is set. */
 QString defaultAgentId();
 void setDefaultAgentId(const QString &id);
